@@ -100,6 +100,12 @@ self.addEventListener('fetch', event => {
           return cachedResponse;
         }
         return fetch(event.request).then(networkResponse => {
+          if (networkResponse && networkResponse.status === 404) {
+            console.warn('[SW] Outdated chunk requested (404):', url.pathname);
+            self.clients.matchAll().then(clients => {
+              clients.forEach(c => c.postMessage({ type: 'CHUNK_NOT_FOUND', url: url.href }));
+            });
+          }
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then(cache => {

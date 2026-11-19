@@ -32,28 +32,30 @@ import { PWAInstallPrompt } from './components/common/PWAInstallPrompt';
 import { ModuleLoadingFallback } from './components/common/ModuleLoadingFallback';
 import { ThemePickerModal } from './components/common/ThemePickerModal';
 
+import { lazyWithRetry } from './utils/lazyWithRetry';
+
 // Primary Landing Modules (Eager loaded for instant first paint)
 import { DashboardView } from './components/modules/dashboard/DashboardView';
 import { TimetableModule } from './components/modules/timetable/TimetableModule';
 import { TrainModule } from './components/modules/train/TrainModule';
 
-// Secondary Modules (Code-split via React.lazy for instant mobile loading)
-const FocusModule = lazy(() => import('./components/modules/focus/FocusModule').then(m => ({ default: m.FocusModule })));
-const QuestsModule = lazy(() => import('./components/modules/quests/QuestsModule').then(m => ({ default: m.QuestsModule })));
-const ConfidenceModule = lazy(() => import('./components/modules/confidence/ConfidenceModule').then(m => ({ default: m.ConfidenceModule })));
-const SkillsModule = lazy(() => import('./components/modules/skills/SkillsModule').then(m => ({ default: m.SkillsModule })));
-const NotesModule = lazy(() => import('./components/modules/notes/NotesModule').then(m => ({ default: m.NotesModule })));
-const RemindersModule = lazy(() => import('./components/modules/reminders/RemindersModule').then(m => ({ default: m.RemindersModule })));
-const ProgressView = lazy(() => import('./components/modules/progress/ProgressView').then(m => ({ default: m.ProgressView })));
-const CalendarView = lazy(() => import('./components/modules/calendar/CalendarView').then(m => ({ default: m.CalendarView })));
-const SettingsView = lazy(() => import('./components/modules/settings/SettingsView').then(m => ({ default: m.SettingsView })));
+// Secondary Modules (Code-split via lazyWithRetry for instant mobile loading & self-healing)
+const FocusModule = lazyWithRetry(() => import('./components/modules/focus/FocusModule').then(m => ({ default: m.FocusModule })));
+const QuestsModule = lazyWithRetry(() => import('./components/modules/quests/QuestsModule').then(m => ({ default: m.QuestsModule })));
+const ConfidenceModule = lazyWithRetry(() => import('./components/modules/confidence/ConfidenceModule').then(m => ({ default: m.ConfidenceModule })));
+const SkillsModule = lazyWithRetry(() => import('./components/modules/skills/SkillsModule').then(m => ({ default: m.SkillsModule })));
+const NotesModule = lazyWithRetry(() => import('./components/modules/notes/NotesModule').then(m => ({ default: m.NotesModule })));
+const RemindersModule = lazyWithRetry(() => import('./components/modules/reminders/RemindersModule').then(m => ({ default: m.RemindersModule })));
+const ProgressView = lazyWithRetry(() => import('./components/modules/progress/ProgressView').then(m => ({ default: m.ProgressView })));
+const CalendarView = lazyWithRetry(() => import('./components/modules/calendar/CalendarView').then(m => ({ default: m.CalendarView })));
+const SettingsView = lazyWithRetry(() => import('./components/modules/settings/SettingsView').then(m => ({ default: m.SettingsView })));
 
 // Lazy-loaded System Modals
-const PlayerStatusCardModal = lazy(() => import('./components/common/PlayerStatusCardModal').then(m => ({ default: m.PlayerStatusCardModal })));
-const QuickNoteModal = lazy(() => import('./components/common/QuickNoteModal').then(m => ({ default: m.QuickNoteModal })));
-const LevelUpModal = lazy(() => import('./components/common/LevelUpModal').then(m => ({ default: m.LevelUpModal })));
-const OnboardingWizard = lazy(() => import('./components/modules/onboarding/OnboardingWizard').then(m => ({ default: m.OnboardingWizard })));
-const CloudSyncModal = lazy(() => import('./components/common/CloudSyncModal').then(m => ({ default: m.CloudSyncModal })));
+const PlayerStatusCardModal = lazyWithRetry(() => import('./components/common/PlayerStatusCardModal').then(m => ({ default: m.PlayerStatusCardModal })));
+const QuickNoteModal = lazyWithRetry(() => import('./components/common/QuickNoteModal').then(m => ({ default: m.QuickNoteModal })));
+const LevelUpModal = lazyWithRetry(() => import('./components/common/LevelUpModal').then(m => ({ default: m.LevelUpModal })));
+const OnboardingWizard = lazyWithRetry(() => import('./components/modules/onboarding/OnboardingWizard').then(m => ({ default: m.OnboardingWizard })));
+const CloudSyncModal = lazyWithRetry(() => import('./components/common/CloudSyncModal').then(m => ({ default: m.CloudSyncModal })));
 
 interface SystemToast {
   id: string;

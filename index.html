@@ -14,35 +14,64 @@
     <title>Level Up: Personal Life OS | Real-Life RPG</title>
     <script>
       // Self-healing handler for stale chunk cache or network mismatch
+      function triggerAppAutoRecovery(reason) {
+        console.warn('[Auto-Recovery] Triggering fresh reload due to:', reason);
+        var key = 'levelup_last_chunk_reload';
+        var lastReload = parseInt(sessionStorage.getItem(key) || '0', 10);
+        if (Date.now() - lastReload > 8000) {
+          sessionStorage.setItem(key, String(Date.now()));
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (r) { r.unregister(); });
+            });
+          }
+          if ('caches' in window) {
+            caches.keys().then(function (names) {
+              names.forEach(function (name) { caches.delete(name); });
+            }).finally(function () {
+              window.location.replace(window.location.origin + window.location.pathname + '?reload=' + Date.now());
+            });
+          } else {
+            window.location.replace(window.location.origin + window.location.pathname + '?reload=' + Date.now());
+          }
+        }
+      }
+
+      // 1. Vite specific dynamic chunk preload error
+      window.addEventListener('vite:preloadError', function (event) {
+        event.preventDefault();
+        triggerAppAutoRecovery('vite:preloadError');
+      });
+
+      // 2. Unhandled Promise Rejections (catches: Failed to fetch dynamically imported module)
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event && event.reason;
+        var msg = (reason && (reason.message || reason.stack)) ? String(reason.message || reason.stack) : String(reason || '');
+        if (/dynamically imported module|Loading chunk|Failed to fetch/i.test(msg)) {
+          event.preventDefault();
+          triggerAppAutoRecovery('unhandledrejection: ' + msg);
+        }
+      });
+
+      // 3. Script error events
       window.addEventListener('error', function (event) {
         var msg = (event && event.message) ? String(event.message) : '';
         var target = event && event.target;
         var isScriptError = target && target.tagName === 'SCRIPT';
-        var isChunkError = /dynamically imported module|Loading chunk|Failed to fetch|Load failed/i.test(msg) ||
-                           (isScriptError && target.src && target.src.indexOf('/assets/') !== -1);
-        if (isChunkError) {
-          console.warn('[Auto-Recovery] Detected chunk loading error:', msg || (target && target.src));
-          var key = 'levelup_last_chunk_reload';
-          var lastReload = parseInt(sessionStorage.getItem(key) || '0', 10);
-          if (Date.now() - lastReload > 10000) {
-            sessionStorage.setItem(key, String(Date.now()));
-            if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.getRegistrations().then(function (regs) {
-                regs.forEach(function (r) { r.unregister(); });
-              });
-            }
-            if ('caches' in window) {
-              caches.keys().then(function (names) {
-                names.forEach(function (name) { caches.delete(name); });
-              }).finally(function () {
-                window.location.reload(true);
-              });
-            } else {
-              window.location.reload(true);
-            }
-          }
+        if (/dynamically imported module|Loading chunk|Failed to fetch/i.test(msg) ||
+            (isScriptError && target.src && target.src.indexOf('/assets/') !== -1)) {
+          triggerAppAutoRecovery('error: ' + (msg || (target && target.src)));
         }
       }, true);
+
+      // 4. Service Worker message (when SW detects a 404 on an asset chunk)
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', function (event) {
+          if (event.data && event.data.type === 'CHUNK_NOT_FOUND') {
+            triggerAppAutoRecovery('sw:CHUNK_NOT_FOUND ' + event.data.url);
+          }
+        });
+      }
     </script>
   </head>
   <body class="bg-[#030712] text-slate-100 antialiased selection:bg-cyan-500 selection:text-slate-950">
