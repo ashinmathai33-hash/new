@@ -1920,7 +1920,11 @@ class StorageService {
     try {
       const data = localStorage.getItem(key);
       if (!data) return defaultValue;
-      return JSON.parse(data) as T;
+      const parsed = JSON.parse(data);
+      if (Array.isArray(defaultValue) && !Array.isArray(parsed)) {
+        return defaultValue;
+      }
+      return parsed as T;
     } catch {
       return defaultValue;
     }
@@ -1936,7 +1940,16 @@ class StorageService {
 
   // Profile
   public getProfile(): UserProfile {
-    const profile = this.getItem<UserProfile>(STORAGE_KEYS.PROFILE, DEFAULT_PROFILE);
+    const raw = this.getItem<UserProfile>(STORAGE_KEYS.PROFILE, DEFAULT_PROFILE);
+    const profile: UserProfile = {
+      ...DEFAULT_PROFILE,
+      ...(raw || {}),
+      stats: {
+        ...DEFAULT_PROFILE.stats,
+        ...(raw?.stats || {})
+      },
+      goals: Array.isArray(raw?.goals) ? raw.goals : DEFAULT_PROFILE.goals
+    };
     if (profile.streakShields === undefined) {
       profile.streakShields = 1;
     }
@@ -2373,8 +2386,12 @@ class StorageService {
 
   // 12-Month Fitness & Calisthenics System
   public getFitnessProfile(): UserFitnessProfile {
-    const profile = this.getItem<UserFitnessProfile>(STORAGE_KEYS.FITNESS_PROFILE, DEFAULT_FITNESS_PROFILE);
-    if (!profile.masteredSkillIds) profile.masteredSkillIds = [];
+    const raw = this.getItem<UserFitnessProfile>(STORAGE_KEYS.FITNESS_PROFILE, DEFAULT_FITNESS_PROFILE);
+    const profile: UserFitnessProfile = {
+      ...DEFAULT_FITNESS_PROFILE,
+      ...(raw || {}),
+      masteredSkillIds: Array.isArray(raw?.masteredSkillIds) ? raw.masteredSkillIds : []
+    };
     return profile;
   }
 

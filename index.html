@@ -12,6 +12,38 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>Level Up: Personal Life OS | Real-Life RPG</title>
+    <script>
+      // Self-healing handler for stale chunk cache or network mismatch
+      window.addEventListener('error', function (event) {
+        var msg = (event && event.message) ? String(event.message) : '';
+        var target = event && event.target;
+        var isScriptError = target && target.tagName === 'SCRIPT';
+        var isChunkError = /dynamically imported module|Loading chunk|Failed to fetch|Load failed/i.test(msg) ||
+                           (isScriptError && target.src && target.src.indexOf('/assets/') !== -1);
+        if (isChunkError) {
+          console.warn('[Auto-Recovery] Detected chunk loading error:', msg || (target && target.src));
+          var key = 'levelup_last_chunk_reload';
+          var lastReload = parseInt(sessionStorage.getItem(key) || '0', 10);
+          if (Date.now() - lastReload > 10000) {
+            sessionStorage.setItem(key, String(Date.now()));
+            if ('serviceWorker' in navigator) {
+              navigator.serviceWorker.getRegistrations().then(function (regs) {
+                regs.forEach(function (r) { r.unregister(); });
+              });
+            }
+            if ('caches' in window) {
+              caches.keys().then(function (names) {
+                names.forEach(function (name) { caches.delete(name); });
+              }).finally(function () {
+                window.location.reload(true);
+              });
+            } else {
+              window.location.reload(true);
+            }
+          }
+        }
+      }, true);
+    </script>
   </head>
   <body class="bg-[#030712] text-slate-100 antialiased selection:bg-cyan-500 selection:text-slate-950">
     <noscript>
@@ -29,12 +61,52 @@
         </div>
         <div style="font-weight: 900; letter-spacing: 0.15em; color: #ffffff; font-size: 17px; margin-bottom: 6px;">LEVEL UP: LIFE OS</div>
         <div style="font-size: 11px; color: #06b6d4; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">Initializing Character Engine...</div>
+        
+        <div id="loading-recovery-ui" style="display: none; margin-top: 24px; text-align: center;">
+          <p style="font-size: 11px; color: #94a3b8; margin-bottom: 10px; font-weight: 500;">
+            Taking longer than usual?
+          </p>
+          <button id="btn-force-reload" onclick="forceAppRefresh()" style="background: linear-gradient(135deg, #06b6d4, #0284c7); color: #030712; font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 16px; border: none; border-radius: 9999px; cursor: pointer; box-shadow: 0 4px 14px rgba(6,182,212,0.35);">
+            Refresh & Clear Cache
+          </button>
+        </div>
+
         <style>
           @keyframes pulseLogo { 0% { transform: scale(0.96); opacity: 0.85; } 100% { transform: scale(1.04); opacity: 1; } }
           @keyframes pulseGlow { 0% { opacity: 0.4; } 100% { opacity: 0.9; } }
         </style>
       </div>
     </div>
+    <script>
+      function forceAppRefresh() {
+        try {
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (r) { r.unregister(); });
+            });
+          }
+          if ('caches' in window) {
+            caches.keys().then(function (names) {
+              names.forEach(function (name) { caches.delete(name); });
+            }).finally(function () {
+              window.location.href = window.location.origin + window.location.pathname + '?refresh=' + Date.now();
+            });
+          } else {
+            window.location.reload(true);
+          }
+        } catch (e) {
+          window.location.reload(true);
+        }
+      }
+
+      // Show recovery button if React hasn't mounted after 3.8 seconds
+      setTimeout(function () {
+        if (!window.__REACT_MOUNTED__) {
+          var el = document.getElementById('loading-recovery-ui');
+          if (el) el.style.display = 'block';
+        }
+      }, 3800);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
     <script>
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {

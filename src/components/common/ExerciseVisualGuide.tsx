@@ -30,33 +30,6 @@ interface ExerciseVisualGuideProps {
 }
 
 export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exercise, onClose }) => {
-  if (!exercise) return null;
-
-  const isCentral = 'setupSteps' in exercise;
-  const guide = isCentral
-    ? {
-        summary: (exercise as CentralExercise).progressionTarget,
-        setup: (exercise as CentralExercise).setupSteps,
-        execution: (exercise as CentralExercise).movementSteps,
-        commonMistakes: (exercise as CentralExercise).commonMistakes,
-        breathing: (exercise as CentralExercise).breathing,
-        illustrationType: (exercise as CentralExercise).visualGuideId,
-        primaryMuscles: (exercise as CentralExercise).muscleGroups.primary,
-        beginnerTip: (exercise as CentralExercise).beginnerVariation,
-        progressionTip: (exercise as CentralExercise).progressionTarget
-      }
-    : (exercise as Exercise).formGuide;
-
-  const env = isCentral
-    ? (exercise as CentralExercise).modes.length > 1
-      ? 'both'
-      : (exercise as CentralExercise).modes[0]
-    : ((exercise as Exercise).environment || 'both');
-
-  const muscleLabel = isCentral
-    ? (exercise as CentralExercise).muscleGroups.primary.join(', ')
-    : (exercise as Exercise).muscleGroup;
-
   // ===============================
   // LIVE TEMPO METRONOME DEMONSTRATION
   // ===============================
@@ -96,6 +69,33 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
 
     return () => clearInterval(timer);
   }, [isMetronomeActive, tempoPhase]);
+
+  if (!exercise) return null;
+
+  const isCentral = 'setupSteps' in exercise;
+  const guide = isCentral
+    ? {
+        summary: (exercise as CentralExercise).progressionTarget,
+        setup: (exercise as CentralExercise).setupSteps,
+        execution: (exercise as CentralExercise).movementSteps,
+        commonMistakes: (exercise as CentralExercise).commonMistakes,
+        breathing: (exercise as CentralExercise).breathing,
+        illustrationType: (exercise as CentralExercise).visualGuideId,
+        primaryMuscles: (exercise as CentralExercise).muscleGroups.primary,
+        beginnerTip: (exercise as CentralExercise).beginnerVariation,
+        progressionTip: (exercise as CentralExercise).progressionTarget
+      }
+    : (exercise as Exercise).formGuide;
+
+  const env = isCentral
+    ? (exercise as CentralExercise).modes.length > 1
+      ? 'both'
+      : (exercise as CentralExercise).modes[0]
+    : ((exercise as Exercise).environment || 'both');
+
+  const muscleLabel = isCentral
+    ? (exercise as CentralExercise).muscleGroups.primary.join(', ')
+    : (exercise as Exercise).muscleGroup;
 
   // ===============================
   // 18 ANATOMICALLY ACCURATE SVG VISUAL ILLUSTRATIONS
