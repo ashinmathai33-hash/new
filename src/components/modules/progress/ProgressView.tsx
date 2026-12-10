@@ -306,7 +306,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
               {weeklyReviews.length === 0 ? (
                 <p className="text-[14px] text-[var(--text-muted)]">No weekly reviews saved yet.</p>
               ) : (
-                <div className="space-y-2.5 max-h-96 overflow-y-auto">
+                <div className="space-y-2.5">
                   {weeklyReviews.map(rev => (
                     <div
                       key={rev.id}

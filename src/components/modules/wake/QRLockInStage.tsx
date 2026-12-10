@@ -168,7 +168,7 @@ export const QRLockInStage: React.FC<QRLockInStageProps> = ({ onComplete }) => {
           <div className="text-4xl font-mono font-black text-white">
             {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[12px] text-slate-500">
             Prevents scanning a photo from bed and going back to sleep.
           </p>
         </div>
@@ -178,7 +178,7 @@ export const QRLockInStage: React.FC<QRLockInStageProps> = ({ onComplete }) => {
             <div className="relative rounded-xl overflow-hidden bg-black border border-slate-800 aspect-video max-h-64 mx-auto flex items-center justify-center">
               <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
               <canvas ref={canvasRef} className="hidden" />
-              <div className="absolute bottom-2 left-2 right-2 px-3 py-1.5 rounded-lg bg-slate-950/80 text-[11px] text-slate-200 flex items-center gap-2">
+              <div className="absolute bottom-2 left-2 right-2 px-3 py-1.5 rounded-lg bg-slate-950/80 text-[12px] text-slate-200 flex items-center gap-2">
                 <Camera className="w-3.5 h-3.5 text-cyan-400" />
                 <span>Point camera at your printed Level Up QR ({qrState.locationLabel})</span>
               </div>
@@ -191,7 +191,7 @@ export const QRLockInStage: React.FC<QRLockInStageProps> = ({ onComplete }) => {
 
           {/* Always-available fallback */}
           <form onSubmit={handleFallbackPhrase} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[12px] text-slate-400">
               Camera blocked? Type exact phrase: <span className="font-mono text-cyan-300">{FALLBACK_PHRASE}</span>
             </p>
             <div className="flex gap-2">

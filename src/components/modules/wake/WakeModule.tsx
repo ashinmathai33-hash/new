@@ -135,7 +135,7 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">Label</label>
+            <label className="text-[12px] font-bold text-slate-400 block mb-1">Label</label>
             <input
               type="text"
               value={alarm.label}
@@ -144,7 +144,7 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">Hard Deadline</label>
+            <label className="text-[12px] font-bold text-slate-400 block mb-1">Hard Deadline</label>
             <input
               type="time"
               value={alarm.time}
@@ -153,7 +153,7 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">
+            <label className="text-[12px] font-bold text-slate-400 block mb-1">
               Wake Window ({alarm.wakeWindowMinutes}m before)
             </label>
             <input
@@ -177,7 +177,7 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
 
         {/* Repeat Days */}
         <div>
-          <label className="text-[11px] font-bold text-slate-400 block mb-1.5">Repeat Days</label>
+          <label className="text-[12px] font-bold text-slate-400 block mb-1.5">Repeat Days</label>
           <div className="flex flex-wrap gap-1.5">
             {DAY_LABELS.map((lbl, idx) => {
               const active = alarm.repeatDays.includes(idx);
@@ -201,7 +201,7 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
         {/* Sleep Goal, Step Target, Ring & Snooze */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">Sleep Guard Goal</label>
+            <label className="text-[12px] font-bold text-slate-400 block mb-1">Sleep Guard Goal</label>
             <select
               value={alarm.sleepGoalMinutes}
               onChange={e => updateAlarm({ sleepGoalMinutes: Number(e.target.value) })}
@@ -216,7 +216,7 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">Step Target</label>
+            <label className="text-[12px] font-bold text-slate-400 block mb-1">Step Target</label>
             <input
               type="number"
               min={10}
@@ -228,7 +228,7 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">Snooze Limit / Len</label>
+            <label className="text-[12px] font-bold text-slate-400 block mb-1">Snooze Limit / Len</label>
             <div className="flex gap-1">
               <input
                 type="number"
@@ -250,7 +250,7 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">Max Ring / Ramp</label>
+            <label className="text-[12px] font-bold text-slate-400 block mb-1">Max Ring / Ramp</label>
             <select
               value={alarm.maxRingMinutes}
               onChange={e => updateAlarm({ maxRingMinutes: Number(e.target.value) })}
@@ -267,7 +267,7 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
 
         {/* Enabled Brain Challenges */}
         <div>
-          <label className="text-[11px] font-bold text-slate-400 block mb-1.5">
+          <label className="text-[12px] font-bold text-slate-400 block mb-1.5">
             Stage 1 Brain Challenge Types
           </label>
           <div className="flex flex-wrap gap-1.5">

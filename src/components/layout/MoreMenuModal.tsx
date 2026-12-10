@@ -135,7 +135,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({
                 >
                   <Icon className={`w-5 h-5 mb-2 ${item.color}`} />
                   <span className="text-sm font-bold text-white leading-tight">{item.label}</span>
-                  <span className="text-[11px] text-slate-400 mt-1 line-clamp-2">{item.desc}</span>
+                  <span className="text-[12px] text-slate-400 mt-1 line-clamp-2">{item.desc}</span>
                 </button>
               );
             })}

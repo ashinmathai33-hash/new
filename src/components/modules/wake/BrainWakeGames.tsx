@@ -99,7 +99,7 @@ export const MathChainGame: React.FC<BrainStageProps> = ({
       </div>
 
       <div className="py-6 rounded-xl bg-slate-950 border border-slate-800 text-center">
-        <p className="text-[11px] text-slate-400 mb-1">Wrong answer costs -5s</p>
+        <p className="text-[12px] text-slate-400 mb-1">Wrong answer costs -5s</p>
         <div className="text-3xl font-mono font-black text-white">{problem.prompt} = ?</div>
       </div>
 
@@ -216,7 +216,7 @@ export const PatternPuzzleGame: React.FC<BrainStageProps> = ({
       </div>
 
       <div className="py-6 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-2">
-        <p className="text-[11px] text-slate-400">Pick the next number (-5s per wrong guess)</p>
+        <p className="text-[12px] text-slate-400">Pick the next number (-5s per wrong guess)</p>
         <div className="text-2xl font-mono font-black text-white tracking-wide">
           {puzzle.seq.join(' , ')} , <span className="text-purple-400">?</span>
         </div>
@@ -326,7 +326,7 @@ export const WordUnscrambleGame: React.FC<BrainStageProps> = ({
       </div>
 
       <div className="py-6 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-2">
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[12px] text-slate-400">
           Unscramble the word (starts with {item.word[0]} • -5s if wrong)
         </p>
         <div className="text-2xl sm:text-3xl font-mono font-black tracking-[0.25em] text-amber-300">

@@ -85,6 +85,7 @@ interface TrainModuleProps {
   ) => void;
   initialTab?: string;
   onTabChange?: (tab: string) => void;
+  hideHeaderAndTabs?: boolean;
 }
 
 const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -121,7 +122,8 @@ export const TrainModule: React.FC<TrainModuleProps> = ({
   exercises,
   onAwardXP,
   initialTab,
-  onTabChange
+  onTabChange,
+  hideHeaderAndTabs = false
 }) => {
   const mapped = mapInitialTab(initialTab);
   const [primaryTab, setPrimaryTab] = useState<PrimaryTrainTab>(mapped.primary);
@@ -278,53 +280,57 @@ export const TrainModule: React.FC<TrainModuleProps> = ({
         />
       )}
 
-      <PageHeader
-        title="Train"
-        subtitle={`Phase ${fitnessProfile.currentPhase} · ${fitnessProfile.environment === 'hostel' ? 'Hostel (quiet)' : 'Home'}`}
-        action={
-          <div
-            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-            className="flex items-center p-1 rounded-[12px] border gap-1"
-          >
-            <button
-              type="button"
-              onClick={() => handleToggleEnvironment('home')}
-              style={
-                fitnessProfile.environment === 'home'
-                  ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }
-                  : { color: 'var(--text-muted)' }
-              }
-              className="min-h-[38px] px-3 rounded-[10px] text-[13px] font-medium flex items-center gap-1.5"
-            >
-              <Home className="w-4 h-4" /> Home
-            </button>
-            <button
-              type="button"
-              onClick={() => handleToggleEnvironment('hostel')}
-              style={
-                fitnessProfile.environment === 'hostel'
-                  ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }
-                  : { color: 'var(--text-muted)' }
-              }
-              className="min-h-[38px] px-3 rounded-[10px] text-[13px] font-medium flex items-center gap-1.5"
-            >
-              <Building2 className="w-4 h-4" /> Hostel
-            </button>
-          </div>
-        }
-      />
+      {!hideHeaderAndTabs && (
+        <>
+          <PageHeader
+            title="Train"
+            subtitle={`Phase ${fitnessProfile.currentPhase} · ${fitnessProfile.environment === 'hostel' ? 'Hostel (quiet)' : 'Home'}`}
+            action={
+              <div
+                style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+                className="flex items-center p-1 rounded-[12px] border gap-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleToggleEnvironment('home')}
+                  style={
+                    fitnessProfile.environment === 'home'
+                      ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }
+                      : { color: 'var(--text-muted)' }
+                  }
+                  className="min-h-[38px] px-3 rounded-[10px] text-[13px] font-medium flex items-center gap-1.5"
+                >
+                  <Home className="w-4 h-4" /> Home
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleToggleEnvironment('hostel')}
+                  style={
+                    fitnessProfile.environment === 'hostel'
+                      ? { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }
+                      : { color: 'var(--text-muted)' }
+                  }
+                  className="min-h-[38px] px-3 rounded-[10px] text-[13px] font-medium flex items-center gap-1.5"
+                >
+                  <Building2 className="w-4 h-4" /> Hostel
+                </button>
+              </div>
+            }
+          />
 
-      {/* 4 Clean Tabs */}
-      <SegmentedControl
-        value={primaryTab}
-        onChange={selectPrimaryTab}
-        options={[
-          { id: 'session', label: 'Session' },
-          { id: 'plan', label: 'Plan' },
-          { id: 'library', label: 'Library' },
-          { id: 'tests', label: 'Tests' }
-        ]}
-      />
+          {/* 4 Clean Tabs */}
+          <SegmentedControl
+            value={primaryTab}
+            onChange={selectPrimaryTab}
+            options={[
+              { id: 'session', label: 'Session' },
+              { id: 'plan', label: 'Plan' },
+              { id: 'library', label: 'Library' },
+              { id: 'tests', label: 'Tests' }
+            ]}
+          />
+        </>
+      )}
 
       {/* 1. SESSION TAB */}
       {primaryTab === 'session' && (

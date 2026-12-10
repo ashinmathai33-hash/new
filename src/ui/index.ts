@@ -11,3 +11,7 @@ export { SegmentedControl, Tabs } from './SegmentedControl';
 export type { SegmentOption } from './SegmentedControl';
 export { BottomSheet, Modal } from './Overlay';
 export { EmptyState, Toast, Skeleton } from './Feedback';
+export { PageShell, SiblingTabs } from './PageShell';
+export type { SiblingTabItem } from './PageShell';
+export { HubPage, HubCard } from './HubPage';
+export type { HubCardProps } from './HubPage';

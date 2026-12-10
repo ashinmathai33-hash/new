@@ -232,7 +232,7 @@ export const HydrationTab: React.FC<HydrationTabProps> = ({
           {!hydration.logs || hydration.logs.length === 0 ? (
             <p className="text-[14px] text-[var(--text-muted)]">No water logged today yet.</p>
           ) : (
-            <div className="space-y-2 max-h-64 overflow-y-auto">
+            <div className="space-y-2">
               {hydration.logs.map(entry => {
                 const timeLabel = new Date(entry.timestamp).toLocaleTimeString([], {
                   hour: '2-digit',

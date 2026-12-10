@@ -1,5 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface OverlayProps {
   isOpen: boolean;
@@ -9,6 +10,7 @@ interface OverlayProps {
 }
 
 export const BottomSheet: React.FC<OverlayProps> = ({ isOpen, onClose, title, children }) => {
+  useBodyScrollLock(isOpen);
   if (!isOpen) return null;
   return (
     <div
@@ -21,7 +23,7 @@ export const BottomSheet: React.FC<OverlayProps> = ({ isOpen, onClose, title, ch
         aria-label={title}
         onClick={e => e.stopPropagation()}
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-        className="w-full sm:max-w-md rounded-t-[18px] sm:rounded-[16px] border p-5 space-y-4 max-h-[85vh] overflow-y-auto"
+        className="w-full sm:max-w-md rounded-t-[18px] sm:rounded-[16px] border p-5 space-y-4 max-h-[85vh] overflow-y-auto overscroll-contain"
       >
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
           <h3 className="text-[18px] font-semibold text-[var(--text)]">{title}</h3>
@@ -41,6 +43,7 @@ export const BottomSheet: React.FC<OverlayProps> = ({ isOpen, onClose, title, ch
 };
 
 export const Modal: React.FC<OverlayProps> = ({ isOpen, onClose, title, children }) => {
+  useBodyScrollLock(isOpen);
   if (!isOpen) return null;
   return (
     <div
@@ -53,7 +56,7 @@ export const Modal: React.FC<OverlayProps> = ({ isOpen, onClose, title, children
         aria-label={title}
         onClick={e => e.stopPropagation()}
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-        className="w-full max-w-lg rounded-[16px] border p-5 space-y-4 max-h-[85vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-[16px] border p-5 space-y-4 max-h-[85vh] overflow-y-auto overscroll-contain"
       >
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
           <h3 className="text-[18px] font-semibold text-[var(--text)]">{title}</h3>

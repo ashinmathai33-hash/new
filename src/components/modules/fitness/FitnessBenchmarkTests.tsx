@@ -291,7 +291,7 @@ export const FitnessBenchmarkTests: React.FC = () => {
             {activeTest.history && activeTest.history.length > 0 && (
               <div className="pt-2 border-t border-slate-800">
                 <span className="text-[10px] uppercase font-bold text-slate-500 block mb-2">Previous Tests</span>
-                <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                <div className="space-y-1.5">
                   {activeTest.history.map((h, idx) => (
                     <div
                       key={idx}

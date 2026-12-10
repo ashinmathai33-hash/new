@@ -183,7 +183,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <h3 className="text-base font-bold text-white mt-0.5">{selectedDate}</h3>
           </div>
 
-          <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+          <div className="space-y-3">
             {/* Workouts */}
             <div>
               <h5 className="text-xs font-bold text-orange-400 flex items-center gap-1 mb-1.5">

@@ -345,7 +345,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
             >
               <Moon className="w-4 h-4" /> Tap to Arm Bedside Mode
             </button>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[12px] text-slate-500">
               Unlocks Web Audio + Screen Wake Lock. Keep this tab open and phone charging. Backup alarm: {alarm.backupAlarmTime}.
             </p>
           </div>
@@ -362,7 +362,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
                 <p className="text-xs font-bold text-amber-200">
                   Wake Window Open — ready to wake early?
                 </p>
-                <p className="text-[11px] text-slate-300">
+                <p className="text-[12px] text-slate-300">
                   Sleep since arming: {formatDurationMinutes(computeSleepDurationMinutes(armedAtHHMM, getLocalTimeHHMM()))}
                 </p>
                 <button

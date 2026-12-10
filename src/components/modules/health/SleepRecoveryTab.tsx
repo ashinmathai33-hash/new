@@ -130,7 +130,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-bold text-slate-400 block mb-1">Bedtime</label>
+              <label className="text-[12px] font-bold text-slate-400 block mb-1">Bedtime</label>
               <input
                 type="time"
                 value={bedtime}
@@ -139,7 +139,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold text-slate-400 block mb-1">Wake Time</label>
+              <label className="text-[12px] font-bold text-slate-400 block mb-1">Wake Time</label>
               <input
                 type="time"
                 value={wakeTime}
@@ -163,7 +163,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-bold text-slate-400 block mb-1">Quality (1–5)</label>
+              <label className="text-[12px] font-bold text-slate-400 block mb-1">Quality (1–5)</label>
               <div className="flex gap-1">
                 {([1, 2, 3, 4, 5] as const).map(q => (
                   <button
@@ -183,7 +183,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-slate-400 block mb-1">Wake-ups</label>
+              <label className="text-[12px] font-bold text-slate-400 block mb-1">Wake-ups</label>
               <input
                 type="number"
                 min={0}
@@ -223,7 +223,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">Energy (1 low – 5 high)</label>
+            <label className="text-[12px] font-bold text-slate-400 block mb-1">Energy (1 low – 5 high)</label>
             <div className="grid grid-cols-5 gap-1.5">
               {([1, 2, 3, 4, 5] as const).map(v => (
                 <button
@@ -243,7 +243,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-slate-400 block mb-1">Soreness (1 fresh – 5 heavy)</label>
+            <label className="text-[12px] font-bold text-slate-400 block mb-1">Soreness (1 fresh – 5 heavy)</label>
             <div className="grid grid-cols-5 gap-1.5">
               {([1, 2, 3, 4, 5] as const).map(v => (
                 <button
@@ -275,7 +275,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               Mark Today as an Active Rest Day
             </span>
-            <span className="text-[10px] font-black uppercase">
+            <span className="text-[12px] font-black uppercase">
               {isRestDay ? 'Rest Active' : 'Training Day'}
             </span>
           </button>
@@ -327,7 +327,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
                   <span className="text-slate-400">
                     ({log.bedtime} → {log.wakeTime})
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300">
+                  <span className="text-[12px] px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300">
                     Q{log.quality}/5
                   </span>
                 </div>

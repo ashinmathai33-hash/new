@@ -107,7 +107,7 @@ export const WakeGameFlow: React.FC<WakeGameFlowProps> = ({
         {/* Top Bar with Permanent Emergency Exit */}
         <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900 border border-slate-800">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
+            <span className="text-[12px] font-black uppercase tracking-wider text-amber-400">
               {isEarlyBird ? 'Early Bird Wake Game' : 'Wake Lock-In Sequence'}
             </span>
             <h2 className="text-base font-black text-white">{alarm.label}</h2>
@@ -123,7 +123,7 @@ export const WakeGameFlow: React.FC<WakeGameFlowProps> = ({
         </div>
 
         {/* Stage Progress Pills */}
-        <div className="grid grid-cols-3 gap-2 text-[11px] font-bold">
+        <div className="grid grid-cols-3 gap-2 text-[12px] font-bold">
           <div
             className={`p-2.5 rounded-xl border flex items-center gap-1.5 ${
               stage === 'brain1' || stage === 'brain2'

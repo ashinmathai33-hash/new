@@ -268,7 +268,7 @@ export const ReflexHub: React.FC<ReflexHubProps> = ({
             {highScores.length === 0 ? (
               <p className="text-xs text-slate-500 italic py-6 text-center">No scores yet. Complete your first test!</p>
             ) : (
-              <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+              <div className="space-y-2">
                 {highScores.slice(0, 7).map((s, idx) => (
                   <div
                     key={s.id || idx}

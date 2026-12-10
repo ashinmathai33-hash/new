@@ -102,7 +102,7 @@ export const BodyStepStage: React.FC<BodyStepStageProps> = ({ stepTarget, onComp
         </span>
         <button
           onClick={() => setMode(mode === 'steps' ? 'mobility' : 'steps')}
-          className="text-[11px] font-bold text-slate-300 underline"
+          className="text-[12px] font-bold text-slate-300 underline"
         >
           {mode === 'steps' ? 'Use Quiet 2-Min Mobility Timer' : 'Back to Step Counter'}
         </button>
@@ -160,7 +160,7 @@ export const BodyStepStage: React.FC<BodyStepStageProps> = ({ stepTarget, onComp
           <div className="text-4xl font-mono font-black text-white">
             {Math.floor(mobilitySeconds / 60)}:{String(mobilitySeconds % 60).padStart(2, '0')}
           </div>
-          <p className="text-[11px] text-slate-500">Completes automatically when timer finishes.</p>
+          <p className="text-[12px] text-slate-500">Completes automatically when timer finishes.</p>
         </div>
       )}
     </div>

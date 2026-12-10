@@ -55,7 +55,7 @@ export const PrintableQRView: React.FC<PrintableQRViewProps> = ({ onClose }) => 
             />
           )}
           <p className="font-mono text-xs font-bold text-slate-700">{qrState.token}</p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[12px] text-slate-500">
             Random token only — holds zero personal data. Pair with the 3-minute second scan so photos from bed cannot bypass waking up.
           </p>
         </div>

@@ -27,7 +27,7 @@ export const StatusChip: React.FC<StatusChipProps> = ({ status, label }) => {
     },
     done: {
       text: label || 'Done',
-      color: 'var(--success)',
+      color: 'var(--success-text)',
       bg: 'var(--success-soft)',
       Icon: CheckCircle2
     }

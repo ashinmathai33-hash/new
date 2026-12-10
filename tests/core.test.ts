@@ -169,3 +169,59 @@ describe('nextActionEngine & wake window', () => {
     expect(wakeEvalGood.potentialEarlyBirdXP).toBeGreaterThan(0);
   });
 });
+
+import { parseHashToRoute, resolveLegacyTabToRoute } from '../src/router/routes';
+import { buildTodayItems } from '../src/hooks/useTodayItems';
+import { computeHubStatusSummary } from '../src/hooks/useHubStatus';
+
+describe('hash router & compatibility adapter', () => {
+  it('parses known routes and falls back unknown routes to /today', () => {
+    expect(parseHashToRoute('')).toBe('/today');
+    expect(parseHashToRoute('#/schedule/alarms')).toBe('/schedule/alarms');
+    expect(parseHashToRoute('#/health/water?foo=1')).toBe('/health/water');
+    expect(parseHashToRoute('#/does/not/exist')).toBe('/today');
+  });
+
+  it('maps legacy tab/subTab navigation calls to hash routes', () => {
+    expect(resolveLegacyTabToRoute('reminders')).toBe('/schedule/reminders');
+    expect(resolveLegacyTabToRoute('health', 'nutrition')).toBe('/health/food');
+    expect(resolveLegacyTabToRoute('train', 'benchmarks')).toBe('/train/tests');
+    expect(resolveLegacyTabToRoute('focus')).toBe('/mind/focus');
+  });
+});
+
+describe('Today items & Hub status summaries', () => {
+  beforeEach(() => {
+    memoryStore.clear();
+  });
+
+  it('builds consistent checklist items and hub status lines', () => {
+    const todayKey = getLocalDateKey();
+    const protocols = storage.getDailyProtocols(todayKey);
+    const quests = storage.getDailyQuests();
+    const habits = storage.getAtomicHabits();
+    const events = storage.getEvents().filter(e => e.templateId === 'tmpl_college');
+
+    const items = buildTodayItems({
+      todayKey,
+      protocols,
+      todayEvents: events,
+      dailyQuests: quests,
+      atomicHabits: habits
+    });
+
+    expect(items.some(i => i.group === 'morning')).toBe(true);
+    expect(items.some(i => i.group === 'evening')).toBe(true);
+
+    const summary = computeHubStatusSummary({
+      todayKey,
+      activeTemplateName: 'College',
+      todayEventsCount: events.length,
+      pendingReminders: 2,
+      proteinGoalGrams: 70
+    });
+    expect(summary.timetable).toContain('College mode');
+    expect(summary.reminders).toBe('2 pending');
+    expect(summary.water).toContain('2000 ml');
+  });
+});

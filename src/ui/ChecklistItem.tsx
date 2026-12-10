@@ -30,7 +30,7 @@ export const ChecklistItem: React.FC<ChecklistItemProps> = ({
     <div className="flex items-center gap-3 min-w-0">
       <span
         style={{
-          color: completed ? 'var(--success)' : 'var(--text-muted)'
+          color: completed ? 'var(--success-text)' : 'var(--text-muted)'
         }}
         className="shrink-0 flex items-center justify-center"
       >

@@ -266,7 +266,7 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
             Real-time audit log of every XP reward and stat increase.
           </p>
 
-          <div className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
+          <div className="space-y-2">
             {xpTransactions.slice(0, 20).map(tx => (
               <div
                 key={tx.id}
