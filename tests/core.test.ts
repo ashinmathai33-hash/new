@@ -333,3 +333,87 @@ describe('router & typography CI gates', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+import {
+  isTimetablePausedForDate,
+  resolveActiveTemplateForDate,
+  resolveEventsForDate
+} from '../src/services/schedule/activeScheduleResolver';
+
+describe('Kochi routine, weekend auto-switch & food pause', () => {
+  it('auto-switches weekends (Sat vs Sun split) and pauses timetable when Travel/Hangout or Weekend-Off is active', () => {
+    memoryStore.clear();
+    const templates = storage.getTemplates();
+    const events = storage.getEvents();
+    const settings = storage.getSettings();
+
+    expect(settings.foodModuleEnabled).toBe(false);
+
+    // Thursday 2026-12-10 -> Work (9 AM - 6 PM)
+    const thuTpl = resolveActiveTemplateForDate({
+      dateKey: '2026-12-10',
+      dateModes: [],
+      templates,
+      weekendAutoSwitch: true
+    });
+    expect(thuTpl?.id).toBe('tmpl_work');
+    const thuEvents = resolveEventsForDate({
+      events,
+      templateId: thuTpl?.id,
+      dateKey: '2026-12-10',
+      paused: false
+    });
+    expect(thuEvents.some(e => e.startTime === '06:15')).toBe(true);
+
+    // Saturday 2026-12-12 -> Weekend (Sat events only)
+    const satTpl = resolveActiveTemplateForDate({
+      dateKey: '2026-12-12',
+      dateModes: [],
+      templates,
+      weekendAutoSwitch: true
+    });
+    expect(satTpl?.id).toBe('tmpl_personal');
+    const satEvents = resolveEventsForDate({
+      events,
+      templateId: satTpl?.id,
+      dateKey: '2026-12-12',
+      paused: false
+    });
+    expect(satEvents.some(e => e.id.startsWith('evt_we_sat_'))).toBe(true);
+    expect(satEvents.some(e => e.id.startsWith('evt_we_sun_'))).toBe(false);
+
+    // Turn off timetable ONLY on Sat/Sun
+    const satOff = isTimetablePausedForDate('2026-12-12', { ...settings, weekendTimetableOff: true }, satTpl);
+    const thuStillOn = isTimetablePausedForDate('2026-12-10', { ...settings, weekendTimetableOff: true }, thuTpl);
+    expect(satOff.paused).toBe(true);
+    expect(satOff.reason).toBe('weekend_off');
+    expect(thuStillOn.paused).toBe(false);
+
+    // Meal prompt is skipped when Food module is paused
+    const nextWithFoodOff = computeNextAction({
+      now: new Date(2026, 11, 10, 12, 30, 0),
+      profile: storage.getProfile(),
+      todayEvents: [],
+      hydration: { ...storage.getHydrationState(), currentMl: 2000 },
+      todayNutritionLogs: [],
+      workoutDoneToday: false,
+      alarms: storage.getAlarms(),
+      foodModuleEnabled: false
+    });
+    expect(nextWithFoodOff.kind).not.toBe('meal');
+  });
+
+  it('emits a 22:15 bedside wind-down notification before 22:30 sleep time', () => {
+    const now = new Date(2026, 11, 10, 22, 15, 0);
+    const due = evaluateDueNotifications({
+      now,
+      settings: { ...storage.getSettings(), notificationsEnabled: true },
+      profile: { ...storage.getProfile(), sleepTime: '22:30' },
+      hydration: { ...storage.getHydrationState(now), currentMl: 2000 },
+      reminders: [],
+      todayEvents: [],
+      sentKeys: new Set()
+    });
+    expect(due.some(n => n.tag === 'levelup-bedside-prep')).toBe(true);
+  });
+});

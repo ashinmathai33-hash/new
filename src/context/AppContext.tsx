@@ -22,6 +22,11 @@ import { checkAchievements, processXPGain } from '../services/rpgEngine';
 import { getLocalDateKey } from '../utils/dateUtils';
 import { dispatchSystemNotification, evaluateDueNotifications } from '../services/notifications/notificationEngine';
 import { syncNativeLocalNotifications } from '../services/native/capacitorBridge';
+import {
+  isTimetablePausedForDate,
+  resolveActiveTemplateForDate,
+  resolveEventsForDate
+} from '../services/schedule/activeScheduleResolver';
 
 export interface SystemToast {
   id: string;
@@ -44,6 +49,8 @@ interface AppContextValue {
   saveDateModes: (m: DateModeMapping[]) => void;
   todayEvents: TimetableEvent[];
   activeTemplateName: string;
+  isTimetablePaused: boolean;
+  timetablePauseReason: 'travel' | 'weekend_off' | 'holiday' | null;
   exercises: Exercise[];
   saveExercises: (ex: Exercise[]) => void;
   dailyQuests: DailyQuest[];
@@ -319,13 +326,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const todayStr = useMemo(() => getLocalDateKey(), []);
-  const dateMapping = dateModes.find(m => m.date === todayStr);
-  const defaultTemplate = templates.find(t => t.isDefault) || templates[0];
-  const activeTemplate = templates.find(t => t.id === (dateMapping?.templateId || defaultTemplate?.id)) || defaultTemplate;
-  const todayEvents = useMemo(
-    () => events.filter(e => e.templateId === activeTemplate?.id),
-    [events, activeTemplate?.id]
+  const activeTemplate = useMemo(
+    () =>
+      resolveActiveTemplateForDate({
+        dateKey: todayStr,
+        dateModes,
+        templates,
+        weekendAutoSwitch: settings.weekendAutoSwitch ?? true
+      }),
+    [todayStr, dateModes, templates, settings.weekendAutoSwitch]
   );
+  const pauseState = useMemo(
+    () => isTimetablePausedForDate(todayStr, settings, activeTemplate),
+    [todayStr, settings, activeTemplate]
+  );
+  const todayEvents = useMemo(
+    () =>
+      resolveEventsForDate({
+        events,
+        templateId: activeTemplate?.id,
+        dateKey: todayStr,
+        paused: pauseState.paused
+      }),
+    [events, activeTemplate?.id, todayStr, pauseState.paused]
+  );
+
+  const activeTemplateDisplayName = pauseState.paused
+    ? pauseState.reason === 'travel'
+      ? 'Travel / Hangout'
+      : pauseState.reason === 'weekend_off'
+      ? 'Weekend (Off)'
+      : activeTemplate?.name || 'Holiday'
+    : activeTemplate?.name || 'Work (9 AM–6 PM)';
 
   const value: AppContextValue = {
     profile,
@@ -337,7 +369,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     dateModes,
     saveDateModes: m => { setDateModes(m); storage.saveDateModes(m); },
     todayEvents,
-    activeTemplateName: activeTemplate ? activeTemplate.name : 'College',
+    activeTemplateName: activeTemplateDisplayName,
+    isTimetablePaused: pauseState.paused,
+    timetablePauseReason: pauseState.reason,
     exercises,
     saveExercises: ex => { setExercises(ex); storage.saveExercises(ex); },
     dailyQuests,
@@ -399,8 +433,8 @@ export function useSettings() {
 }
 
 export function useSchedule() {
-  const { templates, saveTemplates, events, saveEvents, dateModes, saveDateModes, todayEvents, activeTemplateName, reminders, saveReminders } = useAppContext();
-  return { templates, saveTemplates, events, saveEvents, dateModes, saveDateModes, todayEvents, activeTemplateName, reminders, saveReminders };
+  const { templates, saveTemplates, events, saveEvents, dateModes, saveDateModes, todayEvents, activeTemplateName, isTimetablePaused, timetablePauseReason, reminders, saveReminders } = useAppContext();
+  return { templates, saveTemplates, events, saveEvents, dateModes, saveDateModes, todayEvents, activeTemplateName, isTimetablePaused, timetablePauseReason, reminders, saveReminders };
 }
 
 export function useAwardXP() {

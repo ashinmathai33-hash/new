@@ -7,11 +7,14 @@ import {
   Eye,
   FileText,
   Navigation,
-  Search
+  Palmtree,
+  Search,
+  Utensils
 } from 'lucide-react';
 import { AppRoutePath, ROUTE_TABLE } from '../../router/routes';
 import { Modal } from '../../ui';
 import { sounds } from '../../services/soundEffects';
+import { useSettings } from '../../context/AppContext';
 
 interface CommandAction {
   id: string;
@@ -45,6 +48,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { settings, updateSettings } = useSettings();
 
   useEffect(() => {
     if (isOpen) {
@@ -103,6 +107,30 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         }
       },
       {
+        id: 'act_travel',
+        label: settings.travelHangoutMode ? 'Resume Timetable (End Travel Mode)' : 'Enable Travel / Hangout Mode',
+        description: 'Pause strict timetable blocks during travel or outings',
+        group: 'Quick action',
+        keywords: 'travel hangout pause weekend timetable off',
+        icon: <Palmtree className="w-4 h-4 text-accent" />,
+        run: () => {
+          updateSettings({ ...settings, travelHangoutMode: !settings.travelHangoutMode });
+          onClose();
+        }
+      },
+      {
+        id: 'act_food_toggle',
+        label: settings.foodModuleEnabled ? 'Pause Food & Protein Module' : 'Show Food & Protein Module',
+        description: 'Hide or restore food logging without deleting your saved logs',
+        group: 'Quick action',
+        keywords: 'food nutrition pause hide protein',
+        icon: <Utensils className="w-4 h-4 text-accent" />,
+        run: () => {
+          updateSettings({ ...settings, foodModuleEnabled: !settings.foodModuleEnabled });
+          onClose();
+        }
+      },
+      {
         id: 'act_sync',
         label: 'Open Cloud Backup & Sync',
         description: 'Manage GitHub Gist or encrypted token sync',
@@ -116,7 +144,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       }
     ];
 
-    const nav: CommandAction[] = Object.values(ROUTE_TABLE).map(meta => ({
+    const nav: CommandAction[] = Object.values(ROUTE_TABLE)
+      .filter(meta => settings.foodModuleEnabled || meta.path !== '/health/food')
+      .map(meta => ({
       id: `nav_${meta.path}`,
       label: meta.title,
       description: meta.parentLabel ? `${meta.parentLabel} · #${meta.path}` : `#${meta.path}`,
@@ -130,7 +160,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     }));
 
     return [...quick, ...nav];
-  }, [onClose, onNavigate, onOpenCloudSync, onOpenQuickNote, onQuickWater250, onToggleMinimal]);
+  }, [onClose, onNavigate, onOpenCloudSync, onOpenQuickNote, onQuickWater250, onToggleMinimal, settings, updateSettings]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

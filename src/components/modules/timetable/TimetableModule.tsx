@@ -17,22 +17,34 @@ import {
   BarChart2,
   Filter,
   Check,
-  AlertCircle
+  AlertCircle,
+  Palmtree
 } from 'lucide-react';
 import {
   TimetableTemplate,
   TimetableEvent,
   DateModeMapping,
-  TimetableCategory
+  TimetableCategory,
+  AppSettings
 } from '../../../types';
 import { sounds } from '../../../services/soundEffects';
 import { getLocalDateKey } from '../../../utils/dateUtils';
 import { haptics } from '../../../services/hapticFeedback';
+import { storage } from '../../../services/storageService';
+import {
+  isTimetablePausedForDate,
+  isWeekendDate,
+  resolveActiveTemplateForDate,
+  resolveEventsForDate
+} from '../../../services/schedule/activeScheduleResolver';
 
 interface TimetableModuleProps {
   templates: TimetableTemplate[];
   events: TimetableEvent[];
   dateModes: DateModeMapping[];
+  settings?: AppSettings;
+  onUpdateSettings?: (settings: AppSettings) => void;
+  onReloadAllData?: () => void;
   onSaveTemplates: (templates: TimetableTemplate[]) => void;
   onSaveEvents: (events: TimetableEvent[]) => void;
   onSaveDateModes: (mappings: DateModeMapping[]) => void;
@@ -84,12 +96,16 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
   templates,
   events,
   dateModes,
+  settings,
+  onUpdateSettings,
+  onReloadAllData,
   onSaveTemplates,
   onSaveEvents,
   onSaveDateModes,
   onAwardXP,
   onNavigate
 }) => {
+  const effectiveSettings = settings || storage.getSettings();
   const todayStr = getLocalDateKey();
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const isToday = selectedDate === todayStr;
@@ -110,16 +126,26 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
   // Filter state (all | pending | completed)
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
 
-  // Find active template for the selected date
-  const dateMapping = dateModes.find(m => m.date === selectedDate);
+  // Resolve active template (Mon–Fri default Work 9–6, auto Weekend on Sat/Sun if enabled)
   const defaultTemplate = templates.find(t => t.isDefault) || templates[0];
-  const activeTemplateId = dateMapping ? dateMapping.templateId : defaultTemplate.id;
-  const activeTemplate = templates.find(t => t.id === activeTemplateId) || defaultTemplate;
+  const activeTemplate =
+    resolveActiveTemplateForDate({
+      dateKey: selectedDate,
+      dateModes,
+      templates,
+      weekendAutoSwitch: effectiveSettings.weekendAutoSwitch ?? true
+    }) || defaultTemplate;
 
-  // Filter events belonging to active template
-  const currentEvents = events
-    .filter(e => e.templateId === activeTemplate.id)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const pauseState = isTimetablePausedForDate(selectedDate, effectiveSettings, activeTemplate);
+  const selectedIsWeekend = isWeekendDate(selectedDate);
+
+  // Filter events belonging to active template + Saturday/Sunday dayOfWeek split (returns [] when paused)
+  const currentEvents = resolveEventsForDate({
+    events,
+    templateId: activeTemplate.id,
+    dateKey: selectedDate,
+    paused: pauseState.paused
+  });
 
   // Modal states for creating/editing event
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
@@ -301,6 +327,78 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
   return (
     <div className="space-y-5 animate-in fade-in duration-300 pb-12">
+      {/* Weekend, Kochi 9–6 Preset & Travel / Hangout Quick Controls */}
+      <div className="p-4 rounded-2xl bg-surface border border-border space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Palmtree className="w-4 h-4 text-accent" />
+            <span className="text-[14px] font-semibold text-fg">
+              {pauseState.paused
+                ? pauseState.reason === 'travel'
+                  ? 'Travel / Hangout Mode active — timetable blocks paused'
+                  : pauseState.reason === 'weekend_off'
+                  ? 'Saturday / Sunday timetable is turned off'
+                  : 'Holiday / Outing mode — enjoy your free time'
+                : selectedIsWeekend
+                ? 'Weekend mode auto-active (Sat & Sun routine)'
+                : 'Weekday Kochi 9 AM–6 PM routine'}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {onUpdateSettings && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateSettings({
+                      ...effectiveSettings,
+                      travelHangoutMode: !effectiveSettings.travelHangoutMode
+                    })
+                  }
+                  className={`min-h-[36px] px-3 rounded-xl border text-[13px] font-semibold transition-colors ${
+                    effectiveSettings.travelHangoutMode
+                      ? 'bg-accent text-accent-fg border-accent'
+                      : 'bg-raised text-fg border-border hover:border-accent'
+                  }`}
+                >
+                  {effectiveSettings.travelHangoutMode ? 'Travel / Hangout: ON' : 'Travel / Hangout: OFF'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateSettings({
+                      ...effectiveSettings,
+                      weekendTimetableOff: !effectiveSettings.weekendTimetableOff
+                    })
+                  }
+                  className={`min-h-[36px] px-3 rounded-xl border text-[13px] font-semibold transition-colors ${
+                    effectiveSettings.weekendTimetableOff
+                      ? 'bg-accent-soft text-accent border-accent'
+                      : 'bg-raised text-fg border-border hover:border-accent'
+                  }`}
+                >
+                  {effectiveSettings.weekendTimetableOff ? 'Sat/Sun Timetable: OFF' : 'Sat/Sun Timetable: ON'}
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                storage.applyKochiDailyPlan();
+                onReloadAllData?.();
+                sounds.playQuestComplete();
+              }}
+              className="min-h-[36px] px-3 rounded-xl border border-border bg-bg hover:bg-raised text-[13px] font-semibold text-accent"
+            >
+              Load Kochi 9–6 & Weekend Plan
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Timetable Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border shadow-sm">
         <div>

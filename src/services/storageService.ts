@@ -37,6 +37,7 @@ import {
   QRTokenState
 } from '../types';
 import { getLocalDateKey, getLocalYesterdayKey } from '../utils/dateUtils';
+import { KOCHI_WEEKEND_EVENTS, KOCHI_WORK_EVENTS } from './schedule/kochiLifePlan';
 import {
   UserFitnessProfile,
   ExerciseProgressionState,
@@ -181,8 +182,8 @@ const DEFAULT_PROFILE: UserProfile = {
     discipline: 15
   },
   goals: ['Consistency over perfection', 'Gain physical & mental resilience', 'Social confidence'],
-  wakeTime: '07:00',
-  sleepTime: '23:00',
+  wakeTime: '06:15',
+  sleepTime: '22:30',
   workoutTier: 'beginner',
   confidenceTier: 'comfortable',
   streakShields: 1,
@@ -191,13 +192,29 @@ const DEFAULT_PROFILE: UserProfile = {
 
 const DEFAULT_TEMPLATES: TimetableTemplate[] = [
   {
+    id: 'tmpl_work',
+    name: 'Work (9 AM–6 PM)',
+    category: 'work',
+    icon: 'Briefcase',
+    color: '#06b6d4', // cyan
+    description: 'Kochi 9–6 work routine, morning workout & evening growth',
+    isDefault: true
+  },
+  {
+    id: 'tmpl_personal',
+    name: 'Weekend (Sat / Sun)',
+    category: 'personal',
+    icon: 'Home',
+    color: '#10b981', // emerald
+    description: 'Saturday projects & chores · Sunday rest, family & planning'
+  },
+  {
     id: 'tmpl_college',
     name: 'College',
     category: 'college',
     icon: 'GraduationCap',
-    color: '#06b6d4', // cyan
-    description: 'Weekday university and lecture schedule',
-    isDefault: true
+    color: '#3b82f6', // blue
+    description: 'Weekday university and lecture schedule'
   },
   {
     id: 'tmpl_exam',
@@ -208,28 +225,12 @@ const DEFAULT_TEMPLATES: TimetableTemplate[] = [
     description: 'High intensity revision and mock tests'
   },
   {
-    id: 'tmpl_work',
-    name: 'Work',
-    category: 'work',
-    icon: 'Briefcase',
-    color: '#3b82f6', // blue
-    description: 'Professional shift & deep sprints'
-  },
-  {
-    id: 'tmpl_personal',
-    name: 'Personal / Weekend',
-    category: 'personal',
-    icon: 'Home',
-    color: '#10b981', // emerald
-    description: 'Self-care, creative pursuits & hobbies'
-  },
-  {
     id: 'tmpl_holiday',
-    name: 'Holiday',
+    name: 'Travel / Holiday',
     category: 'holiday',
     icon: 'Palmtree',
     color: '#ec4899', // pink
-    description: 'Active rest, nature & recovery'
+    description: 'Relaxed travel, outings & hangout day (timetable optional)'
   }
 ];
 
@@ -582,7 +583,9 @@ const DEFAULT_EVENTS: TimetableEvent[] = [
     icon: 'Moon',
     notes: '7.5 hours uninterrupted restorative sleep',
     xpAwarded: 20
-  }
+  },
+  ...KOCHI_WORK_EVENTS,
+  ...KOCHI_WEEKEND_EVENTS
 ];
 
 const DEFAULT_EXERCISES: Exercise[] = [
@@ -1849,7 +1852,11 @@ const DEFAULT_SETTINGS: AppSettings = {
   hydrationRemindersEnabled: true,
   hydrationReminderIntervalMinutes: 90,
   quietMode: true,
-  todayPriorities: []
+  todayPriorities: [],
+  foodModuleEnabled: false,
+  weekendAutoSwitch: true,
+  weekendTimetableOff: false,
+  travelHangoutMode: false
 };
 
 const DEFAULT_HYDRATION_STATE: HydrationState = {
@@ -2234,10 +2241,48 @@ class StorageService {
 
   // Settings
   public getSettings(): AppSettings {
-    return this.getItem<AppSettings>(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+    return { ...DEFAULT_SETTINGS, ...this.getItem<Partial<AppSettings>>(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS) };
   }
   public saveSettings(settings: AppSettings): void {
     this.setItem(STORAGE_KEYS.SETTINGS, settings);
+  }
+
+  public applyKochiDailyPlan(): void {
+    const existingTemplates = this.getTemplates();
+    const updatedTemplates: TimetableTemplate[] = existingTemplates.map(t => ({
+      ...t,
+      isDefault: t.id === 'tmpl_work'
+    }));
+    if (!updatedTemplates.some(t => t.id === 'tmpl_work')) {
+      updatedTemplates.unshift(DEFAULT_TEMPLATES[0]);
+    }
+    this.saveTemplates(updatedTemplates);
+
+    const kochiIds = new Set([...KOCHI_WORK_EVENTS, ...KOCHI_WEEKEND_EVENTS].map(e => e.id));
+    const existingOther = this.getEvents().filter(e => !kochiIds.has(e.id) && e.templateId !== 'tmpl_work' && e.templateId !== 'tmpl_personal');
+    this.saveEvents([...existingOther, ...KOCHI_WORK_EVENTS, ...KOCHI_WEEKEND_EVENTS]);
+
+    const profile = this.getProfile();
+    this.saveProfile({ ...profile, wakeTime: '06:15', sleepTime: '22:30' });
+
+    const settings = this.getSettings();
+    this.saveSettings({
+      ...settings,
+      sleepGoalMinutes: 420,
+      weekendAutoSwitch: true
+    });
+
+    const alarms = this.getAlarms();
+    if (alarms.length > 0) {
+      alarms[0] = {
+        ...alarms[0],
+        label: 'Kochi Morning Wake',
+        time: '06:15',
+        repeatDays: [1, 2, 3, 4, 5],
+        sleepGoalMinutes: 420
+      };
+      this.saveAlarms(alarms);
+    }
   }
 
   // ==========================================
@@ -2869,9 +2914,9 @@ class StorageService {
     return this.getItem<AlarmConfig[]>(STORAGE_KEYS.ALARMS, [
       {
         id: 'alarm_morning',
-        label: 'Hostel Morning Wake',
-        time: '06:30',
-        repeatDays: [1, 2, 3, 4, 5, 6],
+        label: 'Kochi Morning Wake',
+        time: '06:15',
+        repeatDays: [1, 2, 3, 4, 5],
         enabled: false,
         wakeWindowMinutes: 30,
         sleepGoalMinutes: 420,

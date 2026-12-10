@@ -1,12 +1,7 @@
 import React from 'react';
 import { AppRoutePath } from '../../router/routes';
 import { PageShell, SiblingTabItem } from '../../ui';
-
-const HEALTH_TABS: SiblingTabItem[] = [
-  { path: '/health/water', label: 'Water' },
-  { path: '/health/food', label: 'Food' },
-  { path: '/health/sleep', label: 'Sleep' }
-];
+import { useSettings } from '../../context/AppContext';
 
 interface HealthPageWrapperProps {
   title: string;
@@ -22,15 +17,24 @@ export const HealthPageWrapper: React.FC<HealthPageWrapperProps> = ({
   onNavigate,
   onBack,
   children
-}) => (
-  <PageShell
-    title={title}
-    backLabel="Health"
-    onBack={onBack}
-    siblingTabs={HEALTH_TABS}
-    currentPath={currentPath}
-    onNavigate={onNavigate}
-  >
-    {children}
-  </PageShell>
-);
+}) => {
+  const { settings } = useSettings();
+  const tabs: SiblingTabItem[] = [
+    { path: '/health/water', label: 'Water' },
+    ...(settings.foodModuleEnabled ? [{ path: '/health/food' as AppRoutePath, label: 'Food' }] : []),
+    { path: '/health/sleep', label: 'Sleep' }
+  ];
+
+  return (
+    <PageShell
+      title={title}
+      backLabel="Health"
+      onBack={onBack}
+      siblingTabs={tabs}
+      currentPath={currentPath}
+      onNavigate={onNavigate}
+    >
+      {children}
+    </PageShell>
+  );
+};

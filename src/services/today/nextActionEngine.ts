@@ -36,6 +36,8 @@ export interface NextActionContext {
   todayRecovery?: RecoveryCheckIn;
   workoutDoneToday: boolean;
   alarms: AlarmConfig[];
+  foodModuleEnabled?: boolean;
+  timetablePaused?: boolean;
   activeAlarmState?: {
     isRinging: boolean;
     inWakeWindow: boolean;
@@ -172,21 +174,23 @@ export function computeNextAction(ctx: NextActionContext): NextActionRecommendat
     };
   }
 
-  // 4. Next meal window
-  const mealWindow = getExpectedMealSlot(nowMinutes);
-  if (mealWindow) {
-    const alreadyLoggedSlot = ctx.todayNutritionLogs.some(l => l.slot === mealWindow.slot);
-    if (!alreadyLoggedSlot) {
-      return {
-        kind: 'meal',
-        badge: `${mealWindow.label.toUpperCase()} WINDOW`,
-        title: `Log ${mealWindow.label} & protein source`,
-        subtitle: `Hostel window (${mealWindow.windowLabel}). Quick-log or check mess swaps.`,
-        ctaLabel: `Log ${mealWindow.label}`,
-        targetTab: 'health',
-        targetSubTab: 'nutrition',
-        accent: 'emerald'
-      };
+  // 4. Next meal window (only when Food module is active)
+  if (ctx.foodModuleEnabled) {
+    const mealWindow = getExpectedMealSlot(nowMinutes);
+    if (mealWindow) {
+      const alreadyLoggedSlot = ctx.todayNutritionLogs.some(l => l.slot === mealWindow.slot);
+      if (!alreadyLoggedSlot) {
+        return {
+          kind: 'meal',
+          badge: `${mealWindow.label.toUpperCase()} WINDOW`,
+          title: `Log ${mealWindow.label} & protein source`,
+          subtitle: `Hostel window (${mealWindow.windowLabel}). Quick-log or check mess swaps.`,
+          ctaLabel: `Log ${mealWindow.label}`,
+          targetTab: 'health',
+          targetSubTab: 'nutrition',
+          accent: 'emerald'
+        };
+      }
     }
   }
 
@@ -234,14 +238,29 @@ export function computeNextAction(ctx: NextActionContext): NextActionRecommendat
 
   // 7. Evening Bedside / Recovery fallback
   const enabledAlarm = ctx.alarms.find(a => a.enabled) || ctx.alarms[0];
+  const isNightWindow = nowMinutes >= timeToMinutes('21:00');
+  if (isNightWindow || enabledAlarm?.enabled) {
+    return {
+      kind: 'wind_down',
+      badge: isNightWindow ? 'BEDTIME PREP' : 'WIND DOWN & PREP',
+      title: enabledAlarm ? `Start Bedside Mode for ${enabledAlarm.time}` : 'Journal, wind down & arm Bedside Mode',
+      subtitle: ctx.timetablePaused
+        ? 'Timetable paused for travel/hangout. Tap once to arm your morning alarm.'
+        : 'Keep your phone charging and tap once so Bedside Mode runs automatically overnight.',
+      ctaLabel: 'Start Bedside Mode',
+      targetTab: 'schedule',
+      targetSubTab: 'bedside',
+      accent: 'indigo'
+    };
+  }
   return {
     kind: 'wind_down',
     badge: 'WIND DOWN & PREP',
-    title: enabledAlarm ? `Set Bedside Mode for ${enabledAlarm.time}` : 'Review recovery & sleep target',
-    subtitle: 'Rest protects tomorrow’s Wake Window and training output.',
+    title: enabledAlarm ? `Review alarm (${enabledAlarm.time})` : 'Review recovery & sleep target',
+    subtitle: 'Aim for 10:30 PM sleep (7–9 hours) for consistent morning energy.',
     ctaLabel: 'Open Sleep & Bedside',
     targetTab: 'schedule',
-    targetSubTab: 'alarms',
+    targetSubTab: 'bedside',
     accent: 'indigo'
   };
 }

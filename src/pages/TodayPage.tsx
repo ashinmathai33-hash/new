@@ -13,6 +13,7 @@ import {
   FileText,
   Flame,
   Moon,
+  Palmtree,
   Plus,
   Sparkles,
   Utensils
@@ -59,6 +60,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
     updateSettings,
     todayEvents,
     activeTemplateName,
+    isTimetablePaused,
     handleAwardXP,
     pushUndoToast,
     setIsQuickNoteOpen
@@ -86,6 +88,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
     activeMealWindow && todayNutritionLogs.some(l => l.slot === activeMealWindow.slot)
   );
   const todayRecovery = storage.getRecoveryCheckIns().find(r => r.date === todayKey);
+  const foodModuleEnabled = Boolean(settings.foodModuleEnabled);
   const nextAction = computeNextAction({
     now,
     profile,
@@ -94,7 +97,9 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
     todayNutritionLogs,
     todayRecovery,
     workoutDoneToday: status.workoutDoneToday,
-    alarms
+    alarms,
+    foodModuleEnabled,
+    timetablePaused: isTimetablePaused
   });
 
   const minimalMode = Boolean(settings.minimalTodayMode);
@@ -211,6 +216,18 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
               >
                 {minimalMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 <span>{minimalMode ? 'Minimal on' : 'Minimal'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSettings({ ...settings, travelHangoutMode: !settings.travelHangoutMode })}
+                className={`min-h-[38px] px-3 rounded-[12px] border text-[13px] font-medium flex items-center gap-1.5 transition-colors ${
+                  settings.travelHangoutMode
+                    ? 'border-accent bg-accent-soft text-accent'
+                    : 'border-border bg-bg text-muted hover:text-fg'
+                }`}
+              >
+                <Palmtree className="w-4 h-4" />
+                <span>{settings.travelHangoutMode ? 'Travel / Hangout ON' : 'Travel / Hangout'}</span>
               </button>
             </div>
           </div>
@@ -345,42 +362,44 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
               </Button>
             </div>
 
-            {/* Food & Protein */}
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => onNavigate('/health/food')}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') onNavigate('/health/food');
-              }}
-              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised space-y-3 text-left transition-colors cursor-pointer"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-9 h-9 rounded-[10px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                    <Utensils className="w-5 h-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[15px] font-semibold text-fg">Food & Protein</p>
-                    <p className="text-[13px] text-muted tabular-nums">
-                      {status.proteinToday} / {status.proteinTarget} g
-                    </p>
+            {/* Food & Protein (shown only when Food module is active) */}
+            {foodModuleEnabled && (
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => onNavigate('/health/food')}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') onNavigate('/health/food');
+                }}
+                className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised space-y-3 text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-9 h-9 rounded-[10px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                      <Utensils className="w-5 h-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-semibold text-fg">Food & Protein</p>
+                      <p className="text-[13px] text-muted tabular-nums">
+                        {status.proteinToday} / {status.proteinTarget} g
+                      </p>
+                    </div>
                   </div>
+                  {activeMealWindow && !mealWindowLogged ? (
+                    <Button
+                      variant="secondary"
+                      onClick={e => handleQuickMeal(e, activeMealWindow.slot, activeMealWindow.label)}
+                      className="!min-h-[38px] !px-3 !text-[13px] shrink-0"
+                    >
+                      + {activeMealWindow.label.replace('Evening ', '')}
+                    </Button>
+                  ) : (
+                    <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+                  )}
                 </div>
-                {activeMealWindow && !mealWindowLogged ? (
-                  <Button
-                    variant="secondary"
-                    onClick={e => handleQuickMeal(e, activeMealWindow.slot, activeMealWindow.label)}
-                    className="!min-h-[38px] !px-3 !text-[13px] shrink-0"
-                  >
-                    + {activeMealWindow.label.replace('Evening ', '')}
-                  </Button>
-                ) : (
-                  <ArrowRight className="w-4 h-4 text-muted shrink-0" />
-                )}
+                <ProgressBar value={status.proteinToday} max={status.proteinTarget} height="sm" tone={foodDone ? 'success' : 'accent'} />
               </div>
-              <ProgressBar value={status.proteinToday} max={status.proteinTarget} height="sm" tone={foodDone ? 'success' : 'accent'} />
-            </div>
+            )}
 
             {/* Workout & Sleep */}
             <button
@@ -517,15 +536,17 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
               setIsQuickAddOpen(false);
             }}
           />
-          <ListRow
-            icon={<Utensils className="w-5 h-5" />}
-            title="Log meal"
-            detail={status.food}
-            onClick={() => {
-              setIsQuickAddOpen(false);
-              onNavigate('/health/food');
-            }}
-          />
+          {foodModuleEnabled && (
+            <ListRow
+              icon={<Utensils className="w-5 h-5" />}
+              title="Log meal"
+              detail={status.food}
+              onClick={() => {
+                setIsQuickAddOpen(false);
+                onNavigate('/health/food');
+              }}
+            />
+          )}
           <ListRow
             icon={<Moon className="w-5 h-5" />}
             title="Log sleep"

@@ -533,6 +533,111 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         )}
       </div>
 
+      {/* Life OS Modules & Weekend Controls */}
+      <div className="p-6 rounded-2xl bg-surface border border-border space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
+          <div>
+            <h3 className="text-sm font-black text-fg uppercase tracking-wider">
+              Modules, Weekend & Kochi Routine
+            </h3>
+            <p className="text-[12px] text-muted">
+              Pause Food tracking cleanly, automate Saturday/Sunday mode, or toggle Travel / Hangout pauses.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playQuestComplete();
+              storage.applyKochiDailyPlan();
+              onReloadAllData();
+              setJsonStatus({
+                type: 'success',
+                message: 'Loaded Kochi 9 AM–6 PM weekday + Saturday/Sunday weekend routine!'
+              });
+            }}
+            className="min-h-[38px] px-3.5 rounded-xl bg-accent-soft border border-accent text-accent font-bold text-xs shrink-0"
+          >
+            Load Kochi 9–6 & Weekend Plan
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="p-4 rounded-xl bg-bg border border-border flex items-center justify-between gap-3">
+            <div>
+              <h4 className="text-xs font-bold text-fg">Food & Protein Module</h4>
+              <p className="text-[12px] text-muted">
+                {settings.foodModuleEnabled ? 'Visible on Today & Health' : 'Paused (hidden, saved logs kept)'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ ...settings, foodModuleEnabled: !settings.foodModuleEnabled })}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border min-h-[36px] ${
+                settings.foodModuleEnabled
+                  ? 'bg-accent text-accent-fg border-accent'
+                  : 'bg-raised text-muted border-border'
+              }`}
+            >
+              {settings.foodModuleEnabled ? 'Active' : 'Paused'}
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl bg-bg border border-border flex items-center justify-between gap-3">
+            <div>
+              <h4 className="text-xs font-bold text-fg">Auto Weekend Routine (Sat & Sun)</h4>
+              <p className="text-[12px] text-muted">Switch Mon–Fri Work to Weekend automatically</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ ...settings, weekendAutoSwitch: !(settings.weekendAutoSwitch ?? true) })}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border min-h-[36px] ${
+                (settings.weekendAutoSwitch ?? true)
+                  ? 'bg-accent text-accent-fg border-accent'
+                  : 'bg-raised text-muted border-border'
+              }`}
+            >
+              {(settings.weekendAutoSwitch ?? true) ? 'ON' : 'OFF'}
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl bg-bg border border-border flex items-center justify-between gap-3">
+            <div>
+              <h4 className="text-xs font-bold text-fg">Turn Off Timetable on Sat & Sun</h4>
+              <p className="text-[12px] text-muted">Skip scheduled blocks on weekends only</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ ...settings, weekendTimetableOff: !settings.weekendTimetableOff })}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border min-h-[36px] ${
+                settings.weekendTimetableOff
+                  ? 'bg-accent text-accent-fg border-accent'
+                  : 'bg-raised text-muted border-border'
+              }`}
+            >
+              {settings.weekendTimetableOff ? 'OFF on Weekends' : 'Normal'}
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl bg-bg border border-border flex items-center justify-between gap-3">
+            <div>
+              <h4 className="text-xs font-bold text-fg">Travel / Hangout Mode</h4>
+              <p className="text-[12px] text-muted">Pause timetable blocks right now</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ ...settings, travelHangoutMode: !settings.travelHangoutMode })}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border min-h-[36px] ${
+                settings.travelHangoutMode
+                  ? 'bg-accent text-accent-fg border-accent'
+                  : 'bg-raised text-muted border-border'
+              }`}
+            >
+              {settings.travelHangoutMode ? 'Paused (ON)' : 'OFF'}
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Audio & Sound FX Settings */}
       <div className="p-6 rounded-2xl bg-surface border border-border space-y-4">
         <h3 className="text-sm font-black text-white uppercase tracking-wider">

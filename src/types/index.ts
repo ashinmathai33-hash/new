@@ -377,6 +377,10 @@ export interface AppSettings {
   hydrationReminderIntervalMinutes?: number; // default 90
   quietMode?: boolean; // hostel quiet mode by default
   todayPriorities?: string[]; // max 3 short priority items
+  foodModuleEnabled?: boolean; // false = paused/hidden until re-enabled in Settings
+  weekendAutoSwitch?: boolean; // true = auto-select Weekend template on Sat/Sun
+  weekendTimetableOff?: boolean; // true = turn off strict timetable on Sat/Sun
+  travelHangoutMode?: boolean; // true = pause timetable blocks during travel or hangout
 }
 
 export interface HydrationLogEntry {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppRoutePath } from '../../router/routes';
-import { useAwardXP, useSchedule } from '../../context/AppContext';
+import { useAppContext, useAwardXP, useSchedule } from '../../context/AppContext';
 import { TimetableModule } from '../../components/modules/timetable/TimetableModule';
 import { SchedulePageWrapper } from './scheduleTabs';
 
@@ -11,6 +11,7 @@ interface TimetablePageProps {
 
 export const TimetablePage: React.FC<TimetablePageProps> = ({ onNavigate, onBack }) => {
   const { templates, saveTemplates, events, saveEvents, dateModes, saveDateModes, reminders } = useSchedule();
+  const { settings, updateSettings, reloadAllData } = useAppContext();
   const awardXP = useAwardXP();
   const pending = reminders.filter(r => !r.isCompleted).length;
 
@@ -26,6 +27,9 @@ export const TimetablePage: React.FC<TimetablePageProps> = ({ onNavigate, onBack
         templates={templates}
         events={events}
         dateModes={dateModes}
+        settings={settings}
+        onUpdateSettings={updateSettings}
+        onReloadAllData={reloadAllData}
         onSaveTemplates={saveTemplates}
         onSaveEvents={saveEvents}
         onSaveDateModes={saveDateModes}

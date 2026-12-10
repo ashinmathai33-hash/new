@@ -112,5 +112,20 @@ export function evaluateDueNotifications(params: {
     }
   }
 
+  // 4. Night Wind-down & Bedside Mode reminder (15 mins before target bedtime)
+  const sleepMin = timeToMinutes(params.profile.sleepTime || '22:30');
+  const reminderMin = (sleepMin - 15 + 1440) % 1440;
+  if (nowMin === reminderMin) {
+    const key = `bedside_prep_${todayKey}`;
+    if (!params.sentKeys.has(key)) {
+      out.push({
+        key,
+        title: 'Wind down & arm Bedside Mode',
+        body: `Target sleep at ${params.profile.sleepTime || '22:30'}. Plug charger in and tap to open Bedside Mode.`,
+        tag: 'levelup-bedside-prep'
+      });
+    }
+  }
+
   return out;
 }
