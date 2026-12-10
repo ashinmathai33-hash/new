@@ -3,15 +3,23 @@ import {
   AlarmClock,
   AlertTriangle,
   BedDouble,
+  Bell,
   CheckCircle2,
+  Music,
   Play,
   QrCode,
-  ShieldCheck
+  ShieldCheck,
+  Square,
+  Trash2,
+  Upload
 } from 'lucide-react';
-import { AlarmConfig, AlarmLogEntry, StatType, WakeChallengeType } from '../../../types';
+import { AlarmConfig, AlarmLogEntry, AlarmSoundId, StatType, WakeChallengeType } from '../../../types';
 import { storage } from '../../../services/storageService';
 import { sounds } from '../../../services/soundEffects';
 import { evaluateWakeWindow } from '../../../services/wake/alarmEngine';
+import { alarmAudioPlayer, BUILTIN_ALARM_SOUNDS } from '../../../services/wake/alarmAudioPlayer';
+import { clearCustomAlarmSound, getCustomAlarmSound, saveCustomAlarmSound } from '../../../services/wake/customAudioStorage';
+import { dispatchSystemNotification } from '../../../services/notifications/notificationEngine';
 import { formatDurationMinutes } from '../../../utils/dateUtils';
 import { AlarmReliabilityModal } from './AlarmReliabilityModal';
 import { PrintableQRView } from './PrintableQRView';
@@ -40,6 +48,18 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
   const [showReliability, setShowReliability] = useState(false);
   const [showQRPrint, setShowQRPrint] = useState(false);
   const [isTestingGame, setIsTestingGame] = useState(false);
+  const [isPreviewingSound, setIsPreviewingSound] = useState(false);
+  const [customAudioName, setCustomAudioName] = useState<string | null>(() => alarms[0]?.customSoundName || null);
+  const [notifPerm, setNotifPerm] = useState<string>(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+  );
+
+  React.useEffect(() => {
+    getCustomAlarmSound().then(rec => {
+      if (rec) setCustomAudioName(rec.name);
+    });
+    return () => alarmAudioPlayer.stop();
+  }, []);
 
   const alarm = alarms[0];
   const profile = storage.getProfile();
@@ -262,6 +282,139 @@ export const WakeModule: React.FC<WakeModuleProps> = ({
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+
+        {/* Alarm Sound (Built-in Default + Choose Song From System) */}
+        <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[12px] font-bold text-slate-200 flex items-center gap-2">
+              <Music className="w-4 h-4 text-cyan-400" />
+              Alarm Sound & System Song
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  if (isPreviewingSound) {
+                    alarmAudioPlayer.stop();
+                    setIsPreviewingSound(false);
+                  } else {
+                    setIsPreviewingSound(true);
+                    await alarmAudioPlayer.preview(alarm.soundId);
+                    if (alarm.soundId !== 'custom') {
+                      setTimeout(() => setIsPreviewingSound(false), 1600);
+                    }
+                  }
+                }}
+                className="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-bold flex items-center gap-1"
+              >
+                {isPreviewingSound ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                <span>{isPreviewingSound ? 'Stop' : 'Preview'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select
+              value={alarm.soundId}
+              onChange={e => {
+                const val = e.target.value as AlarmSoundId;
+                updateAlarm({ soundId: val });
+              }}
+              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"
+            >
+              {BUILTIN_ALARM_SOUNDS.map(s => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+              {customAudioName && (
+                <option value="custom">My System Song: {customAudioName}</option>
+              )}
+            </select>
+
+            <div className="flex items-center gap-2">
+              <label className="flex-1 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-cyan-400" />
+                <span>{customAudioName ? 'Change System Song' : 'Pick Song From System'}</span>
+                <input
+                  type="file"
+                  accept="audio/*"
+                  className="hidden"
+                  onChange={async e => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const stored = await saveCustomAlarmSound(file);
+                    setCustomAudioName(stored.name);
+                    updateAlarm({ soundId: 'custom', customSoundName: stored.name });
+                  }}
+                />
+              </label>
+
+              {customAudioName && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    alarmAudioPlayer.stop();
+                    setIsPreviewingSound(false);
+                    await clearCustomAlarmSound();
+                    setCustomAudioName(null);
+                    updateAlarm({ soundId: 'gentle_chime', customSoundName: undefined });
+                  }}
+                  className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-rose-400"
+                  title="Remove custom song & reset to Gentle Chime"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <p className="text-[12px] text-slate-400">
+            {alarm.soundId === 'custom' && customAudioName
+              ? `Active: ${customAudioName} (stored offline in your browser)`
+              : `Default gentle tone selected. Upload any MP3/WAV/M4A from your device anytime.`}
+          </p>
+        </div>
+
+        {/* Notification System Card */}
+        <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs">
+            <Bell className="w-4 h-4 text-cyan-400 shrink-0" />
+            <div>
+              <p className="font-bold text-white">Reminder & Hydration Notifications</p>
+              <p className="text-[12px] text-slate-400">
+                Permission: <span className="capitalize font-semibold text-slate-200">{notifPerm}</span>
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            {notifPerm !== 'granted' && notifPerm !== 'unsupported' && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await Notification.requestPermission();
+                  setNotifPerm(res);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold"
+              >
+                Enable
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={async () => {
+                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                  const res = await Notification.requestPermission();
+                  setNotifPerm(res);
+                }
+                await dispatchSystemNotification('Level Up Test', 'Notifications are active while the app is open.');
+              }}
+              className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold"
+            >
+              Test Notification
+            </button>
           </div>
         </div>
 

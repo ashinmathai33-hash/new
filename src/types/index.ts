@@ -453,6 +453,8 @@ export interface RecoveryCheckIn {
 
 export type WakeChallengeType = 'memory' | 'stroop' | 'math' | 'pattern' | 'unscramble';
 
+export type AlarmSoundId = 'gentle_chime' | 'sunrise_arpeggio' | 'warm_pulse' | 'soft_bell' | 'custom';
+
 export interface AlarmConfig {
   id: string;
   label: string;
@@ -461,7 +463,8 @@ export interface AlarmConfig {
   enabled: boolean;
   wakeWindowMinutes: number; // 0 to 120, default 30
   sleepGoalMinutes: number; // default 420 (7h)
-  soundId: 'gentle_chime' | 'warm_pulse' | 'soft_bell';
+  soundId: AlarmSoundId;
+  customSoundName?: string;
   volumeRampSeconds: number; // default 60
   maxRingMinutes: number; // default 15
   vibrationEnabled: boolean;

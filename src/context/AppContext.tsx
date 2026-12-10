@@ -20,6 +20,7 @@ import { storage } from '../services/storageService';
 import { sounds } from '../services/soundEffects';
 import { checkAchievements, processXPGain } from '../services/rpgEngine';
 import { getLocalDateKey } from '../utils/dateUtils';
+import { dispatchSystemNotification, evaluateDueNotifications } from '../services/notifications/notificationEngine';
 
 export interface SystemToast {
   id: string;
@@ -108,6 +109,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toasts, setToasts] = useState<SystemToast[]>([]);
   const [levelUpProfile, setLevelUpProfile] = useState<UserProfile | null>(null);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => !settings.onboardingCompleted);
+  const sentNotifKeysRef = React.useRef<Set<string>>(new Set());
 
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
     typeof window !== 'undefined' && window.matchMedia
@@ -126,6 +128,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     sounds.setSettings(settings.soundEnabled, settings.soundVolume);
   }, [settings]);
+
+  // Background in-app notification scheduler (reminders, upcoming classes, smart hydration)
+  useEffect(() => {
+    if (!settings.notificationsEnabled) return;
+    const runCheck = () => {
+      const due = evaluateDueNotifications({
+        settings,
+        profile,
+        hydration: storage.getHydrationState(),
+        reminders,
+        todayEvents: events.filter(e => {
+          const todayStr = getLocalDateKey();
+          const mapping = dateModes.find(m => m.date === todayStr);
+          const def = templates.find(t => t.isDefault) || templates[0];
+          const activeId = mapping?.templateId || def?.id;
+          return e.templateId === activeId;
+        }),
+        sentKeys: sentNotifKeysRef.current
+      });
+
+      due.forEach(item => {
+        sentNotifKeysRef.current.add(item.key);
+        dispatchSystemNotification(item.title, item.body, item.tag);
+        addToast({ type: 'stat', title: item.title, description: item.body });
+      });
+    };
+
+    runCheck();
+    const timer = setInterval(runCheck, 30000);
+    return () => clearInterval(timer);
+  }, [settings, profile, reminders, events, dateModes, templates]);
 
   const resolvedIsLight =
     settings.theme === 'light' ||

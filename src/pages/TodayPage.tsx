@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   AlarmClock,
   ArrowRight,
+  BedDouble,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Droplets,
@@ -9,8 +11,10 @@ import {
   Eye,
   EyeOff,
   FileText,
+  Flame,
   Moon,
   Plus,
+  Sparkles,
   Utensils
 } from 'lucide-react';
 import { AppRoutePath, resolveLegacyTabToRoute } from '../router/routes';
@@ -30,12 +34,20 @@ import {
   EmptyState,
   ListRow,
   ProgressBar,
+  ProgressRing,
   Screen,
-  SectionHeader
+  SectionHeader,
+  StatusChip
 } from '../ui';
 
 interface TodayPageProps {
   onNavigate: (to: AppRoutePath | string, subTab?: string) => void;
+}
+
+function getGreeting(hour: number): string {
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
 }
 
 export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
@@ -80,7 +92,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
 
   const minimalMode = Boolean(settings.minimalTodayMode);
   const formattedDate = now.toLocaleDateString(undefined, {
-    weekday: 'short',
+    weekday: 'long',
     day: 'numeric',
     month: 'short'
   });
@@ -106,66 +118,100 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
     { key: 'evening', label: 'Evening' }
   ];
 
+  const waterTarget = hydration.targetMl || 2000;
+  const waterDone = hydration.currentMl >= waterTarget;
+  const foodDone = status.proteinToday >= status.proteinTarget;
+
   return (
     <Screen>
-      {/* 1. Compact Header Summary */}
-      <Card padding="md">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2 text-[14px] font-medium text-fg">
-            <span>{formattedDate}</span>
-            <span className="text-muted">·</span>
-            <button
-              type="button"
-              onClick={() => onNavigate('/schedule/timetable')}
-              className="text-accent hover:underline font-medium"
-            >
-              {activeTemplateName}
-            </button>
+      {/* 1. Attractive Hero Greeting + Progress Ring */}
+      <Card padding="lg">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+              <span>{formattedDate}</span>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => onNavigate('/schedule/timetable')}
+                className="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent font-medium hover:opacity-90"
+              >
+                {activeTemplateName}
+              </button>
+              {profile.currentStreak > 0 && (
+                <span className="inline-flex items-center gap-1 text-fg font-medium tabular-nums">
+                  <Flame className="w-3.5 h-3.5 text-warning" />
+                  {profile.currentStreak}d
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-fg leading-tight truncate">
+              {getGreeting(now.getHours())}, {profile.name}
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setIsQuickAddOpen(true)}
+                className="min-h-[38px] px-3.5 rounded-[12px] bg-accent text-accent-fg text-[13px] font-semibold flex items-center gap-1.5"
+              >
+                <Plus className="w-4 h-4" /> Quick add
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSettings({ ...settings, minimalTodayMode: !minimalMode })}
+                className="min-h-[38px] px-3 rounded-[12px] border border-border bg-bg text-[13px] font-medium text-muted hover:text-fg flex items-center gap-1.5"
+              >
+                {minimalMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                <span>{minimalMode ? 'Minimal on' : 'Minimal'}</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-[13px] font-semibold text-fg tabular-nums">
-              {doneItems.length} of {items.length} done
-            </span>
-            <button
-              type="button"
-              onClick={() => updateSettings({ ...settings, minimalTodayMode: !minimalMode })}
-              className="min-h-[36px] px-2.5 rounded-[10px] border border-border bg-bg text-[12px] font-medium text-muted flex items-center gap-1"
-              title="Toggle Minimal Mode"
-            >
-              {minimalMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              <span>{minimalMode ? 'Minimal' : 'Full'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsQuickAddOpen(true)}
-              className="min-h-[36px] min-w-[36px] px-2.5 rounded-[10px] bg-accent text-accent-fg text-[13px] font-semibold flex items-center gap-1"
-              aria-label="Quick add"
-            >
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Add</span>
-            </button>
+          <div className="shrink-0 hidden xs:block">
+            <ProgressRing
+              value={doneItems.length}
+              max={Math.max(1, items.length)}
+              size={96}
+              strokeWidth={8}
+              label={`${doneItems.length}/${items.length}`}
+              sublabel="done"
+            />
           </div>
         </div>
 
-        <ProgressBar
-          value={doneItems.length}
-          max={Math.max(1, items.length)}
-          tone={doneItems.length === items.length && items.length > 0 ? 'success' : 'accent'}
-        />
+        <div className="mt-4 xs:hidden space-y-1.5">
+          <div className="flex justify-between text-[13px] text-muted">
+            <span>Today’s progress</span>
+            <span className="font-semibold text-fg tabular-nums">
+              {doneItems.length} of {items.length} done
+            </span>
+          </div>
+          <ProgressBar
+            value={doneItems.length}
+            max={Math.max(1, items.length)}
+            tone={doneItems.length === items.length && items.length > 0 ? 'success' : 'accent'}
+          />
+        </div>
       </Card>
 
-      {/* 2. NEXT Action Card */}
-      <Card accentBorder padding="lg">
+      {/* 2. NEXT Focus Banner */}
+      <Card accentBorder elevated padding="lg">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-[12px] font-semibold uppercase tracking-wider text-accent">
-              NEXT
+          <div className="flex items-start gap-3.5 min-w-0">
+            <span className="w-11 h-11 rounded-[12px] bg-accent text-accent-fg flex items-center justify-center shrink-0 mt-0.5">
+              <Sparkles className="w-5 h-5" />
             </span>
-            <h2 className="text-[20px] font-semibold text-fg leading-snug">
-              {nextAction.title}
-            </h2>
-            <p className="text-[14px] text-muted">{nextAction.subtitle}</p>
+            <div className="space-y-1 min-w-0">
+              <span className="text-[12px] font-semibold uppercase tracking-wider text-accent">
+                Next action
+              </span>
+              <h2 className="text-[19px] sm:text-[20px] font-semibold text-fg leading-snug">
+                {nextAction.title}
+              </h2>
+              <p className="text-[14px] text-muted">{nextAction.subtitle}</p>
+            </div>
           </div>
 
           <Button
@@ -185,9 +231,9 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
 
       {!minimalMode && (
         <>
-          {/* 3. Five Quick Status Cards (Tap to Redirect) */}
+          {/* 3. Clean Visual Status Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Water Card */}
+            {/* Water */}
             <div
               role="button"
               tabIndex={0}
@@ -195,76 +241,95 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
               onKeyDown={e => {
                 if (e.key === 'Enter' || e.key === ' ') onNavigate('/health/water');
               }}
-              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised flex items-center justify-between gap-3 cursor-pointer text-left"
+              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised space-y-3 cursor-pointer text-left transition-colors"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 rounded-[12px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                  <Droplets className="w-5 h-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-fg">Water</p>
-                  <p className="text-[13px] text-muted tabular-nums">
-                    {hydration.currentMl} / {hydration.targetMl || 2000} ml
-                  </p>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 rounded-[10px] bg-accent-soft text-accent flex items-center justify-center">
+                    <Droplets className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-[15px] font-semibold text-fg">Water</p>
+                    <p className="text-[13px] text-muted tabular-nums">
+                      {hydration.currentMl} / {waterTarget} ml
+                    </p>
+                  </div>
                 </div>
+                <Button
+                  variant="secondary"
+                  onClick={e => handleQuickWater(e, 250)}
+                  className="!min-h-[38px] !px-3 !text-[13px]"
+                >
+                  +250 ml
+                </Button>
               </div>
-              <Button
-                variant="secondary"
-                onClick={e => handleQuickWater(e, 250)}
-                className="!min-h-[38px] !px-3 !text-[13px] shrink-0"
-              >
-                +250 ml
-              </Button>
+              <ProgressBar value={hydration.currentMl} max={waterTarget} height="sm" tone={waterDone ? 'success' : 'accent'} />
             </div>
 
-            {/* Alarms & Reminders Card */}
-            <button
-              type="button"
+            {/* Alarms & Reminders */}
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => onNavigate('/schedule/alarms')}
-              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised flex items-center justify-between gap-3 text-left"
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') onNavigate('/schedule/alarms');
+              }}
+              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised flex items-center justify-between gap-2 cursor-pointer text-left transition-colors"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 rounded-[12px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-9 h-9 rounded-[10px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
                   <AlarmClock className="w-5 h-5" />
                 </span>
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold text-fg">Alarms & Reminders</p>
                   <p className="text-[13px] text-muted truncate">
-                    {status.alarmTime} · {status.pendingReminders} rem
+                    {status.alarmTime} · {status.pendingReminders} open
                   </p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-muted shrink-0" />
-            </button>
+              <Button
+                variant="secondary"
+                onClick={e => {
+                  e.stopPropagation();
+                  onNavigate('/schedule/bedside');
+                }}
+                className="!min-h-[38px] !px-3 !text-[13px] shrink-0"
+              >
+                <BedDouble className="w-4 h-4" /> Bedside
+              </Button>
+            </div>
 
-            {/* Food & Protein Card */}
+            {/* Food & Protein */}
             <button
               type="button"
               onClick={() => onNavigate('/health/food')}
-              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised flex items-center justify-between gap-3 text-left"
+              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised space-y-3 text-left transition-colors"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 rounded-[12px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                  <Utensils className="w-5 h-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-fg">Food & Protein</p>
-                  <p className="text-[13px] text-muted tabular-nums">
-                    {status.proteinToday} / {status.proteinTarget} g
-                  </p>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 rounded-[10px] bg-accent-soft text-accent flex items-center justify-center">
+                    <Utensils className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-[15px] font-semibold text-fg">Food & Protein</p>
+                    <p className="text-[13px] text-muted tabular-nums">
+                      {status.proteinToday} / {status.proteinTarget} g
+                    </p>
+                  </div>
                 </div>
+                <ArrowRight className="w-4 h-4 text-muted" />
               </div>
-              <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+              <ProgressBar value={status.proteinToday} max={status.proteinTarget} height="sm" tone={foodDone ? 'success' : 'accent'} />
             </button>
 
-            {/* Workout Card */}
+            {/* Workout & Sleep */}
             <button
               type="button"
               onClick={() => onNavigate('/train/session')}
-              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised flex items-center justify-between gap-3 text-left"
+              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised flex items-center justify-between gap-2 text-left transition-colors"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 rounded-[12px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-9 h-9 rounded-[10px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
                   <Dumbbell className="w-5 h-5" />
                 </span>
                 <div className="min-w-0">
@@ -272,17 +337,17 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
                   <p className="text-[13px] text-muted truncate">{status.trainSession}</p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+              <StatusChip status={status.workoutDoneToday ? 'done' : 'not_started'} />
             </button>
 
-            {/* Sleep Card */}
+            {/* Sleep */}
             <button
               type="button"
               onClick={() => onNavigate('/health/sleep')}
-              className="sm:col-span-2 p-4 rounded-[14px] border border-border bg-surface hover:bg-raised flex items-center justify-between gap-3 text-left"
+              className="sm:col-span-2 p-4 rounded-[14px] border border-border bg-surface hover:bg-raised flex items-center justify-between gap-3 text-left transition-colors"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 rounded-[12px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-9 h-9 rounded-[10px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
                   <Moon className="w-5 h-5" />
                 </span>
                 <div className="min-w-0">
@@ -296,12 +361,13 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
 
           {/* 4. Checklist */}
           <Card padding="md" className="space-y-4">
-            <SectionHeader title="Checklist" meta={`${pendingItems.length} left`} />
+            <SectionHeader title="Today’s checklist" meta={`${pendingItems.length} left`} />
 
             {pendingItems.length === 0 ? (
               <EmptyState
+                icon={<CheckCircle2 className="w-5 h-5" />}
                 title="All checklist items finished"
-                description="Everything planned for today is in your Done list below."
+                description="Everything planned for today is in Done today."
                 actionLabel="Show Done today"
                 onAction={() => setShowDoneList(true)}
               />
@@ -340,7 +406,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
             )}
           </Card>
 
-          {/* 5. Done Today (Collapsed) */}
+          {/* 5. Done Today */}
           <Card padding="md" className="space-y-3">
             <button
               type="button"
@@ -359,7 +425,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
             {showDoneList && (
               <div className="space-y-2">
                 {doneItems.length === 0 ? (
-                  <p className="text-[14px] text-muted">Finished items will show here.</p>
+                  <p className="text-[14px] text-muted">Finished items appear here with Undo.</p>
                 ) : (
                   doneItems.map(item => (
                     <ChecklistItem
@@ -379,7 +445,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
         </>
       )}
 
-      {/* Quick Add Bottom Sheet */}
+      {/* Quick Add Sheet */}
       <BottomSheet isOpen={isQuickAddOpen} onClose={() => setIsQuickAddOpen(false)} title="Quick add">
         <div className="space-y-2">
           <ListRow

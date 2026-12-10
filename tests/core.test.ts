@@ -225,3 +225,53 @@ describe('Today items & Hub status summaries', () => {
     expect(summary.water).toContain('2000 ml');
   });
 });
+
+import { evaluateDueNotifications } from '../src/services/notifications/notificationEngine';
+import { BUILTIN_ALARM_SOUNDS } from '../src/services/wake/alarmAudioPlayer';
+
+describe('notifications & alarm sound defaults', () => {
+  it('provides gentle_chime as default built-in sound and dispatches due notifications without duplicates', () => {
+    expect(BUILTIN_ALARM_SOUNDS.some(s => s.id === 'gentle_chime')).toBe(true);
+
+    const now = new Date(2026, 11, 10, 15, 0, 0);
+    const todayKey = getLocalDateKey(now);
+    const sentKeys = new Set<string>();
+    const settings = { ...storage.getSettings(), notificationsEnabled: true };
+    const profile = storage.getProfile();
+    const hydration = storage.getHydrationState(now);
+    const reminders = [
+      {
+        id: 'rem_test',
+        title: 'Stretch & water',
+        dueDate: todayKey,
+        dueTime: '15:00',
+        recurringType: 'none' as const,
+        isCompleted: false,
+        createdAt: now.toISOString()
+      }
+    ];
+
+    const first = evaluateDueNotifications({
+      now,
+      settings,
+      profile,
+      hydration,
+      reminders,
+      todayEvents: [],
+      sentKeys
+    });
+    expect(first.some(n => n.title.includes('Stretch & water'))).toBe(true);
+    first.forEach(n => sentKeys.add(n.key));
+
+    const second = evaluateDueNotifications({
+      now,
+      settings,
+      profile,
+      hydration,
+      reminders,
+      todayEvents: [],
+      sentKeys
+    });
+    expect(second.length).toBe(0);
+  });
+});

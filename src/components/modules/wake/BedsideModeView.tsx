@@ -12,6 +12,7 @@ import {
 import { AlarmConfig, AlarmLogEntry, AlarmOutcome, SleepLogEntry, StatType } from '../../../types';
 import { storage } from '../../../services/storageService';
 import { evaluateWakeWindow } from '../../../services/wake/alarmEngine';
+import { alarmAudioPlayer } from '../../../services/wake/alarmAudioPlayer';
 import {
   computeSleepDurationMinutes,
   formatDurationMinutes,
@@ -45,7 +46,6 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
   const [checkInDeadlineMs, setCheckInDeadlineMs] = useState<number | null>(null);
   const [earlyBirdMinutes, setEarlyBirdMinutes] = useState(0);
 
-  const audioCtxRef = useRef<AudioContext | null>(null);
   const ringIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastNudgeMinRef = useRef<number>(-1);
   const wakeLockRef = useRef<any>(null);
@@ -56,28 +56,11 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
       clearInterval(ringIntervalRef.current);
       ringIntervalRef.current = null;
     }
+    alarmAudioPlayer.stop();
   };
 
   const playGentlePulse = (gainLevel: number) => {
-    try {
-      const Ctx = window.AudioContext || (window as any).webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtxRef.current) audioCtxRef.current = new Ctx();
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') ctx.resume();
-
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(alarm.soundId === 'warm_pulse' ? 392 : 523.25, ctx.currentTime);
-      gain.gain.setValueAtTime(0.001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.02, Math.min(0.45, gainLevel)), ctx.currentTime + 0.35);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 1.25);
-    } catch {}
+    alarmAudioPlayer.playBuiltIn(alarm.soundId, gainLevel);
 
     if (alarm.vibrationEnabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       try {
@@ -86,10 +69,31 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
     }
   };
 
-  const startRampingAlarm = () => {
+  const startRampingAlarm = async () => {
     stopRingTone();
     ringStartedAtRef.current = Date.now();
-    playGentlePulse(0.06);
+    if (alarm.soundId === 'custom') {
+      const startedCustom = await alarmAudioPlayer.startCustomLoop(0.1);
+      if (startedCustom) {
+        ringIntervalRef.current = setInterval(() => {
+          const elapsedSec = (Date.now() - ringStartedAtRef.current) / 1000;
+          if (elapsedSec > (alarm.maxRingMinutes || 15) * 60) {
+            stopRingTone();
+            recordOutcome('missed', 'Maximum ring duration reached');
+            onExit();
+            return;
+          }
+          const rampRatio = Math.min(1, elapsedSec / Math.max(15, alarm.volumeRampSeconds || 60));
+          alarmAudioPlayer.setLoopVolume(0.1 + rampRatio * 0.85);
+          if (alarm.vibrationEnabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+            try { navigator.vibrate([150, 120, 150]); } catch {}
+          }
+        }, 3000);
+        return;
+      }
+    }
+
+    playGentlePulse(0.08);
     ringIntervalRef.current = setInterval(() => {
       const elapsedSec = (Date.now() - ringStartedAtRef.current) / 1000;
       if (elapsedSec > (alarm.maxRingMinutes || 15) * 60) {
@@ -99,7 +103,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
         return;
       }
       const rampRatio = Math.min(1, elapsedSec / Math.max(15, alarm.volumeRampSeconds || 60));
-      playGentlePulse(0.06 + rampRatio * 0.34);
+      playGentlePulse(0.08 + rampRatio * 0.38);
     }, 3500);
   };
 
@@ -153,13 +157,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
 
   const armBedsideMode = async () => {
     // Unlock audio context on user tap
-    try {
-      const Ctx = window.AudioContext || (window as any).webkitAudioContext;
-      if (Ctx) {
-        audioCtxRef.current = new Ctx();
-        if (audioCtxRef.current.state === 'suspended') await audioCtxRef.current.resume();
-      }
-    } catch {}
+    alarmAudioPlayer.unlock();
 
     // Acquire Screen Wake Lock
     if ('wakeLock' in navigator) {
