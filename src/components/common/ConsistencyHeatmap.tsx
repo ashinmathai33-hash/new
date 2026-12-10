@@ -93,11 +93,11 @@ export const ConsistencyHeatmap: React.FC<ConsistencyHeatmapProps> = ({
   }, [xpByDate]);
 
   const getColorClass = (xp: number) => {
-    if (xp === 0) return 'bg-slate-900/90 border-slate-800/60 hover:border-slate-600';
+    if (xp === 0) return 'bg-surface border-border hover:border-border';
     if (xp <= 50) return 'bg-cyan-950 border-cyan-800/50 hover:border-cyan-400';
     if (xp <= 150) return 'bg-cyan-700 border-cyan-500/60 hover:border-cyan-300';
-    if (xp <= 250) return 'bg-cyan-500 border-cyan-300 hover:border-white shadow-sm shadow-cyan-500/40';
-    return 'bg-emerald-400 border-emerald-200 hover:border-white shadow-sm shadow-emerald-400/60';
+    if (xp <= 250) return 'bg-cyan-500 border-cyan-300 hover:border-white';
+    return 'bg-emerald-400 border-emerald-200 hover:border-white';
   };
 
   const formatDate = (dateStr: string) => {
@@ -115,9 +115,9 @@ export const ConsistencyHeatmap: React.FC<ConsistencyHeatmapProps> = ({
   };
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800/80 shadow-xl space-y-4">
+    <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-border shadow-xl space-y-4">
       {/* Header and Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 rounded-md bg-cyan-950 text-cyan-400 border border-cyan-500/30">
@@ -127,26 +127,26 @@ export const ConsistencyHeatmap: React.FC<ConsistencyHeatmapProps> = ({
               365-Day Consistency Heatmap
             </h3>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-muted mt-0.5">
             Every active day banks discipline and shapes your character radar.
           </p>
         </div>
 
         {/* Quick metrics */}
         <div className="flex items-center gap-3 text-xs">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-bg border border-border">
             <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
             <span className="font-extrabold text-white">{currentStreak}</span>
-            <span className="text-slate-400 text-[11px]">streak</span>
+            <span className="text-muted text-[12px]">streak</span>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-bg border border-border">
             <span className="text-cyan-400 font-extrabold">{totalActiveDays}</span>
-            <span className="text-slate-400 text-[11px]">active days</span>
+            <span className="text-muted text-[12px]">active days</span>
           </div>
-          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-bg border border-border">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span className="font-extrabold text-white">+{totalYearXp.toLocaleString()}</span>
-            <span className="text-slate-400 text-[11px]">XP</span>
+            <span className="text-muted text-[12px]">XP</span>
           </div>
         </div>
       </div>
@@ -156,7 +156,7 @@ export const ConsistencyHeatmap: React.FC<ConsistencyHeatmapProps> = ({
         <div className="min-w-[680px]">
           {/* Weekday indicators & columns */}
           <div className="flex gap-1.5 items-start">
-            <div className="flex flex-col justify-between text-[9px] font-bold text-slate-500 pr-1 h-[88px] select-none">
+            <div className="flex flex-col justify-between text-[12px] font-bold text-muted pr-1 h-[88px] select-none">
               <span>Mon</span>
               <span>Wed</span>
               <span>Fri</span>
@@ -185,15 +185,15 @@ export const ConsistencyHeatmap: React.FC<ConsistencyHeatmapProps> = ({
       </div>
 
       {/* Tooltip & Legend Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 text-[11px] text-slate-400 border-t border-slate-800/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 text-[12px] text-muted border-t border-border">
         <div className="min-h-[20px] font-medium">
           {selectedDay ? (
-            <span className="text-slate-200">
+            <span className="text-fg">
               <strong className="text-cyan-400 font-bold">{formatDate(selectedDay.dateStr)}:</strong>{' '}
               {selectedDay.xp > 0 ? (
                 <>
                   <span className="font-extrabold text-white">+{selectedDay.xp} XP</span> earned across{' '}
-                  <span className="text-slate-300 font-bold">{selectedDay.count} activities</span>
+                  <span className="text-fg font-bold">{selectedDay.count} activities</span>
                 </>
               ) : (
                 'No recorded activities on this day'
@@ -205,14 +205,14 @@ export const ConsistencyHeatmap: React.FC<ConsistencyHeatmapProps> = ({
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-1.5 self-end sm:self-auto select-none text-[10px]">
-          <span className="text-slate-500">Less</span>
-          <div className="w-2.5 h-2.5 rounded-[2px] bg-slate-900 border border-slate-800" />
+        <div className="flex items-center gap-1.5 self-end sm:self-auto select-none text-[12px]">
+          <span className="text-muted">Less</span>
+          <div className="w-2.5 h-2.5 rounded-[2px] bg-surface border border-border" />
           <div className="w-2.5 h-2.5 rounded-[2px] bg-cyan-950 border border-cyan-800/50" />
           <div className="w-2.5 h-2.5 rounded-[2px] bg-cyan-700 border border-cyan-500/60" />
           <div className="w-2.5 h-2.5 rounded-[2px] bg-cyan-500 border border-cyan-300" />
           <div className="w-2.5 h-2.5 rounded-[2px] bg-emerald-400 border border-emerald-200" />
-          <span className="text-slate-500">More</span>
+          <span className="text-muted">More</span>
         </div>
       </div>
     </div>

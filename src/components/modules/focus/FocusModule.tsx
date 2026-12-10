@@ -260,7 +260,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
       {isZenMode && (
         <div className="fixed inset-0 z-50 bg-[#030712] flex flex-col justify-between p-6 sm:p-10 select-none animate-in fade-in zoom-in-95 duration-200">
           {/* Top Bar in Zen Mode */}
-          <div className="flex items-center justify-between text-slate-400">
+          <div className="flex items-center justify-between text-muted">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-purple-500 animate-ping" />
               <span className="text-xs font-bold uppercase tracking-wider text-purple-300">
@@ -269,7 +269,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
             </div>
             <button
               onClick={() => setIsZenMode(false)}
-              className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors"
+              className="p-2 rounded-xl bg-surface border border-border text-muted hover:text-white transition-colors"
               title="Exit Zen Mode"
             >
               <Minimize2 className="w-5 h-5" />
@@ -288,7 +288,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
               {formatTime(secondsLeft)}
             </div>
 
-            <div className="text-sm font-semibold text-slate-400">
+            <div className="text-sm font-semibold text-muted">
               {isRunning ? 'Locked In. Block out the world.' : 'Session Paused'}
             </div>
 
@@ -297,7 +297,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
                 onClick={handleStartPause}
                 className={`px-10 py-3.5 rounded-2xl font-black text-sm flex items-center gap-2 shadow-2xl transition-all ${
                   isRunning
-                    ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                    ? 'bg-amber-500 hover:bg-amber-400 text-accent-fg'
                     : 'bg-purple-600 hover:bg-purple-500 text-white'
                 }`}
               >
@@ -307,7 +307,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
 
               <button
                 onClick={handleLogDistraction}
-                className="px-6 py-3.5 rounded-2xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-800"
+                className="px-6 py-3.5 rounded-2xl font-bold text-xs bg-surface hover:bg-raised text-amber-300 border border-border"
               >
                 +1 Distraction ({distractionCount})
               </button>
@@ -315,14 +315,14 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
           </div>
 
           {/* Bottom Ambient Info */}
-          <div className="text-center text-xs text-slate-500">
+          <div className="text-center text-xs text-muted">
             Press Esc or tap the exit icon to return to dashboard.
           </div>
         </div>
       )}
 
       {/* Standard Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="p-1.5 rounded-lg bg-purple-950 text-purple-400 border border-purple-500/30">
@@ -330,7 +330,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
             </span>
             <h2 className="text-xl font-black text-white">Mind & Deep Focus</h2>
           </div>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Distraction-free focus sessions strengthen concentration, willpower, and the Focus stat.
           </p>
         </div>
@@ -349,7 +349,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                 selectedDuration === preset.mins
                   ? 'border-purple-500 bg-purple-950/40 text-purple-300 shadow-sm'
-                  : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700'
+                  : 'border-border bg-bg text-muted hover:border-border'
               }`}
             >
               {preset.label}
@@ -371,7 +371,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
               sounds.playClick();
               setIsBreathworkOpen(true);
             }}
-            className="p-2 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/30 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+            className="p-2 rounded-xl bg-accent-soft hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/30 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
             title="Open Guided Box Breathing (4-4-4-4)"
           >
             <Wind className="w-3.5 h-3.5" /> Breathwork
@@ -380,7 +380,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
       </div>
 
       {/* Main Focus Dial Card */}
-      <div className="max-w-xl mx-auto p-6 sm:p-8 rounded-3xl bg-slate-900 border border-purple-500/30 shadow-2xl text-center space-y-6">
+      <div className="max-w-xl mx-auto p-6 sm:p-8 rounded-3xl bg-surface border border-purple-500/30 shadow-2xl text-center space-y-6">
         {/* Circular Ring Timer */}
         <div className="relative flex items-center justify-center w-56 h-56 mx-auto my-2">
           <svg className="w-56 h-56 -rotate-90">
@@ -420,7 +420,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
             onClick={handleStartPause}
             className={`px-8 py-3 rounded-2xl font-bold text-sm flex items-center gap-2 shadow-lg transition-all active:scale-98 ${
               isRunning
-                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
+                ? 'bg-amber-500 hover:bg-amber-400 text-accent-fg shadow-amber-500/20'
                 : 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-600/30'
             }`}
           >
@@ -430,7 +430,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
 
           <button
             onClick={() => handleReset()}
-            className="p-3 rounded-2xl border border-slate-700 bg-slate-800 text-slate-400 hover:text-white transition-colors"
+            className="p-3 rounded-2xl border border-border bg-raised text-muted hover:text-white transition-colors"
             title="Reset timer"
           >
             <RotateCcw className="w-5 h-5" />
@@ -438,7 +438,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
         </div>
 
         {/* MULTI-TRACK AMBIENT SOUND MIXER (Web Audio API Synthesizer) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 border border-slate-800 text-left space-y-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-bg border border-border text-left space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Headphones className="w-4 h-4 text-cyan-400" />
@@ -446,7 +446,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
                 <span className="text-xs font-bold text-white block">
                   Multi-Track Ambient Mixer
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[12px] text-muted">
                   Offline Synthesized Soundboard · Zero Downloads
                 </span>
               </div>
@@ -454,7 +454,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
 
             <div className="flex items-center gap-2">
               {isMixerPlaying && (
-                <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 font-bold border border-cyan-500/30 uppercase animate-pulse">
+                <span className="text-[12px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 font-bold border border-cyan-500/30 uppercase animate-pulse">
                   Playing
                 </span>
               )}
@@ -463,20 +463,20 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
                 onClick={handleToggleMixerMaster}
                 className={`p-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 transition-all ${
                   isMixerPlaying
-                    ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-sm'
-                    : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                    ? 'bg-cyan-500 text-accent-fg border-cyan-400 shadow-sm'
+                    : 'bg-surface text-muted border-border hover:text-white'
                 }`}
                 title={isMixerPlaying ? 'Mute all ambient tracks' : 'Play ambient mix'}
               >
                 {isMixerPlaying ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-                <span className="text-[10px]">{isMixerPlaying ? 'Mute' : 'Play'}</span>
+                <span className="text-[12px]">{isMixerPlaying ? 'Mute' : 'Play'}</span>
               </button>
             </div>
           </div>
 
           {/* Quick 1-Tap Ambient Presets */}
           <div className="space-y-1.5">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[12px] font-bold text-muted uppercase tracking-wider block">
               Quick Presets
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -490,7 +490,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
                   key={preset.id}
                   type="button"
                   onClick={() => handleApplyPreset(preset.id as any)}
-                  className="py-1.5 px-2 rounded-xl text-[11px] font-bold bg-slate-900 hover:bg-slate-850 hover:text-cyan-300 border border-slate-800/80 transition-all text-center text-slate-300 active:scale-95"
+                  className="py-1.5 px-2 rounded-xl text-[12px] font-bold bg-surface hover:bg-slate-850 hover:text-cyan-300 border border-border transition-all text-center text-fg active:scale-95"
                 >
                   {preset.label}
                 </button>
@@ -499,7 +499,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
           </div>
 
           {/* 4 Track Channels Volume Sliders */}
-          <div className="space-y-2.5 pt-1 border-t border-slate-900">
+          <div className="space-y-2.5 pt-1 border-t border-border">
             {[
               {
                 id: 'rain' as const,
@@ -539,15 +539,15 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
                     onClick={() => handleTrackVolumeChange(track.id, vol > 0 ? 0 : 0.4)}
                     className={`p-1.5 rounded-lg border transition-colors shrink-0 ${
                       vol > 0
-                        ? 'bg-slate-900 border-slate-700 text-white'
-                        : 'bg-slate-950 border-slate-800 text-slate-600'
+                        ? 'bg-surface border-border text-white'
+                        : 'bg-bg border-border text-muted'
                     }`}
                     title={vol > 0 ? `Mute ${track.label}` : `Unmute ${track.label}`}
                   >
-                    <Icon className={`w-3.5 h-3.5 ${vol > 0 ? track.color : 'text-slate-600'}`} />
+                    <Icon className={`w-3.5 h-3.5 ${vol > 0 ? track.color : 'text-muted'}`} />
                   </button>
 
-                  <span className={`w-28 text-[11px] font-bold truncate ${vol > 0 ? 'text-slate-200' : 'text-slate-500'}`}>
+                  <span className={`w-28 text-[12px] font-bold truncate ${vol > 0 ? 'text-fg' : 'text-muted'}`}>
                     {track.label}
                   </span>
 
@@ -558,10 +558,10 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
                     step="0.05"
                     value={vol}
                     onChange={e => handleTrackVolumeChange(track.id, parseFloat(e.target.value))}
-                    className={`flex-1 ${track.accent} h-1.5 bg-slate-900 rounded-lg cursor-pointer`}
+                    className={`flex-1 ${track.accent} h-1.5 bg-surface rounded-lg cursor-pointer`}
                   />
 
-                  <span className="w-9 text-right font-mono text-[10px] text-slate-400">
+                  <span className="w-9 text-right font-mono text-[12px] text-muted">
                     {Math.round(vol * 100)}%
                   </span>
                 </div>
@@ -571,18 +571,18 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
         </div>
 
         {/* Distraction Logger */}
-        <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between text-left">
+        <div className="p-4 rounded-2xl bg-bg border border-border flex items-center justify-between text-left">
           <div>
             <span className="text-xs font-bold text-white flex items-center gap-1.5">
               <ShieldAlert className="w-4 h-4 text-amber-400" /> Distraction Counter
             </span>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[12px] text-muted mt-0.5">
               Caught your mind wandering? Log it without shame and gently refocus.
             </p>
           </div>
           <button
             onClick={handleLogDistraction}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-700 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-raised hover:bg-raised text-amber-300 font-bold text-xs border border-border transition-colors"
           >
             +1 Distraction ({distractionCount})
           </button>
@@ -595,7 +595,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
             placeholder="Focus objective (e.g. Finish chemistry module 2)..."
             value={sessionNotes}
             onChange={e => setSessionNotes(e.target.value)}
-            className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-slate-200 focus:border-purple-500 focus:outline-none"
+            className="w-full px-3 py-2 text-xs rounded-xl bg-bg border border-border text-fg focus:border-purple-500 focus:outline-none"
           />
         </div>
       </div>

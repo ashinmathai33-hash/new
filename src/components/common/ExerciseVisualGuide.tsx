@@ -622,29 +622,29 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl p-5 sm:p-6 rounded-3xl bg-slate-900 border border-cyan-500/40 shadow-2xl text-slate-100 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-bg backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-xl p-5 sm:p-6 rounded-3xl bg-surface border border-cyan-500/40 shadow-2xl text-fg max-h-[92vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-start justify-between pb-3 mb-3 border-b border-slate-800">
+        <div className="flex items-start justify-between pb-3 mb-3 border-b border-border">
           <div>
             <div className="flex items-center flex-wrap gap-1.5 mb-1">
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[12px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-cyan-950 text-cyan-300 border border-cyan-500/30">
                 {muscleLabel} · {exercise.difficulty}
               </span>
 
               {/* Environment Indicator */}
               {env === 'home' && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 bg-amber-950 text-amber-300 border border-amber-500/30">
+                <span className="text-[12px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 bg-amber-950 text-amber-300 border border-amber-500/30">
                   <Home className="w-3 h-3" /> Home (Dumbbells)
                 </span>
               )}
               {env === 'hostel' && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 bg-emerald-950 text-emerald-300 border border-emerald-500/30">
+                <span className="text-[12px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 bg-emerald-950 text-emerald-300 border border-emerald-500/30">
                   <Building2 className="w-3 h-3" /> Hostel (Zero Equipment / Quiet)
                 </span>
               )}
               {env === 'both' && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 bg-purple-950 text-purple-300 border border-purple-500/30">
+                <span className="text-[12px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 bg-purple-950 text-purple-300 border border-purple-500/30">
                   🏠 & 🏢 Home + Hostel
                 </span>
               )}
@@ -658,23 +658,23 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
               sounds.playClick();
               onClose();
             }}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1 rounded-lg text-muted hover:text-white hover:bg-raised transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Visual Pose & Motion Diagram */}
-        <div className="mb-3 rounded-2xl overflow-hidden border border-slate-800 shadow-inner">
+        <div className="mb-3 rounded-2xl overflow-hidden border border-border shadow-inner">
           {renderVisualIllustration()}
         </div>
 
         {/* ===============================
             INTERACTIVE TEMPO METRONOME FOR BEGINNERS
             =============================== */}
-        <div className="p-3 mb-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+        <div className="p-3 mb-3.5 rounded-2xl bg-bg border border-border space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
+            <span className="text-[12px] font-bold text-fg flex items-center gap-1.5">
               <Activity className="w-3.5 h-3.5 text-cyan-400" />
               Live Rep Cadence Guide
             </span>
@@ -684,7 +684,7 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
                 sounds.playClick();
                 setIsMetronomeActive(!isMetronomeActive);
               }}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all ${
+              className={`px-2.5 py-1 rounded-lg text-[12px] font-bold flex items-center gap-1 transition-all ${
                 isMetronomeActive
                   ? 'bg-red-500/20 text-red-300 border border-red-500/30'
                   : 'bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40'
@@ -719,9 +719,9 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
                   {tempoPhase === 'squeeze' && `⚡ 2. PEAK SQUEEZE (${phaseTimeLeft}s) — Squeeze Tight!`}
                   {tempoPhase === 'lower' && `🛡️ 3. LOWERING (${phaseTimeLeft}s) — Inhale & Resist!`}
                 </span>
-                <span className="text-[10px] text-slate-400">Demo Rep #{demoRep}</span>
+                <span className="text-[12px] text-muted">Demo Rep #{demoRep}</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+              <div className="w-full h-2 rounded-full bg-surface overflow-hidden border border-border">
                 <div
                   className={`h-full transition-all duration-300 ${
                     tempoPhase === 'lift'
@@ -734,7 +734,7 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
               </div>
             </div>
           ) : (
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[12px] text-muted">
               💡 Tap <strong>Practice Cadence</strong> to see the exact 1-1-3 rhythm (1s push, 1s peak squeeze, 3s controlled lowering).
             </p>
           )}
@@ -742,14 +742,14 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
 
         {/* Target Muscles Badge List */}
         {guide?.primaryMuscles && guide.primaryMuscles.length > 0 && (
-          <div className="p-2.5 mb-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center flex-wrap gap-1.5">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1 mr-1">
+          <div className="p-2.5 mb-3 rounded-xl bg-bg border border-border flex items-center flex-wrap gap-1.5">
+            <span className="text-[12px] font-black uppercase tracking-wider text-muted flex items-center gap-1 mr-1">
               <Target className="w-3 h-3 text-orange-400" /> Target Muscles:
             </span>
             {guide.primaryMuscles.map((muscle, idx) => (
               <span
                 key={idx}
-                className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-slate-900 text-orange-300 border border-orange-500/20"
+                className="text-[12px] px-2 py-0.5 rounded-md font-bold bg-surface text-orange-300 border border-orange-500/20"
               >
                 {muscle}
               </span>
@@ -758,7 +758,7 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
         )}
 
         {/* Quick Segmented Section Tabs */}
-        <div className="flex items-center gap-1 p-1 mb-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] overflow-x-auto select-none">
+        <div className="flex items-center gap-1 p-1 mb-3.5 rounded-xl bg-bg border border-border text-[12px] overflow-x-auto select-none">
           {[
             { id: 'all', label: 'All Overview' },
             { id: 'technique', label: 'Stance & Execution' },
@@ -774,8 +774,8 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
               }}
               className={`px-3 py-1 rounded-lg font-bold transition-all whitespace-nowrap active:scale-[0.98] ${
                 sectionTab === t.id
-                  ? 'bg-cyan-500 text-slate-950 shadow-sm shadow-cyan-500/30'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-cyan-500 text-accent-fg'
+                  : 'text-muted hover:text-white'
               }`}
             >
               {t.label}
@@ -787,15 +787,15 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
         <div className="space-y-3 text-xs">
           {/* Summary / Core Philosophy */}
           {guide?.summary && (sectionTab === 'all' || sectionTab === 'technique') && (
-            <p className="text-slate-300 italic bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-[11px]">
+            <p className="text-fg italic bg-bg p-2.5 rounded-xl border border-border text-[12px]">
               "{guide.summary}"
             </p>
           )}
 
           {/* 💡 BEGINNER PRO TIP & EASIER VARIATION */}
           {guide?.beginnerTip && (sectionTab === 'all' || sectionTab === 'technique') && (
-            <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/40 text-amber-200 text-[11px] space-y-1">
-              <div className="flex items-center gap-1.5 font-black text-amber-300 uppercase tracking-wide text-[10px]">
+            <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/40 text-amber-200 text-[12px] space-y-1">
+              <div className="flex items-center gap-1.5 font-black text-amber-300 uppercase tracking-wide text-[12px]">
                 <Lightbulb className="w-3.5 h-3.5 text-amber-400" /> Beginner Pro Tip & Easier Variation
               </div>
               <p className="leading-relaxed text-amber-200/90">{guide.beginnerTip}</p>
@@ -806,11 +806,11 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
           {(sectionTab === 'all' || sectionTab === 'technique') && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Setup */}
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                <h4 className="font-bold text-cyan-400 flex items-center gap-1 text-[11px] uppercase tracking-wider">
+              <div className="p-3.5 rounded-xl bg-bg border border-border space-y-1.5">
+                <h4 className="font-bold text-cyan-400 flex items-center gap-1 text-[12px] uppercase tracking-wider">
                   <CheckCircle className="w-3.5 h-3.5" /> 1. Stance & Setup
                 </h4>
-                <ul className="space-y-1 text-slate-300 text-[11px] list-disc list-inside">
+                <ul className="space-y-1 text-fg text-[12px] list-disc list-inside">
                   {guide?.setup ? (
                     guide.setup.map((s, idx) => <li key={idx}>{s}</li>)
                   ) : (
@@ -824,11 +824,11 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
               </div>
 
               {/* Execution */}
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                <h4 className="font-bold text-orange-400 flex items-center gap-1 text-[11px] uppercase tracking-wider">
+              <div className="p-3.5 rounded-xl bg-bg border border-border space-y-1.5">
+                <h4 className="font-bold text-orange-400 flex items-center gap-1 text-[12px] uppercase tracking-wider">
                   <Sparkles className="w-3.5 h-3.5" /> 2. Movement & Tempo
                 </h4>
-                <ul className="space-y-1 text-slate-300 text-[11px] list-disc list-inside">
+                <ul className="space-y-1 text-fg text-[12px] list-disc list-inside">
                   {guide?.execution ? (
                     guide.execution.map((ex, idx) => <li key={idx}>{ex}</li>)
                   ) : (
@@ -845,7 +845,7 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
 
           {/* Breathing Technique */}
           {(sectionTab === 'all' || sectionTab === 'breathing') && (
-            <div className="p-3 rounded-xl bg-slate-950 border border-cyan-500/20 flex items-center gap-2.5 text-[11px] text-cyan-300">
+            <div className="p-3 rounded-xl bg-bg border border-cyan-500/20 flex items-center gap-2.5 text-[12px] text-cyan-300">
               <Wind className="w-4 h-4 text-cyan-400 shrink-0" />
               <div>
                 <span className="font-bold text-white">Breathing Rule: </span>
@@ -857,10 +857,10 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
           {/* Common Mistakes To Avoid */}
           {(sectionTab === 'all' || sectionTab === 'mistakes') && (
             <div className="p-3.5 rounded-xl bg-red-950/20 border border-red-500/30 space-y-1.5">
-              <h4 className="font-bold text-red-400 flex items-center gap-1 text-[11px] uppercase tracking-wider">
+              <h4 className="font-bold text-red-400 flex items-center gap-1 text-[12px] uppercase tracking-wider">
                 <AlertOctagon className="w-3.5 h-3.5" /> ⚠️ Common Mistakes to Avoid
               </h4>
-              <ul className="space-y-1 text-slate-300 text-[11px] list-disc list-inside">
+              <ul className="space-y-1 text-fg text-[12px] list-disc list-inside">
                 {guide?.commonMistakes ? (
                   guide.commonMistakes.map((m, idx) => <li key={idx}>{m}</li>)
                 ) : (
@@ -876,7 +876,7 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
 
           {/* 📈 Progression Tip */}
           {guide?.progressionTip && (sectionTab === 'all' || sectionTab === 'technique') && (
-            <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[10px] text-slate-400 flex items-center gap-2">
+            <div className="p-2.5 rounded-xl bg-bg border border-border text-[12px] text-muted flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>
                 <strong className="text-emerald-300">Next Progression Goal:</strong> {guide.progressionTip}
@@ -886,13 +886,13 @@ export const ExerciseVisualGuide: React.FC<ExerciseVisualGuideProps> = ({ exerci
         </div>
 
         {/* Footer Action */}
-        <div className="mt-4 pt-3 border-t border-slate-800 flex justify-end">
+        <div className="mt-4 pt-3 border-t border-border flex justify-end">
           <button
             onClick={() => {
               sounds.playClick();
               onClose();
             }}
-            className="w-full py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs shadow-md transition-colors"
+            className="w-full py-2.5 px-4 rounded-xl bg-accent hover:opacity-90 text-accent-fg font-black text-xs shadow-md transition-colors"
           >
             GOT IT — READY TO TRAIN
           </button>

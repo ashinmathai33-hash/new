@@ -137,7 +137,7 @@ export const StatRadar: React.FC<StatRadarProps> = ({ stats, size = 320 }) => {
               <text
                 textAnchor="middle"
                 dominantBaseline="central"
-                className="text-[10px] font-bold fill-slate-300 tracking-wider"
+                className="text-[12px] font-bold fill-slate-300 tracking-wider"
               >
                 {item.icon} {item.label}
               </text>
@@ -145,7 +145,7 @@ export const StatRadar: React.FC<StatRadarProps> = ({ stats, size = 320 }) => {
                 textAnchor="middle"
                 dominantBaseline="central"
                 y={13}
-                className="text-[11px] font-extrabold fill-cyan-400"
+                className="text-[12px] font-extrabold fill-cyan-400"
               >
                 {rawVal}
               </text>

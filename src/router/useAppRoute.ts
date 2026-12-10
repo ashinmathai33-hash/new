@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppRoutePath, getRouteMeta, parseHashToRoute, resolveLegacyTabToRoute } from './routes';
+import { registerAndroidBackHandler } from '../services/native/capacitorBridge';
 
 const scrollPositions = new Map<string, number>();
 
@@ -64,6 +65,17 @@ export function useAppRoute() {
       setRoute(fallback);
     }
   }, [route]);
+
+  useEffect(() => {
+    let cleanup: () => void = () => {};
+    registerAndroidBackHandler(
+      () => back(),
+      () => route !== '/today' || historyStackRef.current.length > 0
+    ).then(fn => {
+      cleanup = fn;
+    });
+    return () => cleanup();
+  }, [back, route]);
 
   return {
     route,

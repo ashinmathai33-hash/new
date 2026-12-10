@@ -87,9 +87,9 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
   };
 
   return (
-    <div className={`p-4 sm:p-5 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-4 ${className}`}>
+    <div className={`p-4 sm:p-5 rounded-3xl bg-surface border border-border shadow-xl space-y-4 ${className}`}>
       {/* Top Header & Tab Switcher */}
-      <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2.5 pb-2 border-b border-slate-800/80">
+      <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2.5 pb-2 border-b border-border">
         <div className="flex items-center gap-2">
           <span className={`p-1.5 rounded-xl border ${
             activeTab === 'morning'
@@ -102,12 +102,12 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
             <h3 className="text-xs font-black tracking-wide text-white uppercase">
               Circadian Protocols
             </h3>
-            <p className="text-[10px] text-slate-400">Scientifically calibrated bookends of your day</p>
+            <p className="text-[12px] text-muted">Scientifically calibrated bookends of your day</p>
           </div>
         </div>
 
         {/* Tab Buttons */}
-        <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-2xl border border-slate-800 self-start xs:self-auto">
+        <div className="flex items-center gap-1 bg-bg p-1 rounded-2xl border border-border self-start xs:self-auto">
           <button
             onClick={() => {
               sounds.playClick();
@@ -116,12 +116,12 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
             className={`flex items-center gap-1.5 py-1 px-3 rounded-xl text-xs font-bold transition-all ${
               activeTab === 'morning'
                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-muted hover:text-fg'
             }`}
           >
             <Sun className="w-3.5 h-3.5" />
             <span>Morning</span>
-            {protocols.morning.isCompleted && <span className="text-emerald-400 text-[10px]">✓</span>}
+            {protocols.morning.isCompleted && <span className="text-emerald-400 text-[12px]">✓</span>}
           </button>
 
           <button
@@ -132,12 +132,12 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
             className={`flex items-center gap-1.5 py-1 px-3 rounded-xl text-xs font-bold transition-all ${
               activeTab === 'evening'
                 ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-muted hover:text-fg'
             }`}
           >
             <Moon className="w-3.5 h-3.5" />
             <span>Evening</span>
-            {protocols.evening.isCompleted && <span className="text-emerald-400 text-[10px]">✓</span>}
+            {protocols.evening.isCompleted && <span className="text-emerald-400 text-[12px]">✓</span>}
           </button>
         </div>
       </div>
@@ -145,19 +145,19 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
       {/* Progress & Status Pill */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-slate-400 flex items-center gap-1 text-[11px]">
+          <span className="text-muted flex items-center gap-1 text-[12px]">
             {activeTab === 'morning' ? '☀️ Morning Protocol (+20 Discipline XP)' : '🌙 Evening Protocol (+20 Recovery XP)'}
           </span>
-          <span className="font-mono font-bold text-white text-[11px]">
+          <span className="font-mono font-bold text-white text-[12px]">
             {completedSteps}/{totalSteps} Steps ({progressPercent}%)
           </span>
         </div>
 
-        <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+        <div className="w-full h-1.5 bg-bg rounded-full overflow-hidden border border-border">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
               isAllDone
-                ? 'bg-emerald-400 shadow-sm shadow-emerald-500/50'
+                ? 'bg-emerald-400'
                 : activeTab === 'morning'
                 ? 'bg-gradient-to-r from-amber-500 to-orange-400'
                 : 'bg-gradient-to-r from-indigo-500 to-purple-400'
@@ -177,8 +177,8 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
               onClick={() => handleToggleStep(step.id)}
               className={`p-3 rounded-2xl border transition-all cursor-pointer group flex items-center justify-between gap-3 ${
                 step.isCompleted
-                  ? 'bg-slate-950/60 border-slate-800 text-slate-400'
-                  : 'bg-slate-950/30 border-slate-800/80 hover:border-slate-700 hover:bg-slate-950/60 text-slate-100'
+                  ? 'bg-bg border-border text-muted'
+                  : 'bg-bg border-border hover:border-border hover:bg-bg text-fg'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -186,14 +186,14 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
                   {step.isCompleted ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 fill-emerald-950" />
                   ) : (
-                    <Circle className="w-4 h-4 text-slate-500 group-hover:text-cyan-400" />
+                    <Circle className="w-4 h-4 text-muted group-hover:text-cyan-400" />
                   )}
                 </div>
 
-                <div className="p-1.5 rounded-xl bg-slate-900 border border-slate-800 shrink-0">
+                <div className="p-1.5 rounded-xl bg-surface border border-border shrink-0">
                   <IconComp className={`w-3.5 h-3.5 ${
                     step.isCompleted
-                      ? 'text-slate-500'
+                      ? 'text-muted'
                       : activeTab === 'morning'
                       ? 'text-amber-400'
                       : 'text-indigo-400'
@@ -202,11 +202,11 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
 
                 <div className="min-w-0">
                   <span className={`text-xs font-bold block truncate transition-all ${
-                    step.isCompleted ? 'line-through text-slate-400' : 'text-slate-100'
+                    step.isCompleted ? 'line-through text-muted' : 'text-fg'
                   }`}>
                     {step.title}
                   </span>
-                  <span className="text-[10px] text-slate-400 block truncate">
+                  <span className="text-[12px] text-muted block truncate">
                     {step.subtitle}
                   </span>
                 </div>
@@ -222,7 +222,7 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
                       sounds.playClick();
                       onOpenBreathwork();
                     }}
-                    className="p-1 px-2 rounded-lg bg-indigo-950/70 hover:bg-indigo-900 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold flex items-center gap-1"
+                    className="p-1 px-2 rounded-lg bg-indigo-950/70 hover:bg-indigo-900 text-indigo-300 border border-indigo-500/30 text-[12px] font-bold flex items-center gap-1"
                     title="Open Box Breathing"
                   >
                     <Wind className="w-3 h-3" /> Breathe
@@ -236,7 +236,7 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
                       sounds.playClick();
                       onNavigate('timetable');
                     }}
-                    className="p-1 px-2 rounded-lg bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-500/30 text-[10px] font-bold flex items-center gap-1"
+                    className="p-1 px-2 rounded-lg bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-500/30 text-[12px] font-bold flex items-center gap-1"
                     title="View Schedule"
                   >
                     Schedule <ArrowRight className="w-2.5 h-2.5" />
@@ -255,7 +255,7 @@ export const DailyProtocolsCard: React.FC<DailyProtocolsCardProps> = ({
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             <span>{activeTab === 'morning' ? 'Morning Wake-Up' : 'Evening Shutdown'} Complete!</span>
           </div>
-          <span className="text-[11px] font-mono text-emerald-400">+20 XP Earned</span>
+          <span className="text-[12px] font-mono text-emerald-400">+20 XP Earned</span>
         </div>
       )}
     </div>

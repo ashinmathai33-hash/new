@@ -280,7 +280,7 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
     if (lvl >= 7) return { rank: 'A-Rank', title: 'Elite Working Memory', color: 'text-cyan-400' };
     if (lvl >= 6) return { rank: 'B-Rank', title: 'Adept Spatial Retention', color: 'text-emerald-400' };
     if (lvl >= 5) return { rank: 'C-Rank', title: 'Human Average Cognition', color: 'text-blue-400' };
-    return { rank: 'D-Rank', title: 'Novice Working Memory', color: 'text-slate-400' };
+    return { rank: 'D-Rank', title: 'Novice Working Memory', color: 'text-muted' };
   };
 
   const avgLatency = roundLatencies.length > 0
@@ -290,16 +290,16 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
               <Brain className="w-5 h-5" />
             </span>
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
+            <span className="text-[12px] font-black uppercase tracking-wider text-amber-400">
               Cambridge & Kyoto Benchmark
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+            <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-raised text-fg">
               Spatial Working Memory
             </span>
           </div>
@@ -307,7 +307,7 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
           <h2 className="text-xl sm:text-2xl font-black text-white">
             Chimpanzee Working Memory Benchmark
           </h2>
-          <p className="text-xs text-slate-400 max-w-xl mt-1">
+          <p className="text-xs text-muted max-w-xl mt-1">
             Based on the famous Matsuzawa Ayumu test. Test your eidetic memory against primate speed. Numbers vanish into white squares the moment you press 1!
           </p>
         </div>
@@ -315,8 +315,8 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
         {/* Top Actions & Score Badges */}
         <div className="flex items-center gap-3 shrink-0">
           {wakeMode ? (
-            <div className="p-3 rounded-2xl bg-slate-950 border border-amber-500/40 text-center min-w-[110px]">
-              <span className="text-[10px] font-bold text-amber-300 uppercase block">
+            <div className="p-3 rounded-2xl bg-bg border border-amber-500/40 text-center min-w-[110px]">
+              <span className="text-[12px] font-bold text-amber-300 uppercase block">
                 Wake Round ({wakeClears}/2)
               </span>
               <span className="text-base font-black text-white font-mono">
@@ -324,8 +324,8 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
               </span>
             </div>
           ) : (
-            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-center min-w-[90px]">
-              <span className="text-[10px] font-bold text-slate-400 uppercase block">Record</span>
+            <div className="p-3 rounded-2xl bg-bg border border-border text-center min-w-[90px]">
+              <span className="text-[12px] font-bold text-muted uppercase block">Record</span>
               <span className="text-base font-black text-amber-400 font-mono">
                 {bestLevel} Tiles
               </span>
@@ -334,7 +334,7 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
 
           <button
             onClick={() => setIsInfoOpen(!isInfoOpen)}
-            className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400 hover:text-white transition-colors"
+            className="p-3 rounded-2xl bg-bg border border-border text-muted hover:text-white transition-colors"
             title="Scientific Context"
           >
             <Info className="w-5 h-5" />
@@ -351,25 +351,25 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
           <p className="leading-relaxed">
             In 2007, researchers at Kyoto University discovered that young chimpanzees (like Ayumu) can memorize the positions of 9 numbers shown on screen for just <strong>210 milliseconds</strong> and recall them in exact sequence faster and more accurately than adult human college students.
           </p>
-          <p className="leading-relaxed text-[11px] text-amber-300/80">
+          <p className="leading-relaxed text-[12px] text-amber-300/80">
             This demonstrates eidetic spatial memory retention before human cognitive trade-offs prioritized complex language over raw sensory recall. Training this improves your visual chunking, active recall, and working memory buffer.
           </p>
         </div>
       )}
 
       {/* Main Game Interface */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl space-y-5">
+      <div className="p-4 sm:p-6 rounded-3xl bg-surface border border-border shadow-2xl space-y-5">
         {/* HUD Bar */}
-        <div className="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-slate-800">
+        <div className="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-border">
           {/* Level / Tiles Counter */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white">
-              <span className="text-slate-400">Level:</span>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs font-bold text-white">
+              <span className="text-muted">Level:</span>
               <span className="text-cyan-400 font-black">{level} Tiles</span>
             </div>
 
             {/* Lives / Strikes */}
-            <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
+            <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-bg border border-border">
               {Array.from({ length: 3 }).map((_, i) => (
                 <span key={i}>
                   {i < strikesLeft ? (
@@ -385,7 +385,7 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
           {/* Status Message */}
           <div className="text-xs font-bold">
             {gameState === 'idle' && (
-              <span className="text-slate-400">Click &quot;Start Benchmark&quot; below</span>
+              <span className="text-muted">Click &quot;Start Benchmark&quot; below</span>
             )}
             {gameState === 'playing' && !isMasked && (
               <span className="text-amber-300 animate-pulse">Memorize numbers, then tap 1!</span>
@@ -415,7 +415,7 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
           {gameState !== 'idle' && (
             <button
               onClick={startNewGame}
-              className="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 hover:text-white transition-colors"
+              className="p-2 rounded-xl bg-bg border border-border text-muted hover:text-white transition-colors"
               title="Restart Test"
             >
               <RotateCcw className="w-4 h-4" />
@@ -425,7 +425,7 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
 
         {/* 5x8 Interactive Grid */}
         <div className="relative max-w-2xl mx-auto">
-          <div className="grid grid-cols-8 gap-1.5 sm:gap-2 p-2 sm:p-3 rounded-2xl bg-slate-950 border border-slate-800 aspect-[8/5]">
+          <div className="grid grid-cols-8 gap-1.5 sm:gap-2 p-2 sm:p-3 rounded-2xl bg-bg border border-border aspect-[8/5]">
             {grid.map((cell, idx) => {
               const isTile = cell.number !== null;
               const isCorrect = cell.status === 'correct';
@@ -440,16 +440,16 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
                   onClick={() => handleCellClick(idx)}
                   className={`relative flex items-center justify-center rounded-xl font-mono text-sm sm:text-lg font-black transition-all select-none ${
                     !isTile
-                      ? 'bg-slate-900/40 border border-slate-800/40 pointer-events-none'
+                      ? 'bg-surface border border-border pointer-events-none'
                       : isCorrect
                       ? 'bg-emerald-500/20 border-2 border-emerald-500/50 text-emerald-400 scale-95 opacity-50'
                       : isWrong
                       ? 'bg-red-500 text-white border-2 border-red-400 animate-shake shadow-lg shadow-red-500/40'
                       : isMask
-                      ? 'bg-slate-100 hover:bg-white text-slate-950 border-2 border-slate-300 shadow-md active:scale-95 cursor-pointer'
+                      ? 'bg-slate-100 hover:bg-white text-accent-fg border-2 border-slate-300 shadow-md active:scale-95 cursor-pointer'
                       : isVisible
-                      ? 'bg-cyan-500/20 border-2 border-cyan-400 text-cyan-300 shadow-md shadow-cyan-500/20 active:scale-95 cursor-pointer'
-                      : 'bg-slate-900 border border-slate-800'
+                      ? 'bg-cyan-500/20 border-2 border-cyan-400 text-cyan-300 active:scale-95 cursor-pointer'
+                      : 'bg-surface border border-border'
                   }`}
                 >
                   {isTile && (
@@ -469,19 +469,19 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
 
           {/* Idle Start Overlay */}
           {gameState === 'idle' && (
-            <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center p-6 text-center space-y-4">
-              <div className="p-4 rounded-3xl bg-amber-500/20 border border-amber-500/30 text-amber-400 shadow-xl shadow-amber-500/20">
+            <div className="absolute inset-0 bg-bg backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center p-6 text-center space-y-4">
+              <div className="p-4 rounded-3xl bg-amber-500/20 border border-amber-500/30 text-amber-400">
                 <Brain className="w-10 h-10 animate-bounce" />
               </div>
               <div>
                 <h3 className="text-lg font-black text-white">Ready for the Kyoto Test?</h3>
-                <p className="text-xs text-slate-400 max-w-sm mt-1">
+                <p className="text-xs text-muted max-w-sm mt-1">
                   Numbers 1 to 4 will appear on the grid. As soon as you tap 1, all numbers turn into blank white squares. Remember where they were!
                 </p>
               </div>
               <button
                 onClick={startNewGame}
-                className="py-3 px-8 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/25 active:scale-95 transition-all"
+                className="py-3 px-8 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-accent-fg font-black text-sm active:scale-95 transition-all"
               >
                 Start Benchmark
               </button>
@@ -490,13 +490,13 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
 
           {/* Game Over / Results Overlay */}
           {(gameState === 'game_over' || gameState === 'victory') && (
-            <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center p-6 text-center space-y-4 animate-in zoom-in-95 duration-200">
-              <div className="p-3 rounded-2xl bg-gradient-to-tr from-cyan-500 to-purple-600 text-white font-black text-xl shadow-xl shadow-purple-500/25">
+            <div className="absolute inset-0 bg-bg backdrop-blur-md rounded-2xl flex flex-col items-center justify-center p-6 text-center space-y-4 animate-in zoom-in-95 duration-200">
+              <div className="p-3 rounded-2xl bg-gradient-to-tr from-cyan-500 to-purple-600 text-white font-black text-xl">
                 <Trophy className="w-8 h-8" />
               </div>
 
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                <span className="text-[12px] font-black uppercase tracking-wider text-muted block">
                   Benchmark Complete
                 </span>
                 <h3 className="text-2xl font-black text-white mt-0.5">
@@ -510,12 +510,12 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
               </div>
 
               <div className="grid grid-cols-2 gap-3 w-full max-w-xs text-left">
-                <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 block font-bold">Max Sequence</span>
+                <div className="p-2.5 rounded-xl bg-surface border border-border">
+                  <span className="text-[12px] text-muted block font-bold">Max Sequence</span>
                   <span className="text-sm font-mono font-black text-white">{level} Numbers</span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 block font-bold">Avg Latency</span>
+                <div className="p-2.5 rounded-xl bg-surface border border-border">
+                  <span className="text-[12px] text-muted block font-bold">Avg Latency</span>
                   <span className="text-sm font-mono font-black text-cyan-400">{avgLatency} ms</span>
                 </div>
               </div>
@@ -523,7 +523,7 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wak
               <div className="flex items-center gap-2">
                 <button
                   onClick={startNewGame}
-                  className="py-2.5 px-6 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-md shadow-cyan-500/20 active:scale-95 transition-all"
+                  className="py-2.5 px-6 rounded-xl bg-accent hover:opacity-90 text-accent-fg font-bold text-xs active:scale-95 transition-all"
                 >
                   Test Again
                 </button>

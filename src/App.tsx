@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useAppRoute } from './router/useAppRoute';
 import { RouteView } from './router/RouteView';
@@ -12,6 +12,7 @@ import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { PWAInstallPrompt } from './components/common/PWAInstallPrompt';
 import { ThemePickerModal } from './components/common/ThemePickerModal';
+import { CommandPaletteModal } from './components/common/CommandPaletteModal';
 import { Toast } from './ui';
 
 const PlayerStatusCardModal = lazyWithRetry(() => import('./components/common/PlayerStatusCardModal').then(m => ({ default: m.PlayerStatusCardModal })));
@@ -42,11 +43,37 @@ const AppShell: React.FC = () => {
     setIsThemePickerOpen,
     isCloudSyncOpen,
     setIsCloudSyncOpen,
+    handleAwardXP,
+    pushUndoToast,
     reloadAllData
   } = useAppContext();
 
   const { route, meta, navigate, back } = useAppRoute();
   const isFullscreen = meta.section === 'fullscreen';
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handlePaletteQuickWater = () => {
+    const { state, xpAwarded } = storage.addHydrationLog(250, 'Command bar quick-add');
+    if (xpAwarded) {
+      handleAwardXP(xpAwarded, `Daily hydration goal reached (${state.targetMl} ml)`, 'recovery');
+    }
+    pushUndoToast('Logged 250 ml water', `${state.currentMl} / ${state.targetMl} ml`, () => {
+      const id = state.logs?.[0]?.id;
+      if (id) storage.deleteHydrationLog(id);
+    });
+    reloadAllData();
+  };
 
   const attentionDots = {
     schedule: reminders.some(r => !r.isCompleted),
@@ -67,6 +94,7 @@ const AppShell: React.FC = () => {
           onBack={back}
           onNavigate={to => navigate(to)}
           onOpenPlayerCard={() => setIsPlayerCardOpen(true)}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         />
       )}
 
@@ -149,6 +177,16 @@ const AppShell: React.FC = () => {
       </Suspense>
 
       <PWAInstallPrompt />
+
+      <CommandPaletteModal
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onNavigate={to => navigate(to)}
+        onQuickWater250={handlePaletteQuickWater}
+        onToggleMinimal={() => updateSettings({ ...settings, minimalTodayMode: !settings.minimalTodayMode })}
+        onOpenQuickNote={() => setIsQuickNoteOpen(true)}
+        onOpenCloudSync={() => setIsCloudSyncOpen(true)}
+      />
 
       <div className="fixed bottom-20 md:bottom-6 right-3 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm w-full">
         {toasts.map(toast => (

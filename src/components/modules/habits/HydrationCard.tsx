@@ -69,12 +69,12 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
   const waveHeight = Math.max(8, Math.min(94, 96 - (percent * 0.88)));
 
   return (
-    <div className={`p-4 sm:p-5 rounded-3xl bg-slate-900 border border-cyan-500/30 shadow-xl relative overflow-hidden flex flex-col justify-between ${className}`}>
+    <div className={`p-4 sm:p-5 rounded-3xl bg-surface border border-cyan-500/30 shadow-xl relative overflow-hidden flex flex-col justify-between ${className}`}>
       {/* Top Header */}
       <div>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-xl bg-cyan-950/80 border border-cyan-500/30 text-cyan-400">
+            <span className="p-1.5 rounded-xl bg-accent-soft border border-cyan-500/30 text-cyan-400">
               <Droplets className="w-4 h-4 animate-pulse" />
             </span>
             <div>
@@ -83,12 +83,12 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
                   Daily Hydration Wave
                 </h3>
                 {hydration.streak > 0 && (
-                  <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-orange-950/80 border border-orange-500/30 text-orange-400 text-[10px] font-black">
+                  <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-orange-950/80 border border-orange-500/30 text-orange-400 text-[12px] font-black">
                     <Flame className="w-3 h-3 fill-orange-500" /> {hydration.streak}d
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-slate-400">Optimal recovery & cognitive flow</p>
+              <p className="text-[12px] text-muted">Optimal recovery & cognitive flow</p>
             </div>
           </div>
 
@@ -99,10 +99,10 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
                 sounds.playClick();
                 setIsEditingTarget(!isEditingTarget);
               }}
-              className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1 ${
+              className={`px-2.5 py-1 rounded-xl text-[12px] font-bold border transition-all flex items-center gap-1 ${
                 isGoalMet
                   ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300'
-                  : 'bg-cyan-950/50 border-cyan-500/30 text-cyan-300 hover:bg-cyan-900/40'
+                  : 'bg-accent-soft border-cyan-500/30 text-cyan-300 hover:bg-cyan-900/40'
               }`}
               title="Click to change target"
             >
@@ -119,8 +119,8 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
 
             {/* Target Selection Dropdown Popover */}
             {isEditingTarget && (
-              <div className="absolute right-0 top-8 z-30 w-44 p-2 rounded-2xl bg-slate-950 border border-cyan-500/40 shadow-2xl space-y-1 animate-in fade-in zoom-in-95">
-                <span className="text-[10px] font-black uppercase text-slate-400 px-2 block">
+              <div className="absolute right-0 top-8 z-30 w-44 p-2 rounded-2xl bg-bg border border-cyan-500/40 shadow-2xl space-y-1 animate-in fade-in zoom-in-95">
+                <span className="text-[12px] font-black uppercase text-muted px-2 block">
                   Select Daily Target
                 </span>
                 {[1500, 2000, 2500, 3000, 3500, 4000, 5000].map(val => (
@@ -129,12 +129,12 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
                     onClick={() => handleSelectTarget(val)}
                     className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
                       targetMl === val
-                        ? 'bg-cyan-500 text-slate-950'
-                        : 'text-slate-300 hover:bg-slate-800'
+                        ? 'bg-cyan-500 text-accent-fg'
+                        : 'text-fg hover:bg-raised'
                     }`}
                   >
                     <span>{val / 1000} Liters</span>
-                    <span className="text-[10px] opacity-75 font-mono">{val}ml</span>
+                    <span className="text-[12px] opacity-75 font-mono">{val}ml</span>
                   </button>
                 ))}
               </div>
@@ -143,7 +143,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
         </div>
 
         {/* Dynamic Water Reservoir with Animated SVG Wave */}
-        <div className="relative my-3 w-full h-28 rounded-2xl overflow-hidden bg-slate-950 border border-cyan-500/20 shadow-inner flex items-center justify-center">
+        <div className="relative my-3 w-full h-28 rounded-2xl overflow-hidden bg-bg border border-cyan-500/20 shadow-inner flex items-center justify-center">
           {/* SVG Wave Layer */}
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none transition-all duration-700 ease-out"
@@ -185,7 +185,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
               </span>
             </div>
             <div className="flex items-center justify-center gap-1.5 mt-0.5">
-              <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-slate-950/60 text-cyan-300 border border-cyan-400/30 backdrop-blur-sm">
+              <span className="text-[12px] font-black px-2 py-0.5 rounded-full bg-bg text-cyan-300 border border-cyan-400/30 backdrop-blur-sm">
                 {percent}% HYDRATED
               </span>
             </div>
@@ -193,7 +193,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
 
           {/* Floating +Amount Notification */}
           {justAddedAmount !== null && (
-            <div className="absolute top-2 right-3 z-20 text-xs font-black text-emerald-400 bg-slate-950/90 px-2 py-0.5 rounded-full border border-emerald-500/50 shadow-lg animate-in fade-in slide-in-from-bottom-2">
+            <div className="absolute top-2 right-3 z-20 text-xs font-black text-emerald-400 bg-bg px-2 py-0.5 rounded-full border border-emerald-500/50 shadow-lg animate-in fade-in slide-in-from-bottom-2">
               {justAddedAmount > 0 ? `+${justAddedAmount}ml` : `${justAddedAmount}ml`}
             </div>
           )}
@@ -208,7 +208,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
               key={ml}
               type="button"
               onClick={() => handleAddWater(ml)}
-              className="flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-200 text-[11px] font-bold active:scale-95 transition-all shadow-sm"
+              className="flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-accent-soft hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-200 text-[12px] font-bold active:scale-95 transition-all shadow-sm"
               title={`Log +${ml}ml water`}
             >
               <span>+{ml}</span>
@@ -220,15 +220,15 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
             type="button"
             onClick={() => handleAddWater(-250)}
             disabled={currentMl <= 0}
-            className="flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-[11px] font-bold disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-all"
+            className="flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-raised hover:bg-raised text-fg text-[12px] font-bold disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-all"
             title="Undo last log"
           >
-            <RotateCcw className="w-3 h-3 text-slate-400" />
+            <RotateCcw className="w-3 h-3 text-muted" />
           </button>
         </div>
 
         {/* Milestone Indicator */}
-        <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
+        <div className="flex items-center justify-between text-[12px] text-muted px-1">
           <span>Target Reward: +25 Recovery XP</span>
           {isGoalMet && (
             <span className="text-emerald-400 font-bold flex items-center gap-1">

@@ -214,15 +214,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-300 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1.5 rounded-lg bg-slate-800 text-cyan-400 border border-slate-700">
+            <span className="p-1.5 rounded-lg bg-raised text-cyan-400 border border-border">
               <Settings className="w-4 h-4" />
             </span>
             <h2 className="text-xl font-black text-white">System Config & Settings</h2>
           </div>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Customize themes & appearance, export/upload JSON backups, modify exercises, or calibrate audio.
           </p>
         </div>
@@ -247,8 +247,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       )}
 
       {/* THEME & VISUAL APPEARANCE HUB (CRITICAL USER ACCESSIBILITY) */}
-      <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div className="p-6 rounded-2xl bg-surface border border-border space-y-4 shadow-xl">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-500/30">
               <Palette className="w-4 h-4" />
@@ -256,11 +256,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <span>Theme & Visual Appearance</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 font-bold border border-cyan-500/20 capitalize">
+                <span className="text-[12px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 font-bold border border-cyan-500/20 capitalize">
                   {settings.theme.replace('-', ' ')} Active
                 </span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted">
                 Choose your preferred interface theme and day/night contrast mode.
               </p>
             </div>
@@ -279,8 +279,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={() => handleSelectTheme(theme.id)}
                 className={`p-3.5 rounded-2xl border text-left transition-all active:scale-[0.98] relative flex flex-col justify-between min-h-[110px] cursor-pointer group ${
                   isSelected
-                    ? 'bg-gradient-to-br from-cyan-950/40 via-slate-900 to-purple-950/30 border-cyan-400 shadow-md shadow-cyan-500/20 ring-1 ring-cyan-400/50'
-                    : 'bg-slate-950/80 border-slate-800 hover:border-slate-700 hover:bg-slate-800/40'
+                    ? 'bg-gradient-to-br from-cyan-950/40 via-slate-900 to-purple-950/30 border-cyan-400 ring-1 ring-cyan-400/50'
+                    : 'bg-bg border-border hover:border-border hover:bg-raised'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -299,30 +299,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <div className="text-xs font-black text-white group-hover:text-cyan-300 transition-colors">
                         {theme.name}
                       </div>
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-slate-800/80 text-slate-400 border border-slate-700/60">
+                      <span className="text-[12px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-raised text-muted border border-border">
                         {theme.category}
                       </span>
                     </div>
                   </div>
 
                   {isSelected && (
-                    <span className="w-5 h-5 rounded-full bg-cyan-400 text-slate-950 flex items-center justify-center shadow-sm">
+                    <span className="w-5 h-5 rounded-full bg-cyan-400 text-accent-fg flex items-center justify-center shadow-sm">
                       <Check className="w-3.5 h-3.5 stroke-[3]" />
                     </span>
                   )}
                 </div>
 
-                <p className="text-[10px] text-slate-400 leading-snug mb-2 line-clamp-2">
+                <p className="text-[12px] text-muted leading-snug mb-2 line-clamp-2">
                   {theme.description}
                 </p>
 
-                <div className="flex items-center gap-1.5 pt-1.5 border-t border-slate-800/60">
-                  <span className="text-[9px] text-slate-500 font-mono">Palette:</span>
+                <div className="flex items-center gap-1.5 pt-1.5 border-t border-border">
+                  <span className="text-[12px] text-muted font-mono">Palette:</span>
                   <div className="flex items-center gap-1">
-                    <span className="w-3.5 h-3.5 rounded-full border border-slate-700" style={{ backgroundColor: theme.swatches.bg }} />
-                    <span className="w-3.5 h-3.5 rounded-full border border-slate-700" style={{ backgroundColor: theme.swatches.border }} />
+                    <span className="w-3.5 h-3.5 rounded-full border border-border" style={{ backgroundColor: theme.swatches.bg }} />
+                    <span className="w-3.5 h-3.5 rounded-full border border-border" style={{ backgroundColor: theme.swatches.border }} />
                     <span className="w-3.5 h-3.5 rounded-full shadow-sm" style={{ backgroundColor: theme.swatches.accent }} />
-                    <span className="w-3.5 h-3.5 rounded-full border border-slate-700" style={{ backgroundColor: theme.swatches.text }} />
+                    <span className="w-3.5 h-3.5 rounded-full border border-border" style={{ backgroundColor: theme.swatches.text }} />
                   </div>
                 </div>
               </button>
@@ -333,7 +333,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* GITHUB PRIVATE GIST CLOUD SYNC */}
       <div className="p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-purple-950/30 border border-purple-500/40 shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
             <div className="p-2.5 rounded-xl bg-purple-950/80 border border-purple-500/30 text-purple-400">
               <Cloud className="w-5 h-5" />
@@ -341,11 +341,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-white">GitHub Private Gist Cloud Sync</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 font-bold border border-emerald-500/30 uppercase">
+                <span className="text-[12px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 font-bold border border-emerald-500/30 uppercase">
                   100% Free
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted">
                 Sync seamlessly across your phone, tablet, and PC via your own private GitHub Gist.
               </p>
             </div>
@@ -356,7 +356,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               sounds.playClick();
               onOpenCloudSync?.();
             }}
-            className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 hover:from-purple-400 hover:to-indigo-400 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-purple-500/20 active:scale-95 transition-all shrink-0 cursor-pointer"
+            className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 hover:from-purple-400 hover:to-indigo-400 text-white font-black text-xs flex items-center justify-center gap-2 active:scale-95 transition-all shrink-0 cursor-pointer"
           >
             <Cloud className="w-4 h-4 stroke-[2.5]" />
             <span>Open GitHub Sync Hub</span>
@@ -364,8 +364,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
-            <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">Status</span>
+          <div className="p-3 rounded-xl bg-bg border border-border">
+            <span className="text-[12px] font-bold uppercase text-muted block mb-1">Status</span>
             <div className="flex items-center gap-1.5 text-xs font-bold text-white">
               <span className={`w-2 h-2 rounded-full ${gistState.isConfigured ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
               <span>
@@ -376,15 +376,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
-            <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">Storage Provider</span>
+          <div className="p-3 rounded-xl bg-bg border border-border">
+            <span className="text-[12px] font-bold uppercase text-muted block mb-1">Storage Provider</span>
             <span className="text-xs font-bold text-purple-300">
               {gistState.isConfigured ? '🐙 GitHub Secret Gist' : 'Local Storage Only'}
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
-            <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">Privacy & Security</span>
+          <div className="p-3 rounded-xl bg-bg border border-border">
+            <span className="text-[12px] font-bold uppercase text-muted block mb-1">Privacy & Security</span>
             <span className="text-xs font-bold text-emerald-400">
               Secret Gist (Encrypted PAT)
             </span>
@@ -393,12 +393,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* JSON DATA MANAGEMENT & EXERCISE MODIFIER (CRITICAL USER REQUIREMENT) */}
-      <div className="p-6 rounded-2xl bg-slate-900 border border-cyan-500/30 shadow-xl space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+      <div className="p-6 rounded-2xl bg-surface border border-cyan-500/30 shadow-xl space-y-4">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
           <FileCode className="w-5 h-5 text-cyan-400" />
           <div>
             <h3 className="text-base font-bold text-white">JSON Data & Exercise Hub</h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted">
               Download your full game state, upload modified JSON files, or live-edit stats and exercises.
             </p>
           </div>
@@ -406,30 +406,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Action 1: Export Full Backup */}
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
+          <div className="p-4 rounded-xl bg-bg border border-border flex flex-col justify-between">
             <div>
               <h4 className="text-xs font-bold text-white flex items-center gap-1.5 mb-1">
                 <Download className="w-3.5 h-3.5 text-cyan-400" /> Export Full Game JSON
               </h4>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[12px] text-muted">
                 Downloads a clean, structured JSON file containing your profile, timetable, quests, exercises, and logs.
               </p>
             </div>
             <button
               onClick={handleExportFullBackup}
-              className="mt-3 py-2 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+              className="mt-3 py-2 px-3 rounded-lg bg-accent hover:opacity-90 text-accent-fg font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
             >
               <Download className="w-3.5 h-3.5 stroke-[3]" /> Download Full Backup (.json)
             </button>
           </div>
 
           {/* Action 2: Upload Full Backup */}
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
+          <div className="p-4 rounded-xl bg-bg border border-border flex flex-col justify-between">
             <div>
               <h4 className="text-xs font-bold text-white flex items-center gap-1.5 mb-1">
                 <Upload className="w-3.5 h-3.5 text-purple-400" /> Upload JSON Game File
               </h4>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[12px] text-muted">
                 Upload a previously saved or modified JSON file to update your stats, timetable, or quests instantly.
               </p>
             </div>
@@ -445,41 +445,41 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {/* Action 3: Live In-Browser JSON Editor */}
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
+          <div className="p-4 rounded-xl bg-bg border border-border flex flex-col justify-between">
             <div>
               <h4 className="text-xs font-bold text-white flex items-center gap-1.5 mb-1">
                 <FileCode className="w-3.5 h-3.5 text-amber-400" /> Live JSON Code Editor
               </h4>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[12px] text-muted">
                 Directly inspect and modify raw JSON in browser with instant syntax validation.
               </p>
             </div>
             <button
               onClick={handleOpenLiveEditor}
-              className="mt-3 py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+              className="mt-3 py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-accent-fg font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
             >
               <FileCode className="w-3.5 h-3.5 stroke-[3]" /> Open Live JSON Editor
             </button>
           </div>
 
           {/* Action 4: Exercise Presets Export & Upload */}
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
+          <div className="p-4 rounded-xl bg-bg border border-border flex flex-col justify-between">
             <div>
               <h4 className="text-xs font-bold text-white flex items-center gap-1.5 mb-1">
                 <Dumbbell className="w-3.5 h-3.5 text-orange-400" /> Exercise Presets JSON
               </h4>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[12px] text-muted">
                 Export or upload customized exercise lists ({exercises.length} current exercises).
               </p>
             </div>
             <div className="flex gap-2 mt-3">
               <button
                 onClick={handleExportExercises}
-                className="flex-1 py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold text-xs border border-slate-700"
+                className="flex-1 py-2 px-2 rounded-lg bg-raised hover:bg-raised text-orange-300 font-bold text-xs border border-border"
               >
                 Export Exercises
               </button>
-              <label className="flex-1 py-2 px-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-xs text-center cursor-pointer">
+              <label className="flex-1 py-2 px-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-accent-fg font-bold text-xs text-center cursor-pointer">
                 Upload Exercises
                 <input
                   type="file"
@@ -494,13 +494,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         {/* Live Code Editor Modal */}
         {isEditorOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-            <div className="w-full max-w-3xl p-5 rounded-2xl bg-slate-900 border border-cyan-500/40 shadow-2xl text-slate-100 flex flex-col max-h-[85vh]">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-md">
+            <div className="w-full max-w-3xl p-5 rounded-2xl bg-surface border border-cyan-500/40 shadow-2xl text-fg flex flex-col max-h-[85vh]">
+              <div className="flex items-center justify-between pb-3 border-b border-border">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <FileCode className="w-4 h-4 text-cyan-400" /> Live JSON Database Editor
                 </h3>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[12px] text-muted">
                   Carefully edit keys and click "Apply Changes"
                 </span>
               </div>
@@ -509,21 +509,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 value={jsonText}
                 onChange={e => setJsonText(e.target.value)}
                 rows={18}
-                className="w-full my-3 p-3 text-xs font-mono rounded-xl bg-slate-950 border border-slate-800 text-cyan-300 focus:border-cyan-500 focus:outline-none resize-none leading-relaxed"
+                className="w-full my-3 p-3 text-xs font-mono rounded-xl bg-bg border border-border text-cyan-300 focus:border-cyan-500 focus:outline-none resize-none leading-relaxed"
               />
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setIsEditorOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg text-slate-400 hover:bg-slate-800"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg text-muted hover:bg-raised"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleApplyJsonEditor}
-                  className="px-5 py-2 text-xs font-bold rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md flex items-center gap-1.5"
+                  className="px-5 py-2 text-xs font-bold rounded-lg bg-accent hover:opacity-90 text-accent-fg shadow-md flex items-center gap-1.5"
                 >
                   <Save className="w-4 h-4" /> Apply JSON Changes
                 </button>
@@ -534,16 +534,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Audio & Sound FX Settings */}
-      <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+      <div className="p-6 rounded-2xl bg-surface border border-border space-y-4">
         <h3 className="text-sm font-black text-white uppercase tracking-wider">
           Audio & Haptics
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-bg border border-border flex items-center justify-between">
             <div>
               <h4 className="text-xs font-bold text-white">Synthesized RPG Audio</h4>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[12px] text-muted">
                 Chimes for quest completions and level-up fanfare.
               </p>
             </div>
@@ -555,16 +555,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className={`p-2.5 rounded-xl border transition-colors ${
                 soundEnabled
                   ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                  : 'bg-slate-800 text-slate-500 border-slate-700'
+                  : 'bg-raised text-muted border-border'
               }`}
             >
               {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
             </button>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+          <div className="p-4 rounded-xl bg-bg border border-border space-y-2">
             <div className="flex justify-between text-xs font-bold">
-              <span className="text-slate-300">Volume Level</span>
+              <span className="text-fg">Volume Level</span>
               <span className="text-cyan-400">{Math.round(volume * 100)}%</span>
             </div>
             <input
@@ -585,14 +585,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <button
           onClick={handleSaveSettings}
-          className="py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs border border-slate-700"
+          className="py-2 px-4 rounded-xl bg-raised hover:bg-raised text-cyan-300 font-bold text-xs border border-border"
         >
           Save Audio Calibration
         </button>
       </div>
 
       {/* Profile & Identity Settings */}
-      <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+      <div className="p-6 rounded-2xl bg-surface border border-border space-y-4">
         <h3 className="text-sm font-black text-white uppercase tracking-wider">
           Character Identity & Routine
         </h3>
@@ -600,21 +600,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <form onSubmit={handleSaveProfile} className="space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-400 mb-1">Character Name</label>
+              <label className="block text-xs font-bold text-muted mb-1">Character Name</label>
               <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 text-white"
+                className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border text-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-400 mb-1">Class Title</label>
+              <label className="block text-xs font-bold text-muted mb-1">Class Title</label>
               <select
                 value={title}
                 onChange={e => setTitle(e.target.value as typeof title)}
-                className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 text-white"
+                className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border text-white"
               >
                 <option value="Apprentice">Apprentice</option>
                 <option value="Mind Seeker">Mind Seeker</option>
@@ -627,28 +627,28 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-400 mb-1">Target Wake Up</label>
+              <label className="block text-xs font-bold text-muted mb-1">Target Wake Up</label>
               <input
                 type="time"
                 value={wakeTime}
                 onChange={e => setWakeTime(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 text-white"
+                className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border text-white"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-400 mb-1">Target Sleep</label>
+              <label className="block text-xs font-bold text-muted mb-1">Target Sleep</label>
               <input
                 type="time"
                 value={sleepTime}
                 onChange={e => setSleepTime(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 text-white"
+                className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border text-white"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-md shadow-cyan-500/20"
+            className="py-2.5 px-4 rounded-xl bg-accent hover:opacity-90 text-accent-fg font-bold text-xs"
           >
             Save Character Profile
           </button>
@@ -659,7 +659,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <div className="p-5 rounded-2xl bg-red-950/20 border border-red-500/30 flex items-center justify-between">
         <div>
           <h4 className="text-xs font-bold text-red-300">Reset to Defaults</h4>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[12px] text-muted">
             Resets all local records and restores starter quests and templates.
           </p>
         </div>

@@ -302,7 +302,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
   return (
     <div className="space-y-5 animate-in fade-in duration-300 pb-12">
       {/* Timetable Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border shadow-sm">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="p-1.5 rounded-xl bg-cyan-950 text-cyan-400 border border-cyan-500/30">
@@ -310,13 +310,13 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
             </span>
             <h2 className="text-xl font-black text-white">Smart Timetable & Time Budget</h2>
           </div>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Real-time block tracker, schedule adherence analytics, and dynamic time-to-XP scaling.
           </p>
         </div>
 
         {/* Date Selector */}
-        <div className="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+        <div className="flex items-center gap-2 bg-bg px-3 py-2 rounded-xl border border-border">
           <Clock className="w-4 h-4 text-cyan-400" />
           <input
             type="date"
@@ -329,19 +329,19 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
       {/* ⚡ REAL-TIME "HAPPENING NOW" ACTIVE BLOCK TRACKER (MORE THAN XP) */}
       {isToday && activeEvent && (
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border-2 border-cyan-500/50 shadow-xl shadow-cyan-950/30 animate-in fade-in space-y-3.5">
+        <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border-2 border-cyan-500/50 animate-in fade-in space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="relative flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-cyan-500"></span>
               </span>
-              <span className="text-[11px] font-black uppercase tracking-wider text-cyan-300">
+              <span className="text-[12px] font-black uppercase tracking-wider text-cyan-300">
                 ACTIVE RIGHT NOW • {activeEvent.startTime} - {activeEvent.endTime}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-300">
+            <div className="flex items-center gap-2 text-xs font-bold text-fg">
               <Clock className="w-3.5 h-3.5 text-cyan-400" />
               <span className="font-mono text-cyan-300 font-extrabold">{formatPreciseCountdown(activeRemainingSec)}</span>
             </div>
@@ -351,12 +351,12 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
             <div>
               <h3 className="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
                 {activeEvent.title}
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-500/30">
+                <span className="text-[12px] uppercase font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-500/30">
                   {activeEvent.category}
                 </span>
               </h3>
               {activeEvent.notes && (
-                <p className="text-xs text-slate-400 mt-0.5">{activeEvent.notes}</p>
+                <p className="text-xs text-muted mt-0.5">{activeEvent.notes}</p>
               )}
             </div>
 
@@ -386,8 +386,8 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
                 onClick={() => handleToggleComplete(activeEvent)}
                 className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
                   activeEvent.isCompleted
-                    ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                    : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20'
+                    ? 'bg-emerald-500 text-accent-fg'
+                    : 'bg-accent hover:opacity-90 text-accent-fg'
                 }`}
               >
                 <Check className="w-4 h-4 stroke-[3]" />
@@ -398,13 +398,13 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
           {/* Block Live Elapsed Progress Bar */}
           <div className="space-y-1">
-            <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+            <div className="w-full bg-bg rounded-full h-2 overflow-hidden border border-border">
               <div
                 className="bg-gradient-to-r from-cyan-500 to-emerald-400 h-full rounded-full transition-all duration-500"
                 style={{ width: `${activeProgress}%` }}
               />
             </div>
-            <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+            <div className="flex justify-between text-[12px] text-muted font-mono">
               <span>{activeElapsedMins}m {activeElapsedRemSec}s elapsed</span>
               <span>{activeProgress}% complete</span>
               <span>{formatMinutes(activeDurationMins)} total</span>
@@ -415,14 +415,14 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
       {/* Heads-up banner if no active block, but upcoming block exists */}
       {isToday && !activeEvent && upcomingEvent && (
-        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-xl bg-surface border border-border text-xs text-fg flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>
               <strong>Next Up:</strong> {upcomingEvent.title} at {upcomingEvent.startTime} (starts in <span className="font-mono text-cyan-400 font-bold">{formatPreciseCountdown(secUntilUpcoming, '')}</span>)
             </span>
           </div>
-          <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold uppercase">
+          <span className="text-[12px] px-2 py-0.5 rounded bg-raised text-muted font-semibold uppercase">
             +{upcomingEvent.xpAwarded || 30} XP
           </span>
         </div>
@@ -430,30 +430,30 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
       {/* 📊 TIME BUDGET & SCHEDULE ADHERENCE ANALYTICS (MORE THAN XP) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-left">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+        <div className="p-3.5 rounded-2xl bg-surface border border-border text-left">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-muted block mb-1">
             Planned Schedule
           </span>
           <span className="text-xl font-black text-white">{formatMinutes(totalPlannedMinutes)}</span>
-          <span className="text-[10px] text-slate-500 block mt-0.5">{currentEvents.length} blocks total</span>
+          <span className="text-[12px] text-muted block mt-0.5">{currentEvents.length} blocks total</span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-left">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+        <div className="p-3.5 rounded-2xl bg-surface border border-border text-left">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-muted block mb-1">
             Executed Focus
           </span>
           <span className="text-xl font-black text-emerald-400">{formatMinutes(totalCompletedMinutes)}</span>
-          <span className="text-[10px] text-emerald-500/80 block mt-0.5">
+          <span className="text-[12px] text-emerald-500/80 block mt-0.5">
             {currentEvents.filter(e => e.isCompleted).length} blocks finished
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-left">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+        <div className="p-3.5 rounded-2xl bg-surface border border-border text-left">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-muted block mb-1">
             Discipline Adherence
           </span>
           <span className="text-xl font-black text-cyan-400">{adherenceRate}%</span>
-          <div className="w-full bg-slate-950 rounded-full h-1.5 mt-1.5 overflow-hidden">
+          <div className="w-full bg-bg rounded-full h-1.5 mt-1.5 overflow-hidden">
             <div
               className="bg-cyan-400 h-full rounded-full transition-all duration-300"
               style={{ width: `${adherenceRate}%` }}
@@ -461,26 +461,26 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-left">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+        <div className="p-3.5 rounded-2xl bg-surface border border-border text-left">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-muted block mb-1">
             Discipline XP Bank
           </span>
           <span className="text-xl font-black text-amber-400">
             +{currentEvents.filter(e => e.isCompleted).reduce((acc, e) => acc + (e.xpAwarded || 30), 0)} XP
           </span>
-          <span className="text-[10px] text-slate-500 block mt-0.5">
+          <span className="text-[12px] text-muted block mt-0.5">
             of +{currentEvents.reduce((acc, e) => acc + (e.xpAwarded || 30), 0)} XP potential
           </span>
         </div>
       </div>
 
       {/* Mode Template Switcher Pills */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
+      <div className="p-4 rounded-2xl bg-surface border border-border space-y-2.5">
         <div className="flex items-center justify-between">
-          <label className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+          <label className="text-[12px] font-black uppercase tracking-wider text-muted">
             Schedule Mode for {selectedDate === todayStr ? 'Today' : selectedDate}
           </label>
-          <span className="text-[10px] text-cyan-400 font-semibold">
+          <span className="text-[12px] text-cyan-400 font-semibold">
             Active Mode: {activeTemplate.name}
           </span>
         </div>
@@ -494,12 +494,12 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
                 onClick={() => handleSelectModeForDate(tmpl.id)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer active:scale-95 ${
                   isSelected
-                    ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20'
-                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 hover:bg-slate-800'
+                    ? 'bg-cyan-500 text-accent-fg border-cyan-400'
+                    : 'bg-bg text-fg border-border hover:border-border hover:bg-raised'
                 }`}
               >
                 <span>{tmpl.name}</span>
-                {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-slate-950" />}
+                {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-bg" />}
               </button>
             );
           })}
@@ -507,7 +507,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
       </div>
 
       {/* Events Timeline with Filter Controls */}
-      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+      <div className="p-5 rounded-2xl bg-surface border border-border space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-black text-white uppercase tracking-wider">
@@ -517,11 +517,11 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
           <div className="flex items-center gap-2 flex-wrap">
             {/* Filter Pills */}
-            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[10px] font-bold">
+            <div className="flex items-center gap-1 bg-bg p-1 rounded-xl border border-border text-[12px] font-bold">
               <button
                 onClick={() => setStatusFilter('all')}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                  statusFilter === 'all' ? 'bg-slate-800 text-white' : 'text-slate-500 hover:text-slate-300'
+                  statusFilter === 'all' ? 'bg-raised text-white' : 'text-muted hover:text-fg'
                 }`}
               >
                 All ({currentEvents.length})
@@ -529,7 +529,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
               <button
                 onClick={() => setStatusFilter('pending')}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                  statusFilter === 'pending' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'text-slate-500 hover:text-slate-300'
+                  statusFilter === 'pending' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'text-muted hover:text-fg'
                 }`}
               >
                 Pending ({currentEvents.filter(e => !e.isCompleted && !e.isSkipped).length})
@@ -537,7 +537,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
               <button
                 onClick={() => setStatusFilter('completed')}
                 className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                  statusFilter === 'completed' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'text-slate-500 hover:text-slate-300'
+                  statusFilter === 'completed' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'text-muted hover:text-fg'
                 }`}
               >
                 Done ({currentEvents.filter(e => e.isCompleted).length})
@@ -546,7 +546,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
             <button
               onClick={handleOpenAddModal}
-              className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer active:scale-95"
+              className="px-3 py-1.5 rounded-xl bg-accent hover:opacity-90 text-accent-fg text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer active:scale-95"
             >
               <Plus className="w-3.5 h-3.5 stroke-[3]" /> Add Block
             </button>
@@ -554,7 +554,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
         </div>
 
         {displayedEvents.length === 0 ? (
-          <div className="p-8 text-center border border-dashed rounded-xl border-slate-800 text-slate-400 text-xs">
+          <div className="p-8 text-center border border-dashed rounded-xl border-border text-muted text-xs">
             <p>No schedule blocks match this view.</p>
             <button
               onClick={handleOpenAddModal}
@@ -576,16 +576,16 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
                     isCurrentlyActive
                       ? 'bg-gradient-to-r from-slate-950 via-cyan-950/30 to-slate-950 border-cyan-400/60 shadow-md ring-1 ring-cyan-500/30'
                       : event.isCompleted
-                      ? 'bg-slate-950/60 border-slate-800/80 opacity-75'
+                      ? 'bg-bg border-border opacity-75'
                       : event.isSkipped
-                      ? 'bg-slate-950/40 border-slate-800/50 opacity-50'
-                      : 'bg-slate-950 border-slate-800 hover:border-cyan-500/40 shadow-sm'
+                      ? 'bg-bg border-border opacity-50'
+                      : 'bg-bg border-border hover:border-cyan-500/40 shadow-sm'
                   }`}
                 >
                   <div className="flex items-start sm:items-center gap-3">
                     <button
                       onClick={() => handleToggleComplete(event)}
-                      className="mt-0.5 sm:mt-0 p-1 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-emerald-400 transition-colors cursor-pointer"
+                      className="mt-0.5 sm:mt-0 p-1 min-w-[36px] min-h-[36px] flex items-center justify-center text-muted hover:text-emerald-400 transition-colors cursor-pointer"
                       aria-label={event.isCompleted ? 'Mark incomplete' : 'Mark completed'}
                     >
                       {event.isCompleted ? (
@@ -600,36 +600,36 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
                         <span
                           className={`text-xs font-bold ${
                             event.isCompleted
-                              ? 'line-through text-slate-400'
+                              ? 'line-through text-muted'
                               : event.isSkipped
-                              ? 'line-through text-slate-500'
+                              ? 'line-through text-muted'
                               : 'text-white'
                           }`}
                         >
                           {event.title}
                         </span>
                         {isCurrentlyActive && (
-                          <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-cyan-500 text-slate-950 font-black uppercase tracking-wider animate-pulse">
+                          <span className="text-[12px] px-1.5 py-0.2 rounded-full bg-cyan-500 text-accent-fg font-black uppercase tracking-wider animate-pulse">
                             Active
                           </span>
                         )}
                         {event.isSkipped && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-semibold">
+                          <span className="text-[12px] px-1.5 py-0.2 rounded bg-raised text-muted font-semibold">
                             Skipped
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center flex-wrap gap-2.5 mt-1 text-[11px] text-slate-400">
+                      <div className="flex items-center flex-wrap gap-2.5 mt-1 text-[12px] text-muted">
                         <span className="flex items-center gap-1 font-mono text-cyan-400 font-semibold">
                           <Clock className="w-3 h-3" />
                           {event.startTime} - {event.endTime} ({formatMinutes(durationMins)})
                         </span>
-                        <span className="capitalize text-slate-400 px-1.5 py-0.2 rounded bg-slate-900 border border-slate-800 text-[10px]">
+                        <span className="capitalize text-muted px-1.5 py-0.2 rounded bg-surface border border-border text-[12px]">
                           {event.category}
                         </span>
                         {event.notes && (
-                          <span className="italic text-slate-400 truncate max-w-xs">
+                          <span className="italic text-muted truncate max-w-xs">
                             • {event.notes}
                           </span>
                         )}
@@ -637,12 +637,12 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-1.5 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-900">
+                  <div className="flex items-center justify-end gap-1.5 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-border">
                     {/* Contextual Action: Jump to Focus or Workout */}
                     {onNavigate && !event.isCompleted && (event.category === 'college' || event.title.toLowerCase().includes('study') || event.title.toLowerCase().includes('code')) && (
                       <button
                         onClick={() => onNavigate('focus')}
-                        className="px-2.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-900 text-purple-300 border border-purple-500/30 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-900 text-purple-300 border border-purple-500/30 text-[12px] font-bold flex items-center gap-1 transition-all cursor-pointer"
                         title="Open Mind & Focus Pomodoro for this study block"
                       >
                         <Brain className="w-3 h-3 text-purple-400" />
@@ -653,7 +653,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
                     {onNavigate && !event.isCompleted && (event.category === 'personal' || event.title.toLowerCase().includes('workout') || event.title.toLowerCase().includes('gym')) && (
                       <button
                         onClick={() => onNavigate('train', 'today')}
-                        className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900 text-amber-300 border border-amber-500/30 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900 text-amber-300 border border-amber-500/30 text-[12px] font-bold flex items-center gap-1 transition-all cursor-pointer"
                         title="Open Workout session"
                       >
                         <Dumbbell className="w-3 h-3 text-amber-400" />
@@ -667,7 +667,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
                     <button
                       onClick={() => handleSkipEvent(event)}
-                      className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-muted hover:text-amber-400 hover:bg-raised transition-colors cursor-pointer"
                       title={event.isSkipped ? 'Unskip' : 'Skip'}
                       aria-label="Skip event"
                     >
@@ -676,7 +676,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
                     <button
                       onClick={() => handleOpenEditModal(event)}
-                      className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-muted hover:text-white hover:bg-raised transition-colors cursor-pointer"
                       title="Edit block"
                       aria-label="Edit event"
                     >
@@ -685,7 +685,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
                     <button
                       onClick={() => handleDeleteEvent(event.id)}
-                      className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-muted hover:text-red-400 hover:bg-raised transition-colors cursor-pointer"
                       title="Delete block"
                       aria-label="Delete event"
                     >
@@ -701,55 +701,55 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
 
       {/* Add / Edit Event Modal */}
       {isEventModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md p-5 rounded-2xl bg-slate-900 border border-cyan-500/30 shadow-2xl text-slate-100 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-md p-5 rounded-2xl bg-surface border border-cyan-500/30 shadow-2xl text-fg space-y-4">
             <h3 className="text-base font-bold text-white">
               {editingEvent ? 'Edit Schedule Block' : `New Schedule Block (${activeTemplate.name})`}
             </h3>
 
             <form onSubmit={handleSaveEvent} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Title</label>
+                <label className="block text-xs font-bold text-muted mb-1">Title</label>
                 <input
                   type="text"
                   required
                   value={eventTitle}
                   onChange={e => setEventTitle(e.target.value)}
                   placeholder="e.g. Data Structures Lecture, Deep Coding Sprint..."
-                  className="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-white"
+                  className="w-full px-3 py-2 text-sm rounded-xl bg-bg border border-border focus:border-cyan-500 focus:outline-none text-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">Start Time</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Start Time</label>
                   <input
                     type="time"
                     required
                     value={startTime}
                     onChange={e => handleStartTimeChange(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-white"
+                    className="w-full px-3 py-2 text-sm rounded-xl bg-bg border border-border focus:border-cyan-500 focus:outline-none text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">End Time</label>
+                  <label className="block text-xs font-bold text-muted mb-1">End Time</label>
                   <input
                     type="time"
                     required
                     value={endTime}
                     onChange={e => handleEndTimeChange(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-white"
+                    className="w-full px-3 py-2 text-sm rounded-xl bg-bg border border-border focus:border-cyan-500 focus:outline-none text-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">Category</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Category</label>
                   <select
                     value={eventCategory}
                     onChange={e => setEventCategory(e.target.value as TimetableCategory)}
-                    className="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-white"
+                    className="w-full px-3 py-2 text-sm rounded-xl bg-bg border border-border focus:border-cyan-500 focus:outline-none text-white"
                   >
                     <option value="college">College</option>
                     <option value="exam">Exam</option>
@@ -759,7 +759,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">
+                  <label className="block text-xs font-bold text-muted mb-1">
                     XP Reward ({formatMinutes(Math.max(15, toMinutes(endTime) - toMinutes(startTime)))})
                   </label>
                   <input
@@ -768,19 +768,19 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
                     max={150}
                     value={eventXp}
                     onChange={e => setEventXp(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-white font-mono"
+                    className="w-full px-3 py-2 text-sm rounded-xl bg-bg border border-border focus:border-cyan-500 focus:outline-none text-white font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Notes / Location (Optional)</label>
+                <label className="block text-xs font-bold text-muted mb-1">Notes / Location (Optional)</label>
                 <input
                   type="text"
                   value={eventNotes}
                   onChange={e => setEventNotes(e.target.value)}
                   placeholder="Classroom, chapter or objectives..."
-                  className="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-white"
+                  className="w-full px-3 py-2 text-sm rounded-xl bg-bg border border-border focus:border-cyan-500 focus:outline-none text-white"
                 />
               </div>
 
@@ -788,13 +788,13 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsEventModalOpen(false)}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-xl text-slate-400 hover:bg-slate-800 cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold rounded-xl text-muted hover:bg-raised cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20 cursor-pointer active:scale-95"
+                  className="px-4 py-2 text-xs font-bold rounded-xl bg-accent hover:opacity-90 text-accent-fg cursor-pointer active:scale-95"
                 >
                   Save Schedule Block
                 </button>

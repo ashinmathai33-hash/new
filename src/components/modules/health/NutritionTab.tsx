@@ -27,7 +27,7 @@ interface NutritionTabProps {
 const CLASS_BADGES: Record<FoodClass, { label: string; style: string }> = {
   comfortable: { label: 'Comfortable', style: 'bg-emerald-950/70 text-emerald-300 border-emerald-500/30' },
   sometimes: { label: 'Sometimes', style: 'bg-amber-950/70 text-amber-300 border-amber-500/30' },
-  explore: { label: 'Willing to explore', style: 'bg-cyan-950/70 text-cyan-300 border-cyan-500/30' },
+  explore: { label: 'Willing to explore', style: 'bg-accent-soft text-cyan-300 border-cyan-500/30' },
   avoid: { label: 'Do not eat', style: 'bg-rose-950/70 text-rose-300 border-rose-500/30' }
 };
 
@@ -139,26 +139,26 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
   return (
     <div className="space-y-4">
       {/* Protein & Hostel Philosophy Header */}
-      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+      <div className="p-5 rounded-2xl bg-surface border border-border space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <Utensils className="w-5 h-5 text-emerald-400" />
               <h3 className="text-base font-black text-white">Kerala Hostel Nutrition</h3>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               Protein & balanced plate focus — Eggs and Chicken excluded automatically.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="text-[12px] font-bold text-slate-400">Protein Target:</label>
+            <label className="text-[12px] font-bold text-muted">Protein Target:</label>
             <select
               value={proteinTarget}
               onChange={e =>
                 onUpdateSettings({ ...settings, proteinGoalGrams: Number(e.target.value) })
               }
-              className="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300"
+              className="px-2.5 py-1.5 rounded-xl bg-bg border border-border text-xs font-bold text-emerald-300"
             >
               {[50, 60, 70, 80, 90, 100].map(g => (
                 <option key={g} value={g}>
@@ -174,9 +174,9 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
             <span className="font-mono font-black text-white text-lg">
               {todayProtein}g <span className="text-xs text-emerald-400">/ {proteinTarget}g protein</span>
             </span>
-            <span className="font-mono text-slate-300">{proteinPct}%</span>
+            <span className="font-mono text-fg">{proteinPct}%</span>
           </div>
-          <div className="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+          <div className="w-full h-2.5 rounded-full bg-bg border border-border overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300"
               style={{ width: `${proteinPct}%` }}
@@ -201,7 +201,7 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
               sounds.playClick();
               setShowCatalogEditor(!showCatalogEditor);
             }}
-            className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 text-xs font-bold"
+            className="px-3 py-1.5 rounded-xl bg-bg border border-border text-fg text-xs font-bold"
           >
             {showCatalogEditor ? 'Hide Food Classes' : 'Edit Food Classes'}
           </button>
@@ -218,7 +218,7 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
                 <button
                   key={item.id}
                   onClick={() => logMealItems(activeSlot, [item.id], `Mess Swap: ${item.name}`)}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-emerald-500/40 text-[12px] text-slate-200 font-semibold"
+                  className="px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-emerald-500/40 text-[12px] text-fg font-semibold"
                 >
                   + {item.name} ({item.proteinGrams}g)
                 </button>
@@ -229,7 +229,7 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
       </div>
 
       {/* Meal Presets & Custom Plate Builder */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+      <div className="p-4 rounded-2xl bg-surface border border-border space-y-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {(['breakfast', 'lunch', 'snack', 'dinner'] as MealSlot[]).map(slot => (
             <button
@@ -241,7 +241,7 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize border transition-all ${
                 activeSlot === slot
                   ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                  : 'bg-bg border-border text-muted hover:text-fg'
               }`}
             >
               {slot}
@@ -260,7 +260,7 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
               <button
                 key={preset.id}
                 onClick={() => handlePresetLog(preset)}
-                className="p-3 rounded-xl bg-slate-950 hover:bg-slate-800/70 border border-slate-800 hover:border-emerald-500/40 text-left transition-all"
+                className="p-3 rounded-xl bg-bg hover:bg-raised border border-border hover:border-emerald-500/40 text-left transition-all"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-white">{preset.title}</span>
@@ -268,22 +268,22 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
                     ~{presetProtein}g P
                   </span>
                 </div>
-                <p className="text-[12px] text-slate-400 mt-0.5">{preset.subtitle}</p>
+                <p className="text-[12px] text-muted mt-0.5">{preset.subtitle}</p>
               </button>
             );
           })}
         </div>
 
         {/* Custom Plate Picker */}
-        <div className="space-y-2 pt-2 border-t border-slate-800">
+        <div className="space-y-2 pt-2 border-t border-border">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[12px] font-bold uppercase tracking-wider text-muted">
               Build Custom {activeSlot}
             </span>
             {selectedFoodIds.length > 0 && (
               <button
                 onClick={() => logMealItems(activeSlot, selectedFoodIds)}
-                className="px-3 py-1 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black flex items-center gap-1"
+                className="px-3 py-1 rounded-lg bg-emerald-400 text-accent-fg text-xs font-black flex items-center gap-1"
               >
                 <Sparkles className="w-3.5 h-3.5" /> Log {selectedFoodIds.length} items
               </button>
@@ -304,12 +304,12 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
                   className={`px-2.5 py-1.5 rounded-xl text-[12px] font-semibold border transition-all flex items-center gap-1.5 ${
                     isSelected
                       ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                      : 'bg-bg border-border text-fg hover:border-border'
                   }`}
                 >
                   {isSelected && <Check className="w-3 h-3 text-emerald-400" />}
                   <span>{food.name}</span>
-                  <span className="text-[12px] font-mono text-slate-400">{food.proteinGrams}g</span>
+                  <span className="text-[12px] font-mono text-muted">{food.proteinGrams}g</span>
                 </button>
               );
             })}
@@ -319,8 +319,8 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
 
       {/* Food Classes Editor */}
       {showCatalogEditor && (
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-          <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
+        <div className="p-4 rounded-2xl bg-surface border border-border space-y-3">
+          <h4 className="text-xs font-black uppercase tracking-wider text-fg">
             Kerala Hostel Food Preferences
           </h4>
           <form onSubmit={handleAddCustomFood} className="flex flex-wrap gap-2">
@@ -329,7 +329,7 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
               value={newFoodName}
               onChange={e => setNewFoodName(e.target.value)}
               placeholder="Add custom food (e.g. Green peas curry)"
-              className="flex-1 min-w-44 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              className="flex-1 min-w-44 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-white"
             />
             <input
               type="number"
@@ -338,11 +338,11 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
               value={newFoodProtein}
               onChange={e => setNewFoodProtein(e.target.value)}
               placeholder="Protein g"
-              className="w-24 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              className="w-24 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-white"
             />
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-black flex items-center gap-1"
+              className="px-3 py-1.5 rounded-xl bg-cyan-500 text-accent-fg text-xs font-black flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> Add
             </button>
@@ -352,11 +352,11 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
             {catalog.map(food => (
               <div
                 key={food.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-bg border border-border text-xs"
               >
                 <div>
                   <span className="font-bold text-white">{food.name}</span>
-                  <span className="ml-2 text-[12px] font-mono text-slate-400">
+                  <span className="ml-2 text-[12px] font-mono text-muted">
                     ~{food.proteinGrams}g P
                   </span>
                 </div>
@@ -377,18 +377,18 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
       )}
 
       {/* Today's Logged Meals */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
-        <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
+      <div className="p-4 rounded-2xl bg-surface border border-border space-y-2.5">
+        <h4 className="text-xs font-black uppercase tracking-wider text-fg">
           Today’s Meals ({todayLogs.length})
         </h4>
         {todayLogs.length === 0 ? (
-          <p className="text-xs text-slate-500 italic">No meals logged today yet.</p>
+          <p className="text-xs text-muted italic">No meals logged today yet.</p>
         ) : (
           <div className="space-y-2">
             {todayLogs.map(log => (
               <div
                 key={log.id}
-                className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"
+                className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-bg border border-border text-xs"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -399,13 +399,13 @@ export const NutritionTab: React.FC<NutritionTabProps> = ({
                       {log.notes || log.items.map(i => i.name).join(' + ')}
                     </span>
                   </div>
-                  <p className="text-[12px] text-slate-400 mt-0.5">
+                  <p className="text-[12px] text-muted mt-0.5">
                     {log.totalProteinGrams}g protein {log.hasBalancedPlate ? '• Balanced plate' : ''}
                   </p>
                 </div>
                 <button
                   onClick={() => handleDeleteLog(log.id)}
-                  className="p-1.5 text-slate-500 hover:text-rose-400 shrink-0"
+                  className="p-1.5 text-muted hover:text-rose-400 shrink-0"
                   title="Delete meal log"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

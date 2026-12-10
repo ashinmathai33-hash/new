@@ -39,24 +39,24 @@ export const PWAInstallPrompt: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-40 max-w-sm p-3.5 rounded-2xl bg-slate-900/95 border border-cyan-500/40 shadow-2xl backdrop-blur-md flex items-center justify-between gap-3 text-slate-100 animate-in slide-in-from-bottom duration-300">
+    <div className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-40 max-w-sm p-3.5 rounded-2xl bg-surface border border-cyan-500/40 shadow-2xl backdrop-blur-md flex items-center justify-between gap-3 text-fg animate-in slide-in-from-bottom duration-300">
       <div className="flex items-center gap-2.5">
         <BrandLogo size="sm" glow />
         <div>
           <h4 className="text-xs font-bold text-white">Install Level Up App</h4>
-          <p className="text-[10px] text-slate-400">Offline mode, fast launch & fullscreen</p>
+          <p className="text-[12px] text-muted">Offline mode, fast launch & fullscreen</p>
         </div>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={handleInstall}
-          className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs shadow-md shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer"
+          className="px-3 py-1.5 rounded-xl bg-accent hover:opacity-90 text-accent-fg font-extrabold text-xs active:scale-95 transition-all cursor-pointer"
         >
           Install
         </button>
         <button
           onClick={handleDismiss}
-          className="p-1 rounded-lg text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+          className="p-1 rounded-lg text-muted hover:text-fg transition-colors cursor-pointer"
           aria-label="Dismiss"
         >
           <X className="w-4 h-4" />

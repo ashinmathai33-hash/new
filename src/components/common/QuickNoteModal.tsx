@@ -62,9 +62,9 @@ export const QuickNoteModal: React.FC<QuickNoteModalProps> = ({ isOpen, onClose,
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md p-5 border rounded-2xl bg-slate-900 border-cyan-500/30 shadow-2xl text-slate-100">
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-md p-5 border rounded-2xl bg-surface border-cyan-500/30 shadow-2xl text-fg">
+        <div className="flex items-center justify-between pb-3 mb-3 border-b border-border">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-500/30">
               <Sparkles className="w-4 h-4" />
@@ -73,7 +73,7 @@ export const QuickNoteModal: React.FC<QuickNoteModalProps> = ({ isOpen, onClose,
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1 rounded-lg text-muted hover:text-white hover:bg-raised transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -86,7 +86,7 @@ export const QuickNoteModal: React.FC<QuickNoteModalProps> = ({ isOpen, onClose,
               placeholder="Title (optional)..."
               value={title}
               onChange={e => setTitle(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-semibold rounded-lg bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none placeholder-slate-500 text-white"
+              className="w-full px-3 py-2 text-sm font-semibold rounded-lg bg-bg border border-border focus:border-cyan-500 focus:outline-none placeholder:text-muted text-white"
             />
           </div>
 
@@ -98,13 +98,13 @@ export const QuickNoteModal: React.FC<QuickNoteModalProps> = ({ isOpen, onClose,
               onChange={e => setContent(e.target.value)}
               required
               autoFocus
-              className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none placeholder-slate-500 text-slate-200 resize-none"
+              className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border focus:border-cyan-500 focus:outline-none placeholder:text-muted text-fg resize-none"
             />
           </div>
 
           {/* Category Pills */}
           <div>
-            <label className="block mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <label className="block mb-1 text-[12px] font-bold uppercase tracking-wider text-muted">
               Category
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -115,8 +115,8 @@ export const QuickNoteModal: React.FC<QuickNoteModalProps> = ({ isOpen, onClose,
                   onClick={() => setCategory(cat)}
                   className={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
                     category === cat
-                      ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                      ? 'bg-cyan-500 text-accent-fg font-bold shadow-sm'
+                      : 'bg-raised text-fg hover:bg-raised'
                   }`}
                 >
                   {cat}
@@ -128,13 +128,13 @@ export const QuickNoteModal: React.FC<QuickNoteModalProps> = ({ isOpen, onClose,
           {/* Tags & Pin */}
           <div className="flex items-center gap-2 pt-1">
             <div className="relative flex-1">
-              <Tag className="absolute w-3.5 h-3.5 text-slate-500 left-2.5 top-1/2 -translate-y-1/2" />
+              <Tag className="absolute w-3.5 h-3.5 text-muted left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="tags (comma separated)..."
                 value={tagInput}
                 onChange={e => setTagInput(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none placeholder-slate-500 text-slate-200"
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-bg border border-border focus:border-cyan-500 focus:outline-none placeholder:text-muted text-fg"
               />
             </div>
             <button
@@ -143,7 +143,7 @@ export const QuickNoteModal: React.FC<QuickNoteModalProps> = ({ isOpen, onClose,
               className={`p-2 rounded-lg border transition-colors ${
                 isPinned
                   ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-slate-200'
+                  : 'bg-raised text-muted border-border hover:text-fg'
               }`}
               title="Pin Note"
             >
@@ -156,13 +156,13 @@ export const QuickNoteModal: React.FC<QuickNoteModalProps> = ({ isOpen, onClose,
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:bg-slate-800 transition-colors"
+              className="px-3 py-1.5 text-xs font-semibold rounded-lg text-muted hover:bg-raised transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-bold rounded-lg bg-cyan-500 text-slate-950 hover:bg-cyan-400 transition-colors flex items-center gap-1.5 shadow-md shadow-cyan-500/20"
+              className="px-4 py-2 text-xs font-bold rounded-lg bg-cyan-500 text-accent-fg hover:bg-cyan-400 transition-colors flex items-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" /> Save Note
             </button>

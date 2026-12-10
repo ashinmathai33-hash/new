@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Activity, Footprints, Timer } from 'lucide-react';
 import { sounds } from '../../../services/soundEffects';
+import { startNativeHardwareStepCounter } from '../../../services/native/capacitorBridge';
 
 interface BodyStepStageProps {
   stepTarget: number;
@@ -26,6 +27,19 @@ export const BodyStepStage: React.FC<BodyStepStageProps> = ({ stepTarget, onComp
     if (mode !== 'steps') return;
 
     let attached = false;
+    let nativeStop: () => void = () => {};
+    let unmounted = false;
+
+    const addSteps = (delta: number) => {
+      setSteps(prev => {
+        const next = prev + delta;
+        if (next >= stepTarget) {
+          setTimeout(safeFinish, 150);
+        }
+        return next;
+      });
+    };
+
     const onMotion = (e: DeviceMotionEvent) => {
       const acc = e.accelerationIncludingGravity || e.acceleration;
       if (!acc) return;
@@ -34,18 +48,25 @@ export const BodyStepStage: React.FC<BodyStepStageProps> = ({ stepTarget, onComp
       // Peak threshold ~12.2 m/s^2 with 360ms debounce
       if (mag > 12.2 && now - lastPeakRef.current > 360) {
         lastPeakRef.current = now;
-        setSteps(prev => {
-          const next = prev + 1;
-          if (next >= stepTarget) {
-            setTimeout(safeFinish, 150);
-          }
-          return next;
-        });
+        addSteps(1);
       }
       setSensorStatus('active');
     };
 
     const tryAttach = async () => {
+      const native = await startNativeHardwareStepCounter(delta => {
+        if (!unmounted) addSteps(delta);
+      });
+      if (native.active) {
+        if (unmounted) {
+          native.stop();
+          return;
+        }
+        nativeStop = native.stop;
+        setSensorStatus('active');
+        return;
+      }
+
       const dm = (window as any).DeviceMotionEvent;
       if (!dm) {
         setSensorStatus('fallback');
@@ -72,6 +93,8 @@ export const BodyStepStage: React.FC<BodyStepStageProps> = ({ stepTarget, onComp
 
     tryAttach();
     return () => {
+      unmounted = true;
+      nativeStop();
       if (attached) {
         window.removeEventListener('devicemotion', onMotion);
       }
@@ -95,14 +118,14 @@ export const BodyStepStage: React.FC<BodyStepStageProps> = ({ stepTarget, onComp
   const pct = Math.min(100, Math.round((steps / Math.max(1, stepTarget)) * 100));
 
   return (
-    <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+    <div className="p-5 rounded-2xl bg-surface border border-border space-y-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
           <Footprints className="w-4 h-4" /> Stage 2: Body Movement
         </span>
         <button
           onClick={() => setMode(mode === 'steps' ? 'mobility' : 'steps')}
-          className="text-[12px] font-bold text-slate-300 underline"
+          className="text-[12px] font-bold text-fg underline"
         >
           {mode === 'steps' ? 'Use Quiet 2-Min Mobility Timer' : 'Back to Step Counter'}
         </button>
@@ -110,14 +133,14 @@ export const BodyStepStage: React.FC<BodyStepStageProps> = ({ stepTarget, onComp
 
       {mode === 'steps' ? (
         <div className="space-y-4">
-          <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-2">
-            <p className="text-xs text-slate-400">
+          <div className="p-5 rounded-xl bg-bg border border-border text-center space-y-2">
+            <p className="text-xs text-muted">
               Walk ~{stepTarget} steps toward your QR code (quiet hostel pace)
             </p>
             <div className="text-4xl font-mono font-black text-emerald-400">
-              {steps} <span className="text-sm text-slate-400">/ {stepTarget}</span>
+              {steps} <span className="text-sm text-muted">/ {stepTarget}</span>
             </div>
-            <div className="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden">
+            <div className="w-full h-2.5 rounded-full bg-surface overflow-hidden">
               <div
                 className="h-full bg-emerald-400 transition-all duration-200"
                 style={{ width: `${pct}%` }}
@@ -137,13 +160,13 @@ export const BodyStepStage: React.FC<BodyStepStageProps> = ({ stepTarget, onComp
                     setSteps(next);
                     if (next >= stepTarget) safeFinish();
                   }}
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black"
+                  className="flex-1 py-2.5 rounded-xl bg-emerald-500 text-accent-fg font-black"
                 >
                   Tap Every 5 Steps (+5)
                 </button>
                 <button
                   onClick={() => setMode('mobility')}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold flex items-center gap-1"
+                  className="px-4 py-2.5 rounded-xl bg-raised text-fg font-bold flex items-center gap-1"
                 >
                   <Timer className="w-3.5 h-3.5" /> 2m Timer
                 </button>
@@ -152,15 +175,15 @@ export const BodyStepStage: React.FC<BodyStepStageProps> = ({ stepTarget, onComp
           )}
         </div>
       ) : (
-        <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-3">
+        <div className="p-5 rounded-xl bg-bg border border-border text-center space-y-3">
           <Activity className="w-8 h-8 text-emerald-400 mx-auto" />
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-fg">
             Quiet hostel mobility: shoulder rolls, calf raises, light stretch while standing.
           </p>
           <div className="text-4xl font-mono font-black text-white">
             {Math.floor(mobilitySeconds / 60)}:{String(mobilitySeconds % 60).padStart(2, '0')}
           </div>
-          <p className="text-[12px] text-slate-500">Completes automatically when timer finishes.</p>
+          <p className="text-[12px] text-muted">Completes automatically when timer finishes.</p>
         </div>
       )}
     </div>

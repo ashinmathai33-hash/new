@@ -95,44 +95,44 @@ export const ExerciseLibraryView: React.FC = () => {
       )}
 
       {/* HEADER BANNER */}
-      <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-6 rounded-3xl bg-surface border border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Exercise Encyclopedia</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+            <span className="text-[12px] px-2 py-0.5 rounded-full font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/30">
               15 Muscle & Skill Categories
             </span>
           </div>
           <h2 className="text-2xl font-black text-white">Central Exercise Registry</h2>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Strictly bodyweight and everyday furniture. Zero gym equipment required. Every movement features safety notes, proper breathing cadence, and progressive variations.
           </p>
         </div>
 
         {/* Count Badge */}
-        <div className="bg-slate-950 px-4 py-2.5 rounded-2xl border border-slate-800 text-right shrink-0">
-          <span className="text-[10px] font-bold text-slate-500 uppercase block">Available Movements</span>
+        <div className="bg-bg px-4 py-2.5 rounded-2xl border border-border text-right shrink-0">
+          <span className="text-[12px] font-bold text-muted uppercase block">Available Movements</span>
           <span className="text-xl font-extrabold text-cyan-400">{filteredExercises.length} / {allExercises.length}</span>
         </div>
       </div>
 
       {/* SEARCH & FILTERS BAR */}
-      <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800 space-y-3">
+      <div className="p-4 rounded-3xl bg-surface border border-border space-y-3">
         <div className="flex flex-col sm:flex-row items-center gap-3">
           {/* Search Box */}
           <div className="relative flex-1 w-full">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
             <input
               type="text"
               placeholder="Search exercise by name, muscle, or equipment (e.g. wall, doorframe, chest)..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500"
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-bg border border-border text-xs text-fg placeholder:text-muted focus:outline-none focus:border-cyan-500"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-slate-300"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted hover:text-fg"
               >
                 ✕
               </button>
@@ -154,8 +154,8 @@ export const ExerciseLibraryView: React.FC = () => {
                 }}
                 className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   selectedEnv === m.id
-                    ? 'bg-cyan-500 text-slate-950'
-                    : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                    ? 'bg-cyan-500 text-accent-fg'
+                    : 'bg-bg text-muted hover:text-fg border border-border'
                 }`}
               >
                 {m.label}
@@ -179,8 +179,8 @@ export const ExerciseLibraryView: React.FC = () => {
                 }}
                 className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   selectedDiff === d.id
-                    ? 'bg-purple-500 text-slate-950'
-                    : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                    ? 'bg-purple-500 text-accent-fg'
+                    : 'bg-bg text-muted hover:text-fg border border-border'
                 }`}
               >
                 {d.label}
@@ -200,8 +200,8 @@ export const ExerciseLibraryView: React.FC = () => {
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
                 selectedCategory === cat.id
-                  ? 'bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                  : 'bg-slate-950 text-slate-400 hover:bg-slate-800 border border-slate-800'
+                  ? 'bg-gradient-to-r from-cyan-500 to-emerald-500 text-accent-fg'
+                  : 'bg-bg text-muted hover:bg-raised border border-border'
               }`}
             >
               <span>{cat.icon}</span>
@@ -213,9 +213,9 @@ export const ExerciseLibraryView: React.FC = () => {
 
       {/* EXERCISES GRID */}
       {filteredExercises.length === 0 ? (
-        <div className="p-12 text-center rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
-          <p className="text-base font-bold text-slate-300">No exercises found</p>
-          <p className="text-xs text-slate-500">Try adjusting your search terms or filters.</p>
+        <div className="p-12 text-center rounded-3xl bg-surface border border-border space-y-2">
+          <p className="text-base font-bold text-fg">No exercises found</p>
+          <p className="text-xs text-muted">Try adjusting your search terms or filters.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -226,22 +226,22 @@ export const ExerciseLibraryView: React.FC = () => {
             return (
               <div
                 key={ex.id}
-                className="p-5 rounded-3xl bg-slate-900 border border-slate-800 hover:border-cyan-500/40 transition-all flex flex-col justify-between space-y-4 group"
+                className="p-5 rounded-3xl bg-surface border border-border hover:border-cyan-500/40 transition-all flex flex-col justify-between space-y-4 group"
               >
                 <div>
                   {/* Top Badges */}
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+                    <span className="text-[12px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-500/30">
                       {ex.category}
                     </span>
 
                     <div className="flex items-center gap-1.5">
                       {isQuiet && (
-                        <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-500/30">
+                        <span className="text-[12px] font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-500/30">
                           🤫 Quiet
                         </span>
                       )}
-                      <span className="text-[10px] font-bold text-slate-400 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800 uppercase">
+                      <span className="text-[12px] font-bold text-muted bg-bg px-2 py-0.5 rounded-md border border-border uppercase">
                         {ex.difficulty}
                       </span>
                     </div>
@@ -252,8 +252,8 @@ export const ExerciseLibraryView: React.FC = () => {
                     {ex.name}
                   </h3>
 
-                  <p className="text-xs text-slate-400 mt-1 line-clamp-1">
-                    <strong className="text-slate-300">Primary:</strong> {ex.muscleGroups.primary.join(', ')}
+                  <p className="text-xs text-muted mt-1 line-clamp-1">
+                    <strong className="text-fg">Primary:</strong> {ex.muscleGroups.primary.join(', ')}
                   </p>
 
                   {/* Equipment Needed */}
@@ -261,7 +261,7 @@ export const ExerciseLibraryView: React.FC = () => {
                     {ex.equipment.map((eq, i) => (
                       <span
                         key={i}
-                        className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-950 text-slate-400 border border-slate-800"
+                        className="text-[12px] font-medium px-2 py-0.5 rounded-md bg-bg text-muted border border-border"
                       >
                         {eq === 'none' ? 'No Equipment' : eq}
                       </span>
@@ -270,7 +270,7 @@ export const ExerciseLibraryView: React.FC = () => {
 
                   {/* Safety Warning Preview */}
                   {hasSafety && (
-                    <div className="mt-3 p-2 rounded-xl bg-amber-950/30 border border-amber-500/20 text-[11px] text-amber-300 flex items-start gap-1.5">
+                    <div className="mt-3 p-2 rounded-xl bg-amber-950/30 border border-amber-500/20 text-[12px] text-amber-300 flex items-start gap-1.5">
                       <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                       <span className="line-clamp-2">{ex.safetyNotes[0]}</span>
                     </div>
@@ -278,9 +278,9 @@ export const ExerciseLibraryView: React.FC = () => {
                 </div>
 
                 {/* Bottom Row: Default Target & View Form Button */}
-                <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                <div className="pt-3 border-t border-border flex items-center justify-between">
                   <div className="text-xs">
-                    <span className="text-[10px] text-slate-500 block uppercase font-bold">Standard Target</span>
+                    <span className="text-[12px] text-muted block uppercase font-bold">Standard Target</span>
                     <span className="font-extrabold text-cyan-300">
                       {ex.defaultSets} sets × {ex.defaultDurationSeconds ? `${ex.defaultDurationSeconds}s` : `${ex.defaultReps} reps`}
                     </span>

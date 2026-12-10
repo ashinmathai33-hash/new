@@ -12,6 +12,7 @@ export interface GitHubGistConfig {
 
 export interface GistSyncState {
   isConfigured: boolean;
+  hasEncryptedVault: boolean;
   status: 'idle' | 'syncing' | 'synced' | 'error';
   gistId: string | null;
   gistUrl: string | null;
@@ -20,17 +21,107 @@ export interface GistSyncState {
   username: string | null;
 }
 
+export interface EncryptedTokenEnvelope {
+  v: 1;
+  salt: string;
+  iv: string;
+  ciphertext: string;
+}
+
 const STORAGE_KEYS = {
   CONFIG: 'levelup_github_gist_config',
   SESSION_TOKEN: 'levelup_github_gist_session_token',
+  ENCRYPTED_TOKEN: 'levelup_github_gist_encrypted_token',
   LAST_SYNC: 'levelup_github_gist_last_sync'
 };
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function fromBase64(b64: string): Uint8Array {
+  const binary = atob(b64);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    out[i] = binary.charCodeAt(i);
+  }
+  return out;
+}
+
+async function deriveAesKey(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    throw new Error('Web Crypto API is unavailable in this environment.');
+  }
+  const encoder = new TextEncoder();
+  const keyMaterial = await subtle.importKey(
+    'raw',
+    encoder.encode(passphrase),
+    'PBKDF2',
+    false,
+    ['deriveKey']
+  );
+  return subtle.deriveKey(
+    {
+      name: 'PBKDF2',
+      salt: salt as unknown as BufferSource,
+      iterations: 100000,
+      hash: 'SHA-256'
+    },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+export async function encryptTokenWithPassphrase(
+  token: string,
+  passphrase: string
+): Promise<EncryptedTokenEnvelope> {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    throw new Error('Web Crypto API is unavailable.');
+  }
+  const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveAesKey(passphrase, salt);
+  const encoded = new TextEncoder().encode(token);
+  const cipherBuf = await subtle.encrypt({ name: 'AES-GCM', iv: iv as unknown as BufferSource }, key, encoded);
+  return {
+    v: 1,
+    salt: toBase64(salt),
+    iv: toBase64(iv),
+    ciphertext: toBase64(new Uint8Array(cipherBuf))
+  };
+}
+
+export async function decryptTokenWithPassphrase(
+  envelope: EncryptedTokenEnvelope,
+  passphrase: string
+): Promise<string> {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    throw new Error('Web Crypto API is unavailable.');
+  }
+  const salt = fromBase64(envelope.salt);
+  const iv = fromBase64(envelope.iv);
+  const cipher = fromBase64(envelope.ciphertext);
+  const key = await deriveAesKey(passphrase, salt);
+  const plainBuf = await subtle.decrypt({ name: 'AES-GCM', iv: iv as unknown as BufferSource }, key, cipher as unknown as BufferSource);
+  return new TextDecoder().decode(plainBuf);
+}
 
 const GIST_FILENAME = 'levelup-rpg-save.json';
 
 class GitHubGistSyncService {
   private state: GistSyncState = {
     isConfigured: false,
+    hasEncryptedVault: false,
     status: 'idle',
     gistId: null,
     gistUrl: null,
@@ -46,16 +137,18 @@ class GitHubGistSyncService {
   }
 
   private loadInitialState() {
+    if (typeof localStorage === 'undefined') return;
     const config = this.getConfig();
     const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+    this.state.hasEncryptedVault = this.hasEncryptedVault();
+    this.state.gistId = config.gistId;
+    this.state.lastSyncedAt = lastSync;
+    if (config.gistId) {
+      this.state.gistUrl = `https://gist.github.com/${config.gistId}`;
+    }
 
     if (config.token) {
       this.state.isConfigured = true;
-      this.state.gistId = config.gistId;
-      this.state.lastSyncedAt = lastSync;
-      if (config.gistId) {
-        this.state.gistUrl = `https://gist.github.com/${config.gistId}`;
-      }
 
       // Verify token in background
       this.verifyToken(config.token).then(userInfo => {
@@ -67,6 +160,42 @@ class GitHubGistSyncService {
           }
         }
       });
+    }
+  }
+
+  public hasEncryptedVault(): boolean {
+    try {
+      return Boolean(localStorage.getItem(STORAGE_KEYS.ENCRYPTED_TOKEN));
+    } catch {
+      return false;
+    }
+  }
+
+  public async saveEncryptedVault(token: string, passphrase: string): Promise<void> {
+    const envelope = await encryptTokenWithPassphrase(token, passphrase);
+    localStorage.setItem(STORAGE_KEYS.ENCRYPTED_TOKEN, JSON.stringify(envelope));
+    this.state.hasEncryptedVault = true;
+    this.notify();
+  }
+
+  public async unlockEncryptedVault(passphrase: string): Promise<{ success: boolean; message: string }> {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.ENCRYPTED_TOKEN);
+      if (!raw) {
+        return { success: false, message: 'No saved encrypted token found on this device.' };
+      }
+      const envelope = JSON.parse(raw) as EncryptedTokenEnvelope;
+      const token = await decryptTokenWithPassphrase(envelope, passphrase);
+      const current = this.getConfig();
+      this.saveConfig({ ...current, token });
+      const user = await this.verifyToken(token);
+      if (user) {
+        this.state.username = user.login;
+        this.notify();
+      }
+      return { success: true, message: user ? `Unlocked session for @${user.login}.` : 'Token unlocked for this session.' };
+    } catch {
+      return { success: false, message: 'Incorrect passphrase or corrupted encrypted token.' };
     }
   }
 
@@ -437,7 +566,7 @@ class GitHubGistSyncService {
   }
 
   // Disconnect GitHub Gist sync
-  public disconnect(): void {
+  public disconnect(clearVault = true): void {
     try {
       if (typeof sessionStorage !== 'undefined') {
         sessionStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
@@ -445,8 +574,12 @@ class GitHubGistSyncService {
     } catch {}
     localStorage.removeItem(STORAGE_KEYS.CONFIG);
     localStorage.removeItem(STORAGE_KEYS.LAST_SYNC);
+    if (clearVault) {
+      localStorage.removeItem(STORAGE_KEYS.ENCRYPTED_TOKEN);
+    }
     this.state = {
       isConfigured: false,
+      hasEncryptedVault: clearVault ? false : this.hasEncryptedVault(),
       status: 'idle',
       gistId: null,
       gistUrl: null,

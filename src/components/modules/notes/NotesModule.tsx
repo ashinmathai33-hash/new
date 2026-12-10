@@ -77,7 +77,7 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
   return (
     <div className="space-y-5 animate-in fade-in duration-300 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="p-1.5 rounded-lg bg-amber-950 text-amber-400 border border-amber-500/30">
@@ -85,14 +85,14 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
             </span>
             <h2 className="text-xl font-black text-white">Character Codex & Notes</h2>
           </div>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Capture study concepts, checklists, goals, and sudden sparks of inspiration.
           </p>
         </div>
 
         <button
           onClick={onOpenQuickNote}
-          className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition-all self-start sm:self-auto"
+          className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-accent-fg text-xs font-bold flex items-center gap-1.5 transition-all self-start sm:self-auto"
         >
           <Plus className="w-4 h-4 stroke-[3]" /> Create Note
         </button>
@@ -101,13 +101,13 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
           <input
             type="text"
             placeholder="Search notes or tags..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-3 py-2 text-xs rounded-xl bg-slate-900 border border-slate-800 focus:border-amber-500 focus:outline-none text-white"
+            className="w-full pl-10 pr-3 py-2 text-xs rounded-xl bg-surface border border-border focus:border-amber-500 focus:outline-none text-white"
           />
         </div>
 
@@ -117,8 +117,8 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
             onClick={() => setSelectedCategory('All')}
             className={`px-3 py-1.5 text-xs font-bold rounded-lg shrink-0 transition-colors ${
               selectedCategory === 'All'
-                ? 'bg-amber-500 text-slate-950'
-                : 'bg-slate-900 text-slate-400 hover:text-white'
+                ? 'bg-amber-500 text-accent-fg'
+                : 'bg-surface text-muted hover:text-white'
             }`}
           >
             All
@@ -129,8 +129,8 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg shrink-0 transition-colors ${
                 selectedCategory === cat
-                  ? 'bg-amber-500 text-slate-950'
-                  : 'bg-slate-900 text-slate-400 hover:text-white'
+                  ? 'bg-amber-500 text-accent-fg'
+                  : 'bg-surface text-muted hover:text-white'
               }`}
             >
               {cat}
@@ -146,13 +146,13 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
             key={note.id}
             className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
               note.isPinned
-                ? 'bg-slate-900/90 border-amber-500/40 shadow-sm shadow-amber-500/10'
-                : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                ? 'bg-surface border-amber-500/40'
+                : 'bg-surface border-border hover:border-border'
             }`}
           >
             <div>
               <div className="flex items-start justify-between gap-2 mb-2">
-                <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-950 font-bold text-amber-400 border border-slate-800 uppercase tracking-wider">
+                <span className="text-[12px] px-2 py-0.5 rounded-md bg-bg font-bold text-amber-400 border border-border uppercase tracking-wider">
                   {note.category}
                 </span>
                 <div className="flex items-center gap-1">
@@ -161,7 +161,7 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
                     className={`p-1 rounded-md transition-colors ${
                       note.isPinned
                         ? 'text-amber-400 hover:bg-amber-950/40'
-                        : 'text-slate-500 hover:text-slate-300'
+                        : 'text-muted hover:text-fg'
                     }`}
                     title={note.isPinned ? 'Unpin' : 'Pin note'}
                   >
@@ -169,7 +169,7 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
                   </button>
                   <button
                     onClick={() => handleDelete(note.id)}
-                    className="p-1 rounded-md text-slate-500 hover:text-red-400 transition-colors"
+                    className="p-1 rounded-md text-muted hover:text-red-400 transition-colors"
                     title="Delete note"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -178,13 +178,13 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
               </div>
 
               <h4 className="text-sm font-bold text-white mb-1.5">{note.title}</h4>
-              <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line mb-3">
+              <p className="text-xs text-fg leading-relaxed whitespace-pre-line mb-3">
                 {note.content}
               </p>
 
               {/* Checklist items if any */}
               {note.checklist && note.checklist.length > 0 && (
-                <div className="space-y-1.5 my-2.5 p-2 rounded-xl bg-slate-950 border border-slate-800">
+                <div className="space-y-1.5 my-2.5 p-2 rounded-xl bg-bg border border-border">
                   {note.checklist.map(item => (
                     <div
                       key={item.id}
@@ -194,11 +194,11 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
                       {item.done ? (
                         <CheckSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       ) : (
-                        <Square className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                        <Square className="w-3.5 h-3.5 text-muted shrink-0" />
                       )}
                       <span
-                        className={`text-[11px] ${
-                          item.done ? 'line-through text-slate-500' : 'text-slate-200'
+                        className={`text-[12px] ${
+                          item.done ? 'line-through text-muted' : 'text-fg'
                         }`}
                       >
                         {item.text}
@@ -210,18 +210,18 @@ export const NotesModule: React.FC<NotesModuleProps> = ({
             </div>
 
             {/* Tags and date footer */}
-            <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 mt-2">
+            <div className="flex items-center justify-between pt-2 border-t border-border mt-2">
               <div className="flex flex-wrap gap-1">
                 {note.tags.map(tag => (
                   <span
                     key={tag}
-                    className="text-[9px] px-1.5 py-0.2 rounded bg-slate-950 text-slate-400 font-semibold"
+                    className="text-[12px] px-1.5 py-0.2 rounded bg-bg text-muted font-semibold"
                   >
                     #{tag}
                   </span>
                 ))}
               </div>
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[12px] text-muted">
                 {note.createdAt.split('T')[0]}
               </span>
             </div>

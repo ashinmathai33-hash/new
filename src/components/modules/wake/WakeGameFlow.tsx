@@ -102,10 +102,10 @@ export const WakeGameFlow: React.FC<WakeGameFlowProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/98 backdrop-blur-md overflow-y-auto p-4 sm:p-6">
+    <div className="fixed inset-0 z-50 bg-bg backdrop-blur-md overflow-y-auto p-4 sm:p-6">
       <div className="max-w-2xl mx-auto space-y-4">
         {/* Top Bar with Permanent Emergency Exit */}
-        <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900 border border-slate-800">
+        <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-surface border border-border">
           <div>
             <span className="text-[12px] font-black uppercase tracking-wider text-amber-400">
               {isEarlyBird ? 'Early Bird Wake Game' : 'Wake Lock-In Sequence'}
@@ -140,7 +140,7 @@ export const WakeGameFlow: React.FC<WakeGameFlowProps> = ({
                 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200'
                 : stage === 'lockin' || stage === 'done'
                 ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
-                : 'bg-slate-900 border-slate-800 text-slate-500'
+                : 'bg-surface border-border text-muted'
             }`}
           >
             <Footprints className="w-3.5 h-3.5" />
@@ -152,7 +152,7 @@ export const WakeGameFlow: React.FC<WakeGameFlowProps> = ({
                 ? 'bg-purple-500/20 border-purple-500/40 text-purple-200'
                 : stage === 'done'
                 ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
-                : 'bg-slate-900 border-slate-800 text-slate-500'
+                : 'bg-surface border-border text-muted'
             }`}
           >
             <QrCode className="w-3.5 h-3.5" />
@@ -192,7 +192,7 @@ export const WakeGameFlow: React.FC<WakeGameFlowProps> = ({
           <div className="p-6 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 text-center space-y-2">
             <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
             <h3 className="text-lg font-black text-white">You’re Up</h3>
-            <p className="text-xs text-slate-300">Have a grounded, steady day.</p>
+            <p className="text-xs text-fg">Have a grounded, steady day.</p>
           </div>
         )}
       </div>

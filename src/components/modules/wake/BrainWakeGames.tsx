@@ -83,7 +83,7 @@ export const MathChainGame: React.FC<BrainStageProps> = ({
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+    <div className="p-5 rounded-2xl bg-surface border border-border space-y-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-black uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
           <Calculator className="w-4 h-4" /> Mental Maths Chain
@@ -98,8 +98,8 @@ export const MathChainGame: React.FC<BrainStageProps> = ({
         </div>
       </div>
 
-      <div className="py-6 rounded-xl bg-slate-950 border border-slate-800 text-center">
-        <p className="text-[12px] text-slate-400 mb-1">Wrong answer costs -5s</p>
+      <div className="py-6 rounded-xl bg-bg border border-border text-center">
+        <p className="text-[12px] text-muted mb-1">Wrong answer costs -5s</p>
         <div className="text-3xl font-mono font-black text-white">{problem.prompt} = ?</div>
       </div>
 
@@ -111,17 +111,17 @@ export const MathChainGame: React.FC<BrainStageProps> = ({
           value={input}
           onChange={e => setInput(e.target.value)}
           placeholder="Answer"
-          className={`flex-1 px-4 py-3 rounded-xl bg-slate-950 border text-sm font-mono font-bold text-white focus:outline-none ${
+          className={`flex-1 px-4 py-3 rounded-xl bg-bg border text-sm font-mono font-bold text-white focus:outline-none ${
             feedback === 'err'
               ? 'border-rose-500'
               : feedback === 'ok'
               ? 'border-emerald-500'
-              : 'border-slate-700 focus:border-cyan-400'
+              : 'border-border focus:border-cyan-400'
           }`}
         />
         <button
           type="submit"
-          className="px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-black"
+          className="px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-accent-fg text-xs font-black"
         >
           Check
         </button>
@@ -200,7 +200,7 @@ export const PatternPuzzleGame: React.FC<BrainStageProps> = ({
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+    <div className="p-5 rounded-2xl bg-surface border border-border space-y-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-black uppercase tracking-wider text-purple-400 flex items-center gap-1.5">
           <Puzzle className="w-4 h-4" /> Pattern Sequence
@@ -215,8 +215,8 @@ export const PatternPuzzleGame: React.FC<BrainStageProps> = ({
         </div>
       </div>
 
-      <div className="py-6 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-2">
-        <p className="text-[12px] text-slate-400">Pick the next number (-5s per wrong guess)</p>
+      <div className="py-6 rounded-xl bg-bg border border-border text-center space-y-2">
+        <p className="text-[12px] text-muted">Pick the next number (-5s per wrong guess)</p>
         <div className="text-2xl font-mono font-black text-white tracking-wide">
           {puzzle.seq.join(' , ')} , <span className="text-purple-400">?</span>
         </div>
@@ -227,7 +227,7 @@ export const PatternPuzzleGame: React.FC<BrainStageProps> = ({
           <button
             key={opt}
             onClick={() => pickOption(opt)}
-            className="py-3 rounded-xl bg-slate-950 hover:bg-purple-950/50 border border-slate-700 hover:border-purple-400 text-base font-mono font-black text-white transition-all"
+            className="py-3 rounded-xl bg-bg hover:bg-purple-950/50 border border-border hover:border-purple-400 text-base font-mono font-black text-white transition-all"
           >
             {opt}
           </button>
@@ -310,7 +310,7 @@ export const WordUnscrambleGame: React.FC<BrainStageProps> = ({
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+    <div className="p-5 rounded-2xl bg-surface border border-border space-y-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
           <Type className="w-4 h-4" /> Word Unscramble
@@ -325,8 +325,8 @@ export const WordUnscrambleGame: React.FC<BrainStageProps> = ({
         </div>
       </div>
 
-      <div className="py-6 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-2">
-        <p className="text-[12px] text-slate-400">
+      <div className="py-6 rounded-xl bg-bg border border-border text-center space-y-2">
+        <p className="text-[12px] text-muted">
           Unscramble the word (starts with {item.word[0]} • -5s if wrong)
         </p>
         <div className="text-2xl sm:text-3xl font-mono font-black tracking-[0.25em] text-amber-300">
@@ -341,11 +341,11 @@ export const WordUnscrambleGame: React.FC<BrainStageProps> = ({
           value={guess}
           onChange={e => setGuess(e.target.value)}
           placeholder="Type the word"
-          className="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold uppercase text-white focus:outline-none focus:border-amber-400"
+          className="flex-1 px-4 py-3 rounded-xl bg-bg border border-border text-sm font-bold uppercase text-white focus:outline-none focus:border-amber-400"
         />
         <button
           type="submit"
-          className="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black"
+          className="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-accent-fg text-xs font-black"
         >
           Check
         </button>

@@ -122,7 +122,7 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
   return (
     <div className="space-y-5 animate-in fade-in duration-300 pb-12">
       {/* Header with Add Quest Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border shadow-sm">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="p-1.5 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-500/30">
@@ -130,18 +130,18 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
             </span>
             <h2 className="text-xl font-black text-white">Daily Quests & XP Ledger</h2>
           </div>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Custom recurring daily objectives. Organize priorities, earn discipline XP, and stay accountable.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 text-xs font-bold text-cyan-400">
+          <div className="flex items-center gap-2 bg-bg px-3 py-2 rounded-xl border border-border text-xs font-bold text-cyan-400">
             <Sparkles className="w-4 h-4" /> {completedCount} / {dailyQuests.length} Done Today
           </div>
           <button
             onClick={handleOpenAddModal}
-            className="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-md shadow-cyan-500/20 transition-all"
+            className="px-3.5 py-2 rounded-xl bg-accent hover:opacity-90 text-accent-fg text-xs font-bold flex items-center gap-1.5 transition-all"
           >
             <Plus className="w-4 h-4 stroke-[3]" /> Add Daily Quest
           </button>
@@ -150,12 +150,12 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left Column (2 spans): Daily Quests Builder */}
-        <div className="lg:col-span-2 p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3 shadow-sm">
+        <div className="lg:col-span-2 p-5 rounded-2xl bg-surface border border-border space-y-3 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-black text-white uppercase tracking-wider">
               Active Quests for Today
             </h3>
-            <span className="text-[11px] text-slate-400 font-semibold">
+            <span className="text-[12px] text-muted font-semibold">
               Click quest to complete • Use arrows to order
             </span>
           </div>
@@ -167,12 +167,12 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                 onClick={() => onToggleQuest(quest.id)}
                 className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl border cursor-pointer transition-all group ${
                   quest.isCompleted
-                    ? 'bg-slate-950/60 border-slate-800/80 text-slate-500'
-                    : 'bg-slate-950 border-slate-800 hover:border-cyan-500/40 text-slate-100'
+                    ? 'bg-bg border-border text-muted'
+                    : 'bg-bg border-border hover:border-cyan-500/40 text-fg'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="text-slate-400 shrink-0">
+                  <div className="text-muted shrink-0">
                     {quest.isCompleted ? (
                       <CheckCircle2 className="w-5 h-5 text-emerald-400 fill-emerald-950" />
                     ) : (
@@ -182,17 +182,17 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                   <div className="min-w-0">
                     <span
                       className={`text-xs sm:text-sm font-bold block truncate ${
-                        quest.isCompleted ? 'line-through text-slate-500' : 'text-slate-100'
+                        quest.isCompleted ? 'line-through text-muted' : 'text-fg'
                       }`}
                     >
                       {quest.title}
                     </span>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+                      <span className="text-[12px] text-muted uppercase font-bold tracking-wider">
                         {quest.category}
                       </span>
                       {quest.description && (
-                        <span className="text-[11px] text-slate-400 truncate">
+                        <span className="text-[12px] text-muted truncate">
                           • {quest.description}
                         </span>
                       )}
@@ -206,7 +206,7 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                     <button
                       onClick={e => handleMoveQuest(idx, 'up', e)}
                       disabled={idx === 0}
-                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded text-slate-500 hover:text-white disabled:opacity-20"
+                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded text-muted hover:text-white disabled:opacity-20"
                       title="Move Up"
                       aria-label="Move Up"
                     >
@@ -215,7 +215,7 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                     <button
                       onClick={e => handleMoveQuest(idx, 'down', e)}
                       disabled={idx === dailyQuests.length - 1}
-                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded text-slate-500 hover:text-white disabled:opacity-20"
+                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded text-muted hover:text-white disabled:opacity-20"
                       title="Move Down"
                       aria-label="Move Down"
                     >
@@ -223,7 +223,7 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                     </button>
                     <button
                       onClick={e => handleOpenEditModal(quest, e)}
-                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded text-slate-500 hover:text-cyan-400"
+                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded text-muted hover:text-cyan-400"
                       title="Edit Quest"
                       aria-label="Edit Quest"
                     >
@@ -231,7 +231,7 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                     </button>
                     <button
                       onClick={e => handleDeleteQuest(quest.id, e)}
-                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded text-slate-500 hover:text-red-400"
+                      className="p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded text-muted hover:text-red-400"
                       title="Delete Quest"
                       aria-label="Delete Quest"
                     >
@@ -242,7 +242,7 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                   <span
                     className={`text-xs font-black px-2.5 py-1 rounded-lg ${
                       quest.isCompleted
-                        ? 'bg-slate-900 text-slate-500'
+                        ? 'bg-surface text-muted'
                         : 'bg-cyan-950 text-cyan-300 border border-cyan-500/30'
                     }`}
                   >
@@ -255,14 +255,14 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
         </div>
 
         {/* Right Column (1 span): XP Transaction Ledger */}
-        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3 shadow-sm">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+        <div className="p-5 rounded-2xl bg-surface border border-border space-y-3 shadow-sm">
+          <div className="flex items-center gap-2 border-b border-border pb-3">
             <History className="w-4 h-4 text-cyan-400" />
             <h3 className="text-sm font-black text-white uppercase tracking-wider">
               XP Transaction Ledger
             </h3>
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[12px] text-muted">
             Real-time audit log of every XP reward and stat increase.
           </p>
 
@@ -270,13 +270,13 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
             {xpTransactions.slice(0, 20).map(tx => (
               <div
                 key={tx.id}
-                className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 text-xs flex items-center justify-between"
+                className="p-2.5 rounded-xl bg-bg border border-border text-xs flex items-center justify-between"
               >
                 <div>
-                  <span className="font-bold text-white block text-[11px] line-clamp-1">
+                  <span className="font-bold text-white block text-[12px] line-clamp-1">
                     {tx.description}
                   </span>
-                  <span className="text-[9px] text-slate-500 capitalize">
+                  <span className="text-[12px] text-muted capitalize">
                     {tx.source} · {tx.statTarget} · {tx.timestamp.split('T')[1]?.substring(0, 5) || ''}
                   </span>
                 </div>
@@ -293,15 +293,15 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
       {/* ADD / EDIT QUEST MODAL */}
       {/* ========================================================= */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md p-6 rounded-2xl bg-slate-900 border border-cyan-500/30 shadow-2xl text-slate-100">
-            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-md p-6 rounded-2xl bg-surface border border-cyan-500/30 shadow-2xl text-fg">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
               <h3 className="text-base font-black text-white">
                 {editingQuest ? 'Edit Daily Quest' : 'Add Custom Daily Quest'}
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white"
+                className="p-1 rounded-lg text-muted hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -309,24 +309,24 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
 
             <form onSubmit={handleSaveQuest} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Quest Title</label>
+                <label className="block text-xs font-bold text-fg mb-1">Quest Title</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Read 20 pages of nonfiction, 30m Deep Work block..."
                   value={questTitle}
                   onChange={e => setQuestTitle(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-white font-medium"
+                  className="w-full px-3 py-2 text-sm rounded-xl bg-bg border border-border focus:border-cyan-500 focus:outline-none text-white font-medium"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Category</label>
+                  <label className="block text-xs font-bold text-fg mb-1">Category</label>
                   <select
                     value={questCategory}
                     onChange={e => setQuestCategory(e.target.value as DailyQuest['category'])}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white font-bold capitalize focus:outline-none"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-bg border border-border text-white font-bold capitalize focus:outline-none"
                   >
                     <option value="routine">Routine</option>
                     <option value="study">Study</option>
@@ -338,7 +338,7 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Target XP</label>
+                  <label className="block text-xs font-bold text-fg mb-1">Target XP</label>
                   <input
                     type="number"
                     min={5}
@@ -346,13 +346,13 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                     step={5}
                     value={questXp}
                     onChange={e => setQuestXp(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white font-black"
+                    className="w-full px-3 py-2 text-xs rounded-xl bg-bg border border-border text-white font-black"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Context / Description (Optional)
                 </label>
                 <input
@@ -360,21 +360,21 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
                   placeholder="e.g. Turn off phone notifications before starting"
                   value={questDesc}
                   onChange={e => setQuestDesc(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-bg border border-border text-white"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:bg-slate-800"
+                  className="px-3 py-1.5 text-xs font-bold rounded-lg text-muted hover:bg-raised"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-black rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20"
+                  className="px-4 py-2 text-xs font-black rounded-xl bg-accent hover:opacity-90 text-accent-fg"
                 >
                   {editingQuest ? 'Save Changes' : 'Create Quest'}
                 </button>

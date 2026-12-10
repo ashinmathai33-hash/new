@@ -98,8 +98,8 @@ export const GuidedBreathworkModal: React.FC<GuidedBreathworkModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in">
-      <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-slate-900 border border-cyan-500/40 shadow-2xl text-center text-slate-100 space-y-6 relative overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-md animate-in fade-in">
+      <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-surface border border-cyan-500/40 shadow-2xl text-center text-fg space-y-6 relative overflow-hidden">
         {/* Background glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -111,7 +111,7 @@ export const GuidedBreathworkModal: React.FC<GuidedBreathworkModalProps> = ({
             </div>
             <div className="text-left">
               <h3 className="text-sm font-extrabold text-white">Guided Breathwork</h3>
-              <p className="text-[10px] text-slate-400">Autonomic Nervous System Downregulation</p>
+              <p className="text-[12px] text-muted">Autonomic Nervous System Downregulation</p>
             </div>
           </div>
 
@@ -120,14 +120,14 @@ export const GuidedBreathworkModal: React.FC<GuidedBreathworkModalProps> = ({
               sounds.playClick();
               onClose();
             }}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-xl text-muted hover:text-white hover:bg-raised transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Mode Selector */}
-        <div className="flex items-center justify-center gap-2 p-1 rounded-2xl bg-slate-950 border border-slate-800 relative z-10">
+        <div className="flex items-center justify-center gap-2 p-1 rounded-2xl bg-bg border border-border relative z-10">
           <button
             onClick={() => {
               sounds.playClick();
@@ -135,8 +135,8 @@ export const GuidedBreathworkModal: React.FC<GuidedBreathworkModalProps> = ({
             }}
             className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all ${
               mode === 'box'
-                ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-cyan-500 text-accent-fg'
+                : 'text-muted hover:text-white'
             }`}
           >
             Box (4-4-4-4)
@@ -148,8 +148,8 @@ export const GuidedBreathworkModal: React.FC<GuidedBreathworkModalProps> = ({
             }}
             className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all ${
               mode === 'relax'
-                ? 'bg-purple-500 text-white shadow-md shadow-purple-500/20'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-purple-500 text-white'
+                : 'text-muted hover:text-white'
             }`}
           >
             Relax (4-7-8)
@@ -159,18 +159,18 @@ export const GuidedBreathworkModal: React.FC<GuidedBreathworkModalProps> = ({
         {/* Breathing Animation Canvas */}
         <div className="py-6 flex flex-col items-center justify-center relative z-10 min-h-[220px]">
           <div
-            className={`w-36 h-36 rounded-full border-4 border-cyan-400/80 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 flex flex-col items-center justify-center shadow-2xl shadow-cyan-500/20 transition-all duration-1000 ease-in-out ${getCircleScale()}`}
+            className={`w-36 h-36 rounded-full border-4 border-cyan-400/80 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out ${getCircleScale()}`}
           >
             <span className="font-mono text-4xl font-black text-white">{secondsInPhase}</span>
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-cyan-300 mt-1">
+            <span className="text-[12px] font-extrabold uppercase tracking-widest text-cyan-300 mt-1">
               {phaseLabels[currentPhase].title}
             </span>
           </div>
 
-          <p className="text-xs text-slate-300 font-medium mt-6 min-h-[20px] transition-all">
+          <p className="text-xs text-fg font-medium mt-6 min-h-[20px] transition-all">
             {phaseLabels[currentPhase].instruction}
           </p>
-          <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1">
+          <span className="text-[12px] text-muted font-bold uppercase tracking-wider mt-1">
             Cycles Completed: {completedCycles}
           </span>
         </div>
@@ -184,8 +184,8 @@ export const GuidedBreathworkModal: React.FC<GuidedBreathworkModalProps> = ({
             }}
             className={`px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-all ${
               isActive
-                ? 'bg-slate-800 hover:bg-slate-700 text-slate-200'
-                : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20'
+                ? 'bg-raised hover:bg-raised text-fg'
+                : 'bg-accent hover:opacity-90 text-accent-fg'
             }`}
           >
             {isActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -199,7 +199,7 @@ export const GuidedBreathworkModal: React.FC<GuidedBreathworkModalProps> = ({
               setCurrentPhase('inhale');
               setSecondsInPhase(phaseDurations.inhale);
             }}
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-xl bg-raised hover:bg-raised text-muted hover:text-white transition-colors"
             title="Reset Pacer"
           >
             <RotateCcw className="w-4 h-4" />

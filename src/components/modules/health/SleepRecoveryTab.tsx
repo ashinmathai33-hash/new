@@ -105,20 +105,20 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Sleep Logger */}
-        <form onSubmit={handleSaveSleep} className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+        <form onSubmit={handleSaveSleep} className="p-5 rounded-2xl bg-surface border border-border space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-black text-white flex items-center gap-2">
                 <Moon className="w-5 h-5 text-indigo-400" /> Sleep Log & Sleep Guard
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted">
                 Early Bird Wake Window XP unlocks only when sleep meets your goal.
               </p>
             </div>
             <select
               value={sleepGoalMinutes}
               onChange={e => onUpdateSettings({ ...settings, sleepGoalMinutes: Number(e.target.value) })}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-indigo-300"
+              className="px-2.5 py-1.5 rounded-xl bg-bg border border-border text-xs font-bold text-indigo-300"
             >
               {[360, 390, 420, 450, 480, 510].map(m => (
                 <option key={m} value={m}>
@@ -130,27 +130,27 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[12px] font-bold text-slate-400 block mb-1">Bedtime</label>
+              <label className="text-[12px] font-bold text-muted block mb-1">Bedtime</label>
               <input
                 type="time"
                 value={bedtime}
                 onChange={e => setBedtime(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white"
+                className="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs font-mono text-white"
               />
             </div>
             <div>
-              <label className="text-[12px] font-bold text-slate-400 block mb-1">Wake Time</label>
+              <label className="text-[12px] font-bold text-muted block mb-1">Wake Time</label>
               <input
                 type="time"
                 value={wakeTime}
                 onChange={e => setWakeTime(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white"
+                className="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs font-mono text-white"
               />
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
-            <span className="text-slate-400">Computed Sleep Duration</span>
+          <div className="p-3 rounded-xl bg-bg border border-border flex items-center justify-between text-xs">
+            <span className="text-muted">Computed Sleep Duration</span>
             <span
               className={`font-mono font-black ${
                 previewDuration >= sleepGoalMinutes ? 'text-emerald-400' : 'text-amber-300'
@@ -163,7 +163,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[12px] font-bold text-slate-400 block mb-1">Quality (1–5)</label>
+              <label className="text-[12px] font-bold text-muted block mb-1">Quality (1–5)</label>
               <div className="flex gap-1">
                 {([1, 2, 3, 4, 5] as const).map(q => (
                   <button
@@ -173,7 +173,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
                     className={`flex-1 py-1.5 rounded-lg text-xs font-bold border ${
                       quality === q
                         ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200'
-                        : 'bg-slate-950 border-slate-800 text-slate-400'
+                        : 'bg-bg border-border text-muted'
                     }`}
                   >
                     {q}
@@ -183,14 +183,14 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
             </div>
 
             <div>
-              <label className="text-[12px] font-bold text-slate-400 block mb-1">Wake-ups</label>
+              <label className="text-[12px] font-bold text-muted block mb-1">Wake-ups</label>
               <input
                 type="number"
                 min={0}
                 max={20}
                 value={interruptions}
                 onChange={e => setInterruptions(Number(e.target.value))}
-                className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className="w-full px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-white"
               />
             </div>
           </div>
@@ -200,30 +200,30 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
             value={sleepNote}
             onChange={e => setSleepNote(e.target.value)}
             placeholder="Optional note (e.g., quiet hostel night, late lab)"
-            className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+            className="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs text-white"
           />
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-accent-fg text-xs font-black flex items-center justify-center gap-1.5"
           >
             <BedDouble className="w-4 h-4" /> Save Sleep Log
           </button>
         </form>
 
         {/* Recovery & Rest Day Protection */}
-        <form onSubmit={handleSaveRecovery} className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+        <form onSubmit={handleSaveRecovery} className="p-5 rounded-2xl bg-surface border border-border space-y-4">
           <div>
             <h3 className="text-base font-black text-white flex items-center gap-2">
               <HeartPulse className="w-5 h-5 text-emerald-400" /> Recovery & Rest Check-In
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted">
               Rest is a valid day and never breaks your progress.
             </p>
           </div>
 
           <div>
-            <label className="text-[12px] font-bold text-slate-400 block mb-1">Energy (1 low – 5 high)</label>
+            <label className="text-[12px] font-bold text-muted block mb-1">Energy (1 low – 5 high)</label>
             <div className="grid grid-cols-5 gap-1.5">
               {([1, 2, 3, 4, 5] as const).map(v => (
                 <button
@@ -233,7 +233,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
                   className={`py-2 rounded-xl text-xs font-bold border ${
                     energy === v
                       ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                      : 'bg-slate-950 border-slate-800 text-slate-400'
+                      : 'bg-bg border-border text-muted'
                   }`}
                 >
                   {v}
@@ -243,7 +243,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
           </div>
 
           <div>
-            <label className="text-[12px] font-bold text-slate-400 block mb-1">Soreness (1 fresh – 5 heavy)</label>
+            <label className="text-[12px] font-bold text-muted block mb-1">Soreness (1 fresh – 5 heavy)</label>
             <div className="grid grid-cols-5 gap-1.5">
               {([1, 2, 3, 4, 5] as const).map(v => (
                 <button
@@ -253,7 +253,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
                   className={`py-2 rounded-xl text-xs font-bold border ${
                     soreness === v
                       ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                      : 'bg-slate-950 border-slate-800 text-slate-400'
+                      : 'bg-bg border-border text-muted'
                   }`}
                 >
                   {v}
@@ -268,7 +268,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
             className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
               isRestDay
                 ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
-                : 'bg-slate-950 border-slate-800 text-slate-300'
+                : 'bg-bg border-border text-fg'
             }`}
           >
             <span className="flex items-center gap-2 text-xs font-bold">
@@ -285,12 +285,12 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
             value={recoveryNote}
             onChange={e => setRecoveryNote(e.target.value)}
             placeholder="Recovery note for Today screen (optional)"
-            className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+            className="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs text-white"
           />
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-accent-fg text-xs font-black flex items-center justify-center gap-1.5"
           >
             <CheckCircle2 className="w-4 h-4" /> Save Recovery Status
           </button>
@@ -298,9 +298,9 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
       </div>
 
       {/* Sleep History */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
+      <div className="p-4 rounded-2xl bg-surface border border-border space-y-2.5">
         <div className="flex items-center justify-between">
-          <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
+          <h4 className="text-xs font-black uppercase tracking-wider text-fg">
             Recent Sleep Logs
           </h4>
           {avgMinutes > 0 && (
@@ -311,20 +311,20 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
         </div>
 
         {sleepLogs.length === 0 ? (
-          <p className="text-xs text-slate-500 italic">No sleep logs recorded yet.</p>
+          <p className="text-xs text-muted italic">No sleep logs recorded yet.</p>
         ) : (
           <div className="space-y-1.5">
             {sleepLogs.slice(0, 7).map(log => (
               <div
                 key={log.id}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs"
+                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-bg border border-border text-xs"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-slate-400">{log.date}</span>
+                  <span className="font-mono text-muted">{log.date}</span>
                   <span className="font-bold text-white">
                     {formatDurationMinutes(log.durationMinutes)}
                   </span>
-                  <span className="text-slate-400">
+                  <span className="text-muted">
                     ({log.bedtime} → {log.wakeTime})
                   </span>
                   <span className="text-[12px] px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300">
@@ -337,7 +337,7 @@ export const SleepRecoveryTab: React.FC<SleepRecoveryTabProps> = ({
                     storage.saveSleepLogs(next);
                     setSleepLogs(next);
                   }}
-                  className="p-1 text-slate-500 hover:text-rose-400"
+                  className="p-1 text-muted hover:text-rose-400"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

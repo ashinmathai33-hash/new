@@ -21,8 +21,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   return (
     <div
-      className={`relative flex items-center justify-center shrink-0 rounded-xl bg-[#030712] border border-slate-800/80 overflow-hidden ${sizeClasses[size]} ${
-        glow ? 'shadow-md shadow-cyan-500/15' : ''
+      className={`relative flex items-center justify-center shrink-0 rounded-xl bg-[#030712] border border-border overflow-hidden ${sizeClasses[size]} ${
+        glow ? '' : ''
       } ${className}`}
     >
       <img

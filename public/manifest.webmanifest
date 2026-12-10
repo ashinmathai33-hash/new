@@ -1,7 +1,7 @@
 {
   "short_name": "LevelUp",
   "name": "Level Up: Personal Life OS",
-  "description": "Gamify your real-life self-improvement into an empowering RPG character progression system.",
+  "description": "Become better. One level at a time. Daily execution, fitness, health, sleep, and wake game.",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -28,10 +28,34 @@
       "purpose": "maskable"
     }
   ],
-  "start_url": "/",
-  "background_color": "#030712",
-  "theme_color": "#030712",
+  "start_url": "/#/today",
+  "scope": "/",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
   "display": "standalone",
   "orientation": "portrait",
-  "categories": ["lifestyle", "productivity", "health"]
+  "categories": ["lifestyle", "productivity", "health"],
+  "shortcuts": [
+    {
+      "name": "Bedside Mode",
+      "short_name": "Bedside",
+      "description": "Start dim wake clock & alarm monitoring",
+      "url": "/#/schedule/bedside",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Log Water",
+      "short_name": "Water",
+      "description": "Quick-log hydration intake",
+      "url": "/#/health/water",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Today's Workout",
+      "short_name": "Workout",
+      "description": "Open your daily training session",
+      "url": "/#/train/session",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
 }

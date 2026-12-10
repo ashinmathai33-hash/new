@@ -275,3 +275,61 @@ describe('notifications & alarm sound defaults', () => {
     expect(second.length).toBe(0);
   });
 });
+
+import fs from 'fs';
+import path from 'path';
+import {
+  encryptTokenWithPassphrase,
+  decryptTokenWithPassphrase
+} from '../src/services/githubGistSyncService';
+import {
+  getRouteMeta,
+  ROUTE_TABLE
+} from '../src/router/routes';
+
+describe('encrypted cloud sync vault', () => {
+  it('encrypts and decrypts PAT with PBKDF2 + AES-GCM and rejects wrong passphrases', async () => {
+    const sampleToken = 'ghp_levelup_test_token_1234567890';
+    const envelope = await encryptTokenWithPassphrase(sampleToken, 'hostel-secret-99');
+    expect(envelope.v).toBe(1);
+    expect(envelope.ciphertext).not.toContain(sampleToken);
+
+    const decrypted = await decryptTokenWithPassphrase(envelope, 'hostel-secret-99');
+    expect(decrypted).toBe(sampleToken);
+
+    await expect(decryptTokenWithPassphrase(envelope, 'wrong-passphrase')).rejects.toThrow();
+  });
+});
+
+describe('router & typography CI gates', () => {
+  it('resolves hash routes, parent hubs, and legacy tabs safely', () => {
+    expect(parseHashToRoute('')).toBe('/today');
+    expect(parseHashToRoute('#/unknown/page')).toBe('/today');
+    expect(parseHashToRoute('#/schedule/alarms')).toBe('/schedule/alarms');
+    expect(getRouteMeta('/schedule/alarms').parent).toBe('/schedule');
+    expect(resolveLegacyTabToRoute('timetable', 'alarms')).toBe('/schedule/alarms');
+    expect(Object.keys(ROUTE_TABLE).length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('enforces >= 12px typography across all src/ UI and pages (no tiny text classes)', () => {
+    const srcRoot = path.resolve(process.cwd(), 'src');
+    const tinyPattern = /\btext-\[(?:9|10|11)px\]|\btext-2xs\b/;
+    const offenders: string[] = [];
+
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name.endsWith('.tsx') || entry.name.endsWith('.ts')) {
+          const content = fs.readFileSync(full, 'utf8');
+          if (tinyPattern.test(content)) {
+            offenders.push(path.relative(process.cwd(), full));
+          }
+        }
+      }
+    };
+
+    walk(srcRoot);
+    expect(offenders).toEqual([]);
+  });
+});

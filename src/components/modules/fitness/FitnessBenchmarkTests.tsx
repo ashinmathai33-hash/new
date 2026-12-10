@@ -121,20 +121,20 @@ export const FitnessBenchmarkTests: React.FC = () => {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Objective Fitness Testing</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-950 text-amber-300 border border-amber-500/30">
+            <span className="text-[12px] px-2 py-0.5 rounded-full font-bold bg-amber-950 text-amber-300 border border-amber-500/30">
               Personal Records
             </span>
           </div>
           <h2 className="text-2xl font-black text-white">Baseline Benchmark Tests</h2>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Test yourself every 3 to 4 weeks. Progression is measured in controlled repetitions, hold seconds, and technical mastery, not arbitrary calendar weeks.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 shrink-0">
+        <div className="flex items-center gap-3 bg-bg p-3.5 rounded-2xl border border-border shrink-0">
           <Trophy className="w-8 h-8 text-amber-400 shrink-0" />
           <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold block">Active Benchmarks</span>
+            <span className="text-[12px] text-muted uppercase font-bold block">Active Benchmarks</span>
             <span className="text-base font-extrabold text-white">{records.length} Monitored Tests</span>
           </div>
         </div>
@@ -148,14 +148,14 @@ export const FitnessBenchmarkTests: React.FC = () => {
           return (
             <div
               key={rec.id}
-              className="p-5 rounded-3xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition-all flex flex-col justify-between space-y-4 group"
+              className="p-5 rounded-3xl bg-surface border border-border hover:border-amber-500/40 transition-all flex flex-col justify-between space-y-4 group"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] uppercase font-bold text-cyan-400 px-2 py-0.5 rounded-md bg-cyan-950 border border-cyan-500/30">
+                  <span className="text-[12px] uppercase font-bold text-cyan-400 px-2 py-0.5 rounded-md bg-cyan-950 border border-cyan-500/30">
                     {rec.unit.toUpperCase()}
                   </span>
-                  <span className="text-[10px] text-slate-500 flex items-center gap-1">
+                  <span className="text-[12px] text-muted flex items-center gap-1">
                     <Calendar className="w-3 h-3" /> {rec.lastTestDate || 'Untested'}
                   </span>
                 </div>
@@ -163,18 +163,18 @@ export const FitnessBenchmarkTests: React.FC = () => {
                 <h3 className="text-base font-extrabold text-white group-hover:text-amber-300 transition-colors">
                   {rec.title}
                 </h3>
-                <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                <p className="text-[12px] text-muted mt-1 line-clamp-2 leading-relaxed">
                   {std?.instructions}
                 </p>
 
                 {/* Standards Pills */}
                 {std && (
-                  <div className="mt-3 grid grid-cols-3 gap-1.5 p-2 rounded-xl bg-slate-950/70 border border-slate-800/80 text-[10px] text-center">
+                  <div className="mt-3 grid grid-cols-3 gap-1.5 p-2 rounded-xl bg-bg border border-border text-[12px] text-center">
                     <div>
-                      <span className="text-slate-500 block">Beg</span>
-                      <span className="font-bold text-slate-300">{std.beginner}</span>
+                      <span className="text-muted block">Beg</span>
+                      <span className="font-bold text-fg">{std.beginner}</span>
                     </div>
-                    <div className="border-x border-slate-800 px-1">
+                    <div className="border-x border-border px-1">
                       <span className="text-cyan-400 block">Int</span>
                       <span className="font-bold text-cyan-300">{std.intermediate}</span>
                     </div>
@@ -187,17 +187,17 @@ export const FitnessBenchmarkTests: React.FC = () => {
               </div>
 
               {/* Best Score & Log Button */}
-              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+              <div className="pt-3 border-t border-border flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block">Personal Record</span>
+                  <span className="text-[12px] uppercase font-bold text-muted block">Personal Record</span>
                   <span className="text-2xl font-black text-amber-400">
-                    {rec.bestScore} <span className="text-xs font-semibold text-slate-400">{rec.unit}</span>
+                    {rec.bestScore} <span className="text-xs font-semibold text-muted">{rec.unit}</span>
                   </span>
                 </div>
 
                 <button
                   onClick={() => handleOpenLogModal(rec)}
-                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/10 transition-all cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-accent-fg font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Log Score</span>
@@ -210,8 +210,8 @@ export const FitnessBenchmarkTests: React.FC = () => {
 
       {/* LOG SCORE MODAL */}
       {activeTest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-amber-500/40 shadow-2xl text-slate-100 space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-md p-6 sm:p-7 rounded-3xl bg-surface border border-amber-500/40 shadow-2xl text-fg space-y-5">
             <div className="flex items-start justify-between">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Benchmark Logging</span>
@@ -222,7 +222,7 @@ export const FitnessBenchmarkTests: React.FC = () => {
                   sounds.playClick();
                   setActiveTest(null);
                 }}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-1.5 rounded-xl text-muted hover:text-white hover:bg-raised"
               >
                 ✕
               </button>
@@ -234,21 +234,21 @@ export const FitnessBenchmarkTests: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400">Current All-Time Best</span>
+                <div className="p-3.5 rounded-2xl bg-bg border border-border flex items-center justify-between">
+                  <span className="text-xs font-bold text-muted">Current All-Time Best</span>
                   <span className="text-base font-black text-amber-400">
                     {activeTest.bestScore} {activeTest.unit}
                   </span>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-300 block">
+                  <label className="text-xs font-bold text-fg block">
                     Recorded Score ({activeTest.unit}):
                   </label>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setInputScore(s => Math.max(1, s - 1))}
-                      className="w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl flex items-center justify-center cursor-pointer"
+                      className="w-12 h-12 rounded-xl bg-raised hover:bg-raised text-white font-bold text-xl flex items-center justify-center cursor-pointer"
                     >
                       -
                     </button>
@@ -256,11 +256,11 @@ export const FitnessBenchmarkTests: React.FC = () => {
                       type="number"
                       value={inputScore}
                       onChange={e => setInputScore(Number(e.target.value))}
-                      className="flex-1 text-center font-mono text-2xl font-black bg-slate-950 border border-slate-800 rounded-xl py-2.5 text-cyan-300 focus:outline-none focus:border-cyan-400"
+                      className="flex-1 text-center font-mono text-2xl font-black bg-bg border border-border rounded-xl py-2.5 text-cyan-300 focus:outline-none focus:border-cyan-400"
                     />
                     <button
                       onClick={() => setInputScore(s => s + 1)}
-                      className="w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl flex items-center justify-center cursor-pointer"
+                      className="w-12 h-12 rounded-xl bg-raised hover:bg-raised text-white font-bold text-xl flex items-center justify-center cursor-pointer"
                     >
                       +
                     </button>
@@ -268,19 +268,19 @@ export const FitnessBenchmarkTests: React.FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-300 block">Session Notes (Optional):</label>
+                  <label className="text-xs font-bold text-fg block">Session Notes (Optional):</label>
                   <input
                     type="text"
                     placeholder="e.g. Clean pauses, full chest contact, zero wrist strain"
                     value={inputNotes}
                     onChange={e => setInputNotes(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-amber-400"
+                    className="w-full px-4 py-2.5 rounded-xl bg-bg border border-border text-xs text-fg placeholder:text-muted focus:outline-none focus:border-amber-400"
                   />
                 </div>
 
                 <button
                   onClick={handleSaveScore}
-                  className="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+                  className="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-accent-fg font-bold text-sm transition-all cursor-pointer"
                 >
                   Save Benchmark Record (+XP)
                 </button>
@@ -289,16 +289,16 @@ export const FitnessBenchmarkTests: React.FC = () => {
 
             {/* Test History List */}
             {activeTest.history && activeTest.history.length > 0 && (
-              <div className="pt-2 border-t border-slate-800">
-                <span className="text-[10px] uppercase font-bold text-slate-500 block mb-2">Previous Tests</span>
+              <div className="pt-2 border-t border-border">
+                <span className="text-[12px] uppercase font-bold text-muted block mb-2">Previous Tests</span>
                 <div className="space-y-1.5">
                   {activeTest.history.map((h, idx) => (
                     <div
                       key={idx}
-                      className="p-2 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between text-xs"
+                      className="p-2 rounded-xl bg-bg border border-border flex items-center justify-between text-xs"
                     >
-                      <span className="text-slate-400">{h.date}</span>
-                      <span className="font-extrabold text-slate-200">
+                      <span className="text-muted">{h.date}</span>
+                      <span className="font-extrabold text-fg">
                         {h.score} {activeTest.unit}
                       </span>
                     </div>

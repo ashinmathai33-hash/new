@@ -141,7 +141,7 @@ export const QRLockInStage: React.FC<QRLockInStageProps> = ({ onComplete }) => {
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+    <div className="p-5 rounded-2xl bg-surface border border-border space-y-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-black uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
           <QrCode className="w-4 h-4" />
@@ -160,25 +160,25 @@ export const QRLockInStage: React.FC<QRLockInStageProps> = ({ onComplete }) => {
       )}
 
       {phase === 'wait3min' ? (
-        <div className="p-6 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-3">
+        <div className="p-6 rounded-xl bg-bg border border-border text-center space-y-3">
           <ShieldCheck className="w-8 h-8 text-cyan-400 mx-auto" />
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-fg">
             Splash water, brush, or stretch. A second QR scan unlocks in:
           </p>
           <div className="text-4xl font-mono font-black text-white">
             {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
           </div>
-          <p className="text-[12px] text-slate-500">
+          <p className="text-[12px] text-muted">
             Prevents scanning a photo from bed and going back to sleep.
           </p>
         </div>
       ) : (
         <div className="space-y-4">
           {!cameraError ? (
-            <div className="relative rounded-xl overflow-hidden bg-black border border-slate-800 aspect-video max-h-64 mx-auto flex items-center justify-center">
+            <div className="relative rounded-xl overflow-hidden bg-black border border-border aspect-video max-h-64 mx-auto flex items-center justify-center">
               <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
               <canvas ref={canvasRef} className="hidden" />
-              <div className="absolute bottom-2 left-2 right-2 px-3 py-1.5 rounded-lg bg-slate-950/80 text-[12px] text-slate-200 flex items-center gap-2">
+              <div className="absolute bottom-2 left-2 right-2 px-3 py-1.5 rounded-lg bg-bg text-[12px] text-fg flex items-center gap-2">
                 <Camera className="w-3.5 h-3.5 text-cyan-400" />
                 <span>Point camera at your printed Level Up QR ({qrState.locationLabel})</span>
               </div>
@@ -190,8 +190,8 @@ export const QRLockInStage: React.FC<QRLockInStageProps> = ({ onComplete }) => {
           )}
 
           {/* Always-available fallback */}
-          <form onSubmit={handleFallbackPhrase} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <p className="text-[12px] text-slate-400">
+          <form onSubmit={handleFallbackPhrase} className="p-3.5 rounded-xl bg-bg border border-border space-y-2">
+            <p className="text-[12px] text-muted">
               Camera blocked? Type exact phrase: <span className="font-mono text-cyan-300">{FALLBACK_PHRASE}</span>
             </p>
             <div className="flex gap-2">
@@ -200,11 +200,11 @@ export const QRLockInStage: React.FC<QRLockInStageProps> = ({ onComplete }) => {
                 value={phraseInput}
                 onChange={e => setPhraseInput(e.target.value)}
                 placeholder="Type wake phrase"
-                className="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                className="flex-1 px-3 py-2 rounded-lg bg-surface border border-border text-xs text-white"
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-cyan-400 text-slate-950 text-xs font-black"
+                className="px-4 py-2 rounded-lg bg-cyan-400 text-accent-fg text-xs font-black"
               >
                 Verify
               </button>

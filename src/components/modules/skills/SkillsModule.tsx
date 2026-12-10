@@ -38,7 +38,7 @@ const STAT_CHOICES: { key: StatType; label: string; icon: string; color: string 
   { key: 'stamina', label: 'Stamina', icon: '🫀', color: 'text-orange-400 border-orange-500/30 bg-orange-950/40' },
   { key: 'reflex', label: 'Reflex', icon: '⚡', color: 'text-yellow-400 border-yellow-500/30 bg-yellow-950/40' },
   { key: 'recovery', label: 'Recovery', icon: '🧘', color: 'text-emerald-400 border-emerald-500/30 bg-emerald-950/40' },
-  { key: 'awareness', label: 'Awareness', icon: '👁️', color: 'text-cyan-400 border-cyan-500/30 bg-cyan-950/40' },
+  { key: 'awareness', label: 'Awareness', icon: '👁️', color: 'text-cyan-400 border-cyan-500/30 bg-accent-soft' },
   { key: 'discipline', label: 'Discipline', icon: '🎯', color: 'text-violet-400 border-violet-500/30 bg-violet-950/40' }
 ];
 
@@ -304,7 +304,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
   return (
     <div className="space-y-5 animate-in fade-in duration-300 pb-12">
       {/* Header with Blueprint Import & Add Skill */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border shadow-sm">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="p-1.5 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-500/30">
@@ -312,7 +312,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
             </span>
             <h2 className="text-xl font-black text-white">Skill Mastery Tree</h2>
           </div>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Infinite deliberate practice. Level up real-life crafts with live timers, milestones, and direct RPG stat synergy.
           </p>
         </div>
@@ -320,13 +320,13 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setIsBlueprintModalOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold flex items-center gap-1.5 border border-cyan-500/30 transition-all shadow-sm"
+            className="px-3.5 py-2 rounded-xl bg-raised hover:bg-raised text-cyan-300 text-xs font-bold flex items-center gap-1.5 border border-cyan-500/30 transition-all shadow-sm"
           >
             <Layers className="w-4 h-4" /> Starter Blueprints
           </button>
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-md shadow-emerald-500/20 transition-all"
+            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-accent-fg text-xs font-bold flex items-center gap-1.5 transition-all"
           >
             <Plus className="w-4 h-4 stroke-[3]" /> Add Custom Skill
           </button>
@@ -342,28 +342,28 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
           return (
             <div
               key={skill.id}
-              className="p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 transition-all flex flex-col justify-between group shadow-sm"
+              className="p-5 rounded-2xl bg-surface border border-border hover:border-emerald-500/40 transition-all flex flex-col justify-between group shadow-sm"
             >
               <div>
                 {/* Category & Level Header */}
                 <div className="flex items-start justify-between mb-2">
-                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 font-bold border border-emerald-500/20 uppercase tracking-wider">
+                  <span className="text-[12px] px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 font-bold border border-emerald-500/20 uppercase tracking-wider">
                     {skill.category}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-black text-emerald-400 px-2 py-0.5 rounded-md bg-slate-950 border border-emerald-500/30">
+                    <span className="text-xs font-black text-emerald-400 px-2 py-0.5 rounded-md bg-bg border border-emerald-500/30">
                       LVL {skill.level}
                     </span>
                     <button
                       onClick={() => setHistorySkill(skill)}
-                      className="p-1 rounded text-slate-500 hover:text-cyan-400 transition-colors"
+                      className="p-1 rounded text-muted hover:text-cyan-400 transition-colors"
                       title="View Practice History"
                     >
                       <History className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDeleteSkill(skill.id)}
-                      className="p-1 rounded text-slate-500 hover:text-red-400 transition-colors"
+                      className="p-1 rounded text-muted hover:text-red-400 transition-colors"
                       title="Delete Skill"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -373,13 +373,13 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
 
                 <h4 className="text-base font-extrabold text-white mb-1">{skill.name}</h4>
                 {skill.goals && (
-                  <p className="text-xs text-slate-400 italic mb-2 line-clamp-2">"{skill.goals}"</p>
+                  <p className="text-xs text-muted italic mb-2 line-clamp-2">"{skill.goals}"</p>
                 )}
 
                 {/* RPG Stat Synergy Chips */}
                 {skill.statsSynergy && skill.statsSynergy.length > 0 && (
                   <div className="flex items-center gap-1.5 flex-wrap my-2.5">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                    <span className="text-[12px] uppercase font-bold text-muted tracking-wider">
                       Boosts:
                     </span>
                     {skill.statsSynergy.map(st => {
@@ -387,7 +387,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                       return (
                         <span
                           key={st}
-                          className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-950 border border-slate-700 text-slate-300 flex items-center gap-1"
+                          className="text-[12px] font-bold px-1.5 py-0.5 rounded-md bg-bg border border-border text-fg flex items-center gap-1"
                         >
                           <span>{info?.icon || '⚡'}</span>
                           <span className="capitalize">{st}</span>
@@ -399,11 +399,11 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
 
                 {/* Infinite Level Progress Bar */}
                 <div className="my-3">
-                  <div className="flex justify-between text-[11px] mb-1 font-semibold text-slate-400">
+                  <div className="flex justify-between text-[12px] mb-1 font-semibold text-muted">
                     <span>Infinite XP</span>
                     <span>{skill.currentXP} / {reqXP} XP</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                  <div className="w-full h-2 rounded-full bg-bg border border-border overflow-hidden">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
                       style={{ width: `${xpPercent}%` }}
@@ -412,7 +412,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                 </div>
 
                 {/* Practice Stats */}
-                <div className="grid grid-cols-2 gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800/80 text-[11px] text-slate-400 mb-3">
+                <div className="grid grid-cols-2 gap-2 p-2 rounded-xl bg-bg border border-border text-[12px] text-muted mb-3">
                   <div className="flex items-center gap-1.5">
                     <Clock className="w-3 h-3 text-cyan-400" />
                     <span>{skill.totalPracticeMinutes}m total</span>
@@ -426,21 +426,21 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                 {/* Sub-Skills Milestones Checklist */}
                 {skill.milestones && skill.milestones.length > 0 && (
                   <div className="space-y-1 mb-4 pt-1">
-                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider block mb-1">
+                    <span className="text-[12px] font-black uppercase text-muted tracking-wider block mb-1">
                       Sub-Skill Milestones ({skill.milestones.filter(m => m.completed).length}/{skill.milestones.length})
                     </span>
                     {skill.milestones.map(m => (
                       <div
                         key={m.id}
                         onClick={() => handleToggleMilestone(skill.id, m.id)}
-                        className="flex items-center gap-2 p-1.5 rounded-lg bg-slate-950/60 hover:bg-slate-950 border border-slate-800/60 cursor-pointer text-xs transition-colors"
+                        className="flex items-center gap-2 p-1.5 rounded-lg bg-bg hover:bg-bg border border-border cursor-pointer text-xs transition-colors"
                       >
                         {m.completed ? (
                           <CheckSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                         ) : (
-                          <Square className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                          <Square className="w-3.5 h-3.5 text-muted shrink-0" />
                         )}
-                        <span className={`text-[11px] ${m.completed ? 'line-through text-slate-500' : 'text-slate-300 font-medium'}`}>
+                        <span className={`text-[12px] ${m.completed ? 'line-through text-muted' : 'text-fg font-medium'}`}>
                           {m.title}
                         </span>
                       </div>
@@ -465,20 +465,20 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
       {/* STARTER BLUEPRINTS MODAL */}
       {/* ========================================================= */}
       {isBlueprintModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto p-5 sm:p-6 rounded-2xl bg-slate-900 border border-cyan-500/30 shadow-2xl text-slate-100">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto p-5 sm:p-6 rounded-2xl bg-surface border border-cyan-500/30 shadow-2xl text-fg">
+            <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
               <div>
                 <h3 className="text-lg font-black text-white flex items-center gap-2">
                   <Layers className="w-5 h-5 text-cyan-400" /> Starter Skill Blueprints
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-muted">
                   Pre-configured mastery blueprints with built-in sub-skills and stat synergies.
                 </p>
               </div>
               <button
                 onClick={() => setIsBlueprintModalOpen(false)}
-                className="text-xs font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slate-800"
+                className="text-xs font-bold text-muted hover:text-white px-2 py-1 rounded-lg bg-raised"
               >
                 Close
               </button>
@@ -488,30 +488,30 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
               {SKILL_BLUEPRINTS.map(bp => (
                 <div
                   key={bp.name}
-                  className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/40 flex flex-col justify-between transition-all"
+                  className="p-4 rounded-xl bg-bg border border-border hover:border-cyan-500/40 flex flex-col justify-between transition-all"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 font-bold border border-cyan-500/20 uppercase">
+                      <span className="text-[12px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 font-bold border border-cyan-500/20 uppercase">
                         {bp.category}
                       </span>
                       <div className="flex gap-1">
                         {bp.statsSynergy.map(s => (
-                          <span key={s} className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold uppercase">
+                          <span key={s} className="text-[12px] px-1.5 py-0.5 rounded bg-raised text-fg font-bold uppercase">
                             +{s}
                           </span>
                         ))}
                       </div>
                     </div>
                     <h4 className="text-sm font-black text-white mb-1">{bp.name}</h4>
-                    <p className="text-[11px] text-slate-400 mb-3">{bp.goals}</p>
+                    <p className="text-[12px] text-muted mb-3">{bp.goals}</p>
 
                     <div className="space-y-1 mb-3">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                      <span className="text-[12px] font-bold text-muted uppercase tracking-wider block">
                         Milestones ({bp.milestones.length})
                       </span>
                       {bp.milestones.slice(0, 3).map(m => (
-                        <div key={m.id} className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                        <div key={m.id} className="text-[12px] text-muted flex items-center gap-1.5">
                           <span className="text-cyan-400 font-bold">✓</span>
                           <span className="line-clamp-1">{m.title}</span>
                         </div>
@@ -521,7 +521,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
 
                   <button
                     onClick={() => handleImportBlueprint(bp)}
-                    className="w-full py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition-colors shadow-sm"
+                    className="w-full py-1.5 rounded-lg bg-accent hover:opacity-90 text-accent-fg text-xs font-bold transition-colors shadow-sm"
                   >
                     Import Blueprint
                   </button>
@@ -536,39 +536,39 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
       {/* ADD CUSTOM SKILL MODAL */}
       {/* ========================================================= */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md p-5 rounded-2xl bg-slate-900 border border-emerald-500/30 shadow-2xl text-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-md p-5 rounded-2xl bg-surface border border-emerald-500/30 shadow-2xl text-fg">
             <h3 className="text-base font-bold text-white mb-1">Add Custom Skill</h3>
-            <p className="text-xs text-slate-400 mb-3">
+            <p className="text-xs text-muted mb-3">
               Craft a unique discipline and link it to your character's RPG stats.
             </p>
 
             <form onSubmit={handleAddSkill} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Skill Name</label>
+                <label className="block text-xs font-bold text-muted mb-1">Skill Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Public Speaking, Boxing, German, Blender..."
                   value={skillName}
                   onChange={e => setSkillName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none text-white"
+                  className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border focus:border-emerald-500 focus:outline-none text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Category</label>
+                <label className="block text-xs font-bold text-muted mb-1">Category</label>
                 <input
                   type="text"
                   placeholder="e.g. Social, Tech, Creative, Athletics, Mindset..."
                   value={skillCategory}
                   onChange={e => setSkillCategory(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 text-white"
+                  className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1.5">
+                <label className="block text-xs font-bold text-muted mb-1.5">
                   RPG Stat Synergy (Select 1 to 3 stats to boost)
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -582,7 +582,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                         className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all border flex items-center gap-1 ${
                           isSelected
                             ? `${c.color} border-current ring-1 ring-current`
-                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                            : 'bg-bg border-border text-muted hover:text-white'
                         }`}
                       >
                         <span>{c.icon}</span>
@@ -594,27 +594,27 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Mastery Goal</label>
+                <label className="block text-xs font-bold text-muted mb-1">Mastery Goal</label>
                 <input
                   type="text"
                   placeholder="e.g. 15-minute debate, build 3 web applications..."
                   value={skillGoals}
                   onChange={e => setSkillGoals(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 text-white"
+                  className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border text-white"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:bg-slate-800"
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg text-muted hover:bg-raised"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20"
+                  className="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-accent-fg"
                 >
                   Create Skill
                 </button>
@@ -628,21 +628,21 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
       {/* LIVE PRACTICE TIMER MODAL (STOPWATCH & AMBIENT AUDIO) */}
       {/* ========================================================= */}
       {activeTimerSkill && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-lg p-6 rounded-3xl bg-slate-900 border border-emerald-500/40 shadow-2xl text-slate-100 flex flex-col items-center text-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-lg p-6 rounded-3xl bg-surface border border-emerald-500/40 shadow-2xl text-fg flex flex-col items-center text-center">
             {/* Header info */}
             <div className="mb-4">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/20 uppercase tracking-widest">
+              <span className="text-[12px] font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/20 uppercase tracking-widest">
                 DELIBERATE PRACTICE IN PROGRESS
               </span>
               <h3 className="text-xl font-black text-white mt-1">{activeTimerSkill.name}</h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted">
                 Level {activeTimerSkill.level} • Boosts {activeTimerSkill.statsSynergy?.join(' & ') || 'knowledge'}
               </p>
             </div>
 
             {/* Mode selection (Stopwatch vs Countdown) */}
-            <div className="flex items-center gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-6">
+            <div className="flex items-center gap-1 p-1 bg-bg rounded-xl border border-border mb-6">
               <button
                 onClick={() => {
                   setTimerMode('stopwatch');
@@ -650,8 +650,8 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                 }}
                 className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                   timerMode === 'stopwatch'
-                    ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-emerald-500 text-accent-fg shadow-sm'
+                    : 'text-muted hover:text-white'
                 }`}
               >
                 Stopwatch
@@ -663,14 +663,14 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                 }}
                 className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                   timerMode === 'countdown'
-                    ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-emerald-500 text-accent-fg shadow-sm'
+                    : 'text-muted hover:text-white'
                 }`}
               >
                 Countdown
               </button>
               {timerMode === 'countdown' && (
-                <div className="flex items-center gap-1 pl-2 border-l border-slate-800">
+                <div className="flex items-center gap-1 pl-2 border-l border-border">
                   {[15, 25, 45].map(m => (
                     <button
                       key={m}
@@ -678,10 +678,10 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                         setCountdownMinutes(m);
                         setSecondsElapsed(0);
                       }}
-                      className={`px-2 py-0.5 text-[11px] font-bold rounded ${
+                      className={`px-2 py-0.5 text-[12px] font-bold rounded ${
                         countdownMinutes === m
                           ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
-                          : 'text-slate-400 hover:text-white'
+                          : 'text-muted hover:text-white'
                       }`}
                     >
                       {m}m
@@ -693,13 +693,13 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
 
             {/* Big Timer Clock Display */}
             <div className="relative flex items-center justify-center w-52 h-52 my-2">
-              <div className="w-48 h-48 rounded-full border-4 border-slate-800 flex flex-col items-center justify-center bg-slate-950/80 shadow-inner">
+              <div className="w-48 h-48 rounded-full border-4 border-border flex flex-col items-center justify-center bg-bg shadow-inner">
                 <span className="text-4xl font-black text-white font-mono tracking-tight">
                   {timerMode === 'countdown'
                     ? formatTime(Math.max(0, countdownMinutes * 60 - secondsElapsed))
                     : formatTime(secondsElapsed)}
                 </span>
-                <span className="text-[11px] font-bold uppercase text-emerald-400 tracking-wider mt-1">
+                <span className="text-[12px] font-bold uppercase text-emerald-400 tracking-wider mt-1">
                   {isTimerRunning ? 'Active Focus' : 'Paused'}
                 </span>
               </div>
@@ -707,7 +707,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
 
             {/* Ambient Audio Controls */}
             <div className="my-4 flex items-center gap-2">
-              <span className="text-xs text-slate-400 font-bold flex items-center gap-1">
+              <span className="text-xs text-muted font-bold flex items-center gap-1">
                 {ambientAudio !== 'off' ? <Volume2 className="w-3.5 h-3.5 text-cyan-400" /> : <VolumeX className="w-3.5 h-3.5" />}
                 Ambient:
               </span>
@@ -715,10 +715,10 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                 <button
                   key={type}
                   onClick={() => handleAmbientChange(type)}
-                  className={`px-2.5 py-1 text-[11px] font-bold rounded-lg capitalize border transition-all ${
+                  className={`px-2.5 py-1 text-[12px] font-bold rounded-lg capitalize border transition-all ${
                     ambientAudio === type
                       ? 'bg-cyan-950 text-cyan-300 border-cyan-500/40 shadow-sm'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                      : 'bg-bg border-border text-muted hover:text-white'
                   }`}
                 >
                   {type}
@@ -730,7 +730,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
             <div className="flex items-center gap-3 mt-2 w-full max-w-xs">
               <button
                 onClick={handleToggleTimerPlay}
-                className="flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all"
+                className="flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-accent-fg font-black text-sm flex items-center justify-center gap-2 transition-all"
               >
                 {isTimerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-slate-950" />}
                 {isTimerRunning ? 'Pause' : 'Resume'}
@@ -738,7 +738,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
               <button
                 onClick={handleFinishTimerSession}
                 disabled={secondsElapsed < 10}
-                className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center gap-1.5 transition-all disabled:opacity-50"
+                className="py-3 px-4 rounded-2xl bg-raised hover:bg-raised text-white font-bold text-xs flex items-center gap-1.5 transition-all disabled:opacity-50"
                 title="Finish and log practice session"
               >
                 <Check className="w-4 h-4 text-emerald-400 stroke-[3]" /> Finish
@@ -749,7 +749,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                   setActiveTimerSkill(null);
                   setIsTimerRunning(false);
                 }}
-                className="py-3 px-3 rounded-2xl text-slate-500 hover:text-white hover:bg-slate-800 text-xs transition-colors"
+                className="py-3 px-3 rounded-2xl text-muted hover:text-white hover:bg-raised text-xs transition-colors"
                 title="Cancel timer"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -763,20 +763,20 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
       {/* POST-PRACTICE REFLECTION MODAL ("What did you learn today?") */}
       {/* ========================================================= */}
       {showReflectionModal && activeTimerSkill && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-emerald-500/40 shadow-2xl text-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-md p-6 rounded-3xl bg-surface border border-emerald-500/40 shadow-2xl text-fg">
             <div className="flex items-center gap-2 mb-2">
               <Award className="w-6 h-6 text-emerald-400" />
               <h3 className="text-lg font-black text-white">Practice Complete!</h3>
             </div>
-            <p className="text-xs text-slate-400 mb-4">
+            <p className="text-xs text-muted mb-4">
               You practiced <strong className="text-white">{activeTimerSkill.name}</strong> for{' '}
               <strong className="text-emerald-400">{Math.max(1, Math.round(completedSeconds / 60))} minutes</strong>.
             </p>
 
             <form onSubmit={handleSaveReflection} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   1-Sentence Takeaway / Reflection
                 </label>
                 <textarea
@@ -785,11 +785,11 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                   placeholder="What clicked? What concept or technique did you sharpen today?"
                   value={reflectionTakeaway}
                   onChange={e => setReflectionTakeaway(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none text-white resize-none"
+                  className="w-full px-3 py-2 text-sm rounded-xl bg-bg border border-border focus:border-emerald-500 focus:outline-none text-white resize-none"
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-bg border border-border text-xs text-muted flex items-center justify-between">
                 <span>XP Reward:</span>
                 <span className="font-black text-emerald-400 text-sm">
                   +{Math.min(75, Math.max(10, Math.round(Math.max(1, Math.round(completedSeconds / 60)) * 1.5)))} XP
@@ -799,7 +799,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all"
+                  className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-accent-fg font-black text-xs flex items-center justify-center gap-2 transition-all"
                 >
                   <Sparkles className="w-4 h-4 fill-slate-950" /> Log Session & Level Up
                 </button>
@@ -813,20 +813,20 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
       {/* PRACTICE HISTORY LOG DRAWER */}
       {/* ========================================================= */}
       {historySkill && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl text-slate-100 max-h-[80vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-lg p-5 rounded-2xl bg-surface border border-border shadow-2xl text-fg max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-border mb-3">
               <div>
                 <h3 className="text-base font-black text-white flex items-center gap-2">
                   <History className="w-4 h-4 text-cyan-400" /> {historySkill.name} History
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-muted">
                   {historySkill.totalPracticeMinutes} minutes total • {historySkill.sessionsCount} sessions
                 </p>
               </div>
               <button
                 onClick={() => setHistorySkill(null)}
-                className="text-xs font-bold text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-800"
+                className="text-xs font-bold text-muted hover:text-white px-2.5 py-1 rounded-lg bg-raised"
               >
                 Close
               </button>
@@ -840,7 +840,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
 
                 if (sessions.length === 0) {
                   return (
-                    <div className="text-center py-8 text-xs text-slate-500">
+                    <div className="text-center py-8 text-xs text-muted">
                       No sessions logged yet for this skill. Start a practice timer to log your first reflection!
                     </div>
                   );
@@ -849,14 +849,14 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
                 return sessions.map(sess => (
                   <div
                     key={sess.id}
-                    className="p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-xs flex flex-col gap-1"
+                    className="p-3 rounded-xl bg-bg border border-border text-xs flex flex-col gap-1"
                   >
-                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                    <div className="flex items-center justify-between text-[12px] text-muted">
                       <span>{sess.date}</span>
                       <span className="font-bold text-emerald-400">+{sess.xpEarned} XP • {sess.durationMinutes}m</span>
                     </div>
                     {sess.notes && (
-                      <p className="text-slate-200 text-xs italic">"{sess.notes}"</p>
+                      <p className="text-fg text-xs italic">"{sess.notes}"</p>
                     )}
                   </div>
                 ));

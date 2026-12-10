@@ -1,4 +1,4 @@
-const CACHE_NAME = 'levelup-cache-v4';
+const CACHE_NAME = 'levelup-cache-v5';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -14,10 +14,23 @@ const PRECACHE_ASSETS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      // Safely precache assets individually to prevent a single failure from blocking install
+    caches.open(CACHE_NAME).then(async cache => {
+      let extraAssets = [];
+      try {
+        const manifestRes = await fetch('/precache-manifest.json', { cache: 'no-cache' });
+        if (manifestRes.ok) {
+          const parsed = await manifestRes.json();
+          if (Array.isArray(parsed.assets)) {
+            extraAssets = parsed.assets;
+          }
+        }
+      } catch {
+        // Offline or dev server without emitted manifest
+      }
+
+      const allAssets = Array.from(new Set([...PRECACHE_ASSETS, ...extraAssets]));
       return Promise.allSettled(
-        PRECACHE_ASSETS.map(url =>
+        allAssets.map(url =>
           fetch(url, { cache: 'no-cache' })
             .then(res => {
               if (res.ok) return cache.put(url, res);

@@ -95,7 +95,7 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
   return (
     <div className="space-y-5 animate-in fade-in duration-300 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="p-1.5 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-500/30">
@@ -103,7 +103,7 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
             </span>
             <h2 className="text-xl font-black text-white">System Reminders & Habit Signals</h2>
           </div>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Reliable alerts for hydration, reviews, bedtime, and timetable events.
           </p>
         </div>
@@ -111,14 +111,14 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
             onClick={requestNotificationPermission}
-            className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700 transition-colors"
+            className="px-3 py-2 rounded-xl bg-raised hover:bg-raised text-cyan-300 text-xs font-bold flex items-center gap-1.5 border border-border transition-colors"
           >
             <BellRing className="w-3.5 h-3.5" /> Enable Browser Alerts
           </button>
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-md shadow-cyan-500/20 transition-all"
+            className="px-4 py-2 rounded-xl bg-accent hover:opacity-90 text-accent-fg text-xs font-bold flex items-center gap-1.5 transition-all"
           >
             <Plus className="w-4 h-4 stroke-[3]" /> Add Reminder
           </button>
@@ -126,13 +126,13 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
       </div>
 
       {/* Reminders List */}
-      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+      <div className="p-5 rounded-2xl bg-surface border border-border space-y-3">
         <h3 className="text-sm font-black text-white uppercase tracking-wider">
           Active Reminders ({reminders.length})
         </h3>
 
         {reminders.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6 text-center">No active reminders.</p>
+          <p className="text-xs text-muted py-6 text-center">No active reminders.</p>
         ) : (
           <div className="space-y-2.5">
             {reminders.map(rem => (
@@ -140,14 +140,14 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
                 key={rem.id}
                 className={`flex items-center justify-between p-3.5 rounded-xl border transition-all ${
                   rem.isCompleted
-                    ? 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-60'
-                    : 'bg-slate-950 border-slate-800 hover:border-cyan-500/30 text-white'
+                    ? 'bg-bg border-border text-muted opacity-60'
+                    : 'bg-bg border-border hover:border-cyan-500/30 text-white'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => handleToggleComplete(rem)}
-                    className="text-slate-400 hover:text-emerald-400 transition-colors"
+                    className="text-muted hover:text-emerald-400 transition-colors"
                   >
                     {rem.isCompleted ? (
                       <CheckCircle2 className="w-5 h-5 text-emerald-400 fill-emerald-950" />
@@ -159,12 +159,12 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
                   <div>
                     <span
                       className={`text-xs font-bold ${
-                        rem.isCompleted ? 'line-through text-slate-500' : 'text-slate-100'
+                        rem.isCompleted ? 'line-through text-muted' : 'text-fg'
                       }`}
                     >
                       {rem.title}
                     </span>
-                    <div className="flex items-center gap-3 text-[10px] text-slate-400 mt-0.5">
+                    <div className="flex items-center gap-3 text-[12px] text-muted mt-0.5">
                       <span className="flex items-center gap-1 font-mono text-cyan-400">
                         <Clock className="w-3 h-3" /> {rem.dueTime}
                       </span>
@@ -179,12 +179,12 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/20">
+                  <span className="text-[12px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/20">
                     +15 XP
                   </span>
                   <button
                     onClick={() => handleDelete(rem.id)}
-                    className="p-1 rounded text-slate-500 hover:text-red-400 transition-colors"
+                    className="p-1 rounded text-muted hover:text-red-400 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -197,52 +197,52 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
 
       {/* Add Reminder Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-full max-w-md p-5 rounded-2xl bg-slate-900 border border-cyan-500/30 shadow-2xl text-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-sm">
+          <div className="w-full max-w-md p-5 rounded-2xl bg-surface border border-cyan-500/30 shadow-2xl text-fg">
             <h3 className="text-base font-bold text-white mb-3">Create System Reminder</h3>
 
             <form onSubmit={handleAddReminder} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Reminder</label>
+                <label className="block text-xs font-bold text-muted mb-1">Reminder</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Drink water, Prep tomorrow's study books..."
                   value={title}
                   onChange={e => setTitle(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-white"
+                  className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border focus:border-cyan-500 focus:outline-none text-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">Date</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Date</label>
                   <input
                     type="date"
                     required
                     value={dueDate}
                     onChange={e => setDueDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 text-white"
+                    className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 mb-1">Time</label>
+                  <label className="block text-xs font-bold text-muted mb-1">Time</label>
                   <input
                     type="time"
                     required
                     value={dueTime}
                     onChange={e => setDueTime(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 text-white"
+                    className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Recurrence</label>
+                <label className="block text-xs font-bold text-muted mb-1">Recurrence</label>
                 <select
                   value={recurringType}
                   onChange={e => setRecurringType(e.target.value as typeof recurringType)}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-800 text-white"
+                  className="w-full px-3 py-2 text-sm rounded-lg bg-bg border border-border text-white"
                 >
                   <option value="none">One-time only</option>
                   <option value="daily">Repeat Every Day</option>
@@ -254,13 +254,13 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:bg-slate-800"
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg text-muted hover:bg-raised"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20"
+                  className="px-4 py-2 text-xs font-bold rounded-lg bg-accent hover:opacity-90 text-accent-fg"
                 >
                   Save Reminder
                 </button>

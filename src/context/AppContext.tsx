@@ -21,6 +21,7 @@ import { sounds } from '../services/soundEffects';
 import { checkAchievements, processXPGain } from '../services/rpgEngine';
 import { getLocalDateKey } from '../utils/dateUtils';
 import { dispatchSystemNotification, evaluateDueNotifications } from '../services/notifications/notificationEngine';
+import { syncNativeLocalNotifications } from '../services/native/capacitorBridge';
 
 export interface SystemToast {
   id: string;
@@ -156,6 +157,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     runCheck();
+    const todayStr = getLocalDateKey();
+    const mapping = dateModes.find(m => m.date === todayStr);
+    const def = templates.find(t => t.isDefault) || templates[0];
+    const activeId = mapping?.templateId || def?.id;
+    const activeEvents = events.filter(e => e.templateId === activeId);
+    syncNativeLocalNotifications({
+      settings,
+      reminders,
+      todayEvents: activeEvents
+    }).catch(() => {});
+
     const timer = setInterval(runCheck, 30000);
     return () => clearInterval(timer);
   }, [settings, profile, reminders, events, dateModes, templates]);

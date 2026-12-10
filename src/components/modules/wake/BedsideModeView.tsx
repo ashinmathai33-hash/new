@@ -296,9 +296,9 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black text-slate-100 flex flex-col justify-between p-6 select-none">
+    <div className="fixed inset-0 z-50 bg-black text-fg flex flex-col justify-between p-6 select-none">
       {/* Top Bar */}
-      <div className="flex items-center justify-between text-xs text-slate-400">
+      <div className="flex items-center justify-between text-xs text-muted">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1.5">
             <AlarmClock className="w-4 h-4 text-amber-400" />
@@ -320,7 +320,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
             stopRingTone();
             onExit();
           }}
-          className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white flex items-center gap-1"
+          className="px-3 py-1.5 rounded-xl bg-surface border border-border text-fg hover:text-white flex items-center gap-1"
         >
           <X className="w-4 h-4" /> Exit Bedside
         </button>
@@ -331,7 +331,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
         <div className="text-6xl sm:text-8xl font-mono font-black tracking-tight text-white">
           {now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-muted">
           {now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
         </p>
 
@@ -339,11 +339,11 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
           <div className="max-w-sm mx-auto space-y-3 pt-4" style={{ opacity: 1 / Math.max(0.4, dimOpacity) }}>
             <button
               onClick={armBedsideMode}
-              className="w-full py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
+              className="w-full py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-accent-fg font-black text-sm flex items-center justify-center gap-2 shadow-lg"
             >
               <Moon className="w-4 h-4" /> Tap to Arm Bedside Mode
             </button>
-            <p className="text-[12px] text-slate-500">
+            <p className="text-[12px] text-muted">
               Unlocks Web Audio + Screen Wake Lock. Keep this tab open and phone charging. Backup alarm: {alarm.backupAlarmTime}.
             </p>
           </div>
@@ -360,7 +360,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
                 <p className="text-xs font-bold text-amber-200">
                   Wake Window Open — ready to wake early?
                 </p>
-                <p className="text-[12px] text-slate-300">
+                <p className="text-[12px] text-fg">
                   Sleep since arming: {formatDurationMinutes(computeSleepDurationMinutes(armedAtHHMM, getLocalTimeHHMM()))}
                 </p>
                 <button
@@ -369,7 +369,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
                     setEarlyBirdMinutes(evalRes.minutesBeforeDeadline);
                     setStatus('game');
                   }}
-                  className="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 rounded-xl bg-amber-400 text-accent-fg text-xs font-black flex items-center justify-center gap-1.5"
                 >
                   <Play className="w-4 h-4" /> Start Early Wake Game
                 </button>
@@ -383,12 +383,12 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
             )}
 
             {status === 'checkin_due' && (
-              <div className="max-w-sm mx-auto p-4 rounded-2xl bg-cyan-950/60 border border-cyan-400 space-y-3">
+              <div className="max-w-sm mx-auto p-4 rounded-2xl bg-accent-soft border border-cyan-400 space-y-3">
                 <p className="text-sm font-black text-white">30-Second Stay-Up Check-In</p>
                 {!confirmingCheckIn ? (
                   <button
                     onClick={() => setConfirmingCheckIn(true)}
-                    className="w-full py-3 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5"
+                    className="w-full py-3 rounded-xl bg-cyan-400 text-accent-fg text-xs font-black flex items-center justify-center gap-1.5"
                   >
                     <CheckCircle2 className="w-4 h-4" /> Hold Awake (Start 30s Check)
                   </button>
@@ -411,7 +411,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
                     setEarlyBirdMinutes(0);
                     setStatus('game');
                   }}
-                  className="w-full py-3 rounded-xl bg-rose-400 text-slate-950 text-xs font-black"
+                  className="w-full py-3 rounded-xl bg-rose-400 text-accent-fg text-xs font-black"
                 >
                   Start 3-Stage Wake Game
                 </button>
@@ -424,7 +424,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
                       setStatus('sleeping');
                       recordOutcome('snoozed', `Snooze ${snoozesUsed + 1}/${alarm.snoozeLimit}`);
                     }}
-                    className="w-full py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold"
+                    className="w-full py-2 rounded-xl bg-surface border border-border text-fg text-xs font-bold"
                   >
                     Snooze {alarm.snoozeMinutes}m ({alarm.snoozeLimit - snoozesUsed} left)
                   </button>
@@ -436,7 +436,7 @@ export const BedsideModeView: React.FC<BedsideModeViewProps> = ({
       </div>
 
       {/* Bottom Dimmer */}
-      <div className="max-w-xs mx-auto w-full flex items-center gap-3 text-xs text-slate-500">
+      <div className="max-w-xs mx-auto w-full flex items-center gap-3 text-xs text-muted">
         <Volume2 className="w-4 h-4 shrink-0" />
         <span className="shrink-0">Dim</span>
         <input

@@ -127,23 +127,23 @@ export const CalisthenicsSkillTree: React.FC<CalisthenicsSkillTreeProps> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">RPG Progression Tree</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-purple-950 text-purple-300 border border-purple-500/30">
+            <span className="text-[12px] px-2 py-0.5 rounded-full font-bold bg-purple-950 text-purple-300 border border-purple-500/30">
               {getRankTitle(masteredCount)}
             </span>
           </div>
           <h2 className="text-2xl font-black text-white">Calisthenics Skill Tree</h2>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-muted max-w-xl">
             Each mastered movement unlocks advanced neurological leverage paths. Master foundational positions before attempting high-stress joint levers.
           </p>
         </div>
 
         {/* Mastered Counter */}
-        <div className="flex items-center gap-4 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 shrink-0">
+        <div className="flex items-center gap-4 bg-bg p-3.5 rounded-2xl border border-border shrink-0">
           <div className="text-right">
-            <span className="text-[10px] text-slate-400 uppercase font-bold block">Skills Mastered</span>
+            <span className="text-[12px] text-muted uppercase font-bold block">Skills Mastered</span>
             <span className="text-lg font-black text-amber-400">{masteredCount} / {nodes.length}</span>
           </div>
-          <div className="w-12 h-12 rounded-full border-4 border-slate-800 border-t-amber-400 flex items-center justify-center font-bold text-xs text-slate-200">
+          <div className="w-12 h-12 rounded-full border-4 border-border border-t-amber-400 flex items-center justify-center font-bold text-xs text-fg">
             {masteryPercentage}%
           </div>
         </div>
@@ -160,15 +160,15 @@ export const CalisthenicsSkillTree: React.FC<CalisthenicsSkillTreeProps> = ({
             }}
             className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
               selectedBranch === b.id
-                ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
+                ? 'bg-cyan-500 text-accent-fg'
+                : 'bg-surface hover:bg-raised text-muted border border-border'
             }`}
           >
             <span>{b.icon}</span>
             <span>{b.label}</span>
             <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                selectedBranch === b.id ? 'bg-slate-950 text-cyan-300' : 'bg-slate-800 text-slate-400'
+              className={`text-[12px] px-1.5 py-0.2 rounded-full ${
+                selectedBranch === b.id ? 'bg-bg text-cyan-300' : 'bg-raised text-muted'
               }`}
             >
               {b.count}
@@ -193,22 +193,22 @@ export const CalisthenicsSkillTree: React.FC<CalisthenicsSkillTreeProps> = ({
               }}
               className={`p-5 rounded-3xl border transition-all cursor-pointer relative overflow-hidden group ${
                 isMastered
-                  ? 'bg-slate-900/90 border-amber-500/50 shadow-lg shadow-amber-500/5 hover:border-amber-400'
+                  ? 'bg-surface border-amber-500/50 hover:border-amber-400'
                   : isUnlocked
-                  ? 'bg-slate-900 border-cyan-500/40 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/10'
-                  : 'bg-slate-950/60 border-slate-800 opacity-60 hover:opacity-80'
+                  ? 'bg-surface border-cyan-500/40 hover:border-cyan-400'
+                  : 'bg-bg border-border opacity-60 hover:opacity-80'
               }`}
             >
               {/* Top Row: Tier & Status Badge */}
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-1.5">
                   <span
-                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
+                    className={`text-[12px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
                       isMastered
                         ? 'bg-amber-950 text-amber-300 border border-amber-500/30'
                         : isUnlocked
                         ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/30'
-                        : 'bg-slate-800 text-slate-400'
+                        : 'bg-raised text-muted'
                     }`}
                   >
                     Tier {node.tier} · {node.branch}
@@ -217,17 +217,17 @@ export const CalisthenicsSkillTree: React.FC<CalisthenicsSkillTreeProps> = ({
 
                 <div className="flex items-center gap-1">
                   {isMastered && (
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/30">
+                    <span className="flex items-center gap-1 text-[12px] font-bold text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/30">
                       <CheckCircle className="w-3 h-3" /> Mastered
                     </span>
                   )}
                   {isUnlocked && (
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded-full border border-cyan-500/30">
+                    <span className="flex items-center gap-1 text-[12px] font-bold text-cyan-400 bg-accent-soft px-2 py-0.5 rounded-full border border-cyan-500/30">
                       <Unlock className="w-3 h-3" /> Unlocked
                     </span>
                   )}
                   {isLocked && (
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-slate-500 bg-slate-900 px-2 py-0.5 rounded-full border border-slate-800">
+                    <span className="flex items-center gap-1 text-[12px] font-bold text-muted bg-surface px-2 py-0.5 rounded-full border border-border">
                       <Lock className="w-3 h-3" /> Locked
                     </span>
                   )}
@@ -238,13 +238,13 @@ export const CalisthenicsSkillTree: React.FC<CalisthenicsSkillTreeProps> = ({
               <h3 className="text-base font-extrabold text-white group-hover:text-cyan-300 transition-colors">
                 {node.name}
               </h3>
-              <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+              <p className="text-xs text-muted mt-1 line-clamp-2 leading-relaxed">
                 {node.description}
               </p>
 
               {/* Mastery Target preview */}
-              <div className="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-                <span className="text-slate-400 truncate max-w-[70%]">
+              <div className="mt-3 pt-3 border-t border-border flex items-center justify-between text-[12px]">
+                <span className="text-muted truncate max-w-[70%]">
                   🎯 {node.masteryTarget}
                 </span>
                 <span className="text-amber-400 font-bold shrink-0">+{node.xpReward} XP</span>
@@ -256,15 +256,15 @@ export const CalisthenicsSkillTree: React.FC<CalisthenicsSkillTreeProps> = ({
 
       {/* SKILL DETAIL MODAL / DRAWER */}
       {activeNode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-slate-900 border border-cyan-500/40 shadow-2xl text-slate-100 space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-surface border border-cyan-500/40 shadow-2xl text-fg space-y-5">
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-500/30 uppercase">
+                  <span className="text-[12px] font-extrabold px-2 py-0.5 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-500/30 uppercase">
                     Tier {activeNode.tier} · {activeNode.branch.toUpperCase()} BRANCH
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-950 text-amber-300 border border-amber-500/30">
+                  <span className="text-[12px] font-bold px-2 py-0.5 rounded-md bg-amber-950 text-amber-300 border border-amber-500/30">
                     +{activeNode.xpReward} XP Reward
                   </span>
                 </div>
@@ -276,21 +276,21 @@ export const CalisthenicsSkillTree: React.FC<CalisthenicsSkillTreeProps> = ({
                   sounds.playClick();
                   setActiveNode(null);
                 }}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-xl text-muted hover:text-white hover:bg-raised transition-colors"
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">{activeNode.description}</p>
+            <p className="text-xs text-fg leading-relaxed">{activeNode.description}</p>
 
-            <div className="space-y-2.5 p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs">
+            <div className="space-y-2.5 p-4 rounded-2xl bg-bg border border-border text-xs">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-500 block">Unlock Requirement</span>
-                <span className="text-slate-200 font-semibold">{activeNode.unlockRequirement}</span>
+                <span className="text-[12px] uppercase font-bold text-muted block">Unlock Requirement</span>
+                <span className="text-fg font-semibold">{activeNode.unlockRequirement}</span>
               </div>
-              <div className="pt-2 border-t border-slate-800/80">
-                <span className="text-[10px] uppercase font-bold text-slate-500 block">Mastery Target Benchmark</span>
+              <div className="pt-2 border-t border-border">
+                <span className="text-[12px] uppercase font-bold text-muted block">Mastery Target Benchmark</span>
                 <span className="text-cyan-300 font-bold">{activeNode.masteryTarget}</span>
               </div>
             </div>
@@ -302,7 +302,7 @@ export const CalisthenicsSkillTree: React.FC<CalisthenicsSkillTreeProps> = ({
                   sounds.playClick();
                   setInspectExerciseId(activeNode.exerciseId);
                 }}
-                className="flex-1 py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 font-bold text-xs text-cyan-300 border border-cyan-500/30 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="flex-1 py-3 px-4 rounded-2xl bg-raised hover:bg-raised font-bold text-xs text-cyan-300 border border-cyan-500/30 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 <Info className="w-4 h-4" />
                 <span>View Form Guide</span>
@@ -313,7 +313,7 @@ export const CalisthenicsSkillTree: React.FC<CalisthenicsSkillTreeProps> = ({
                 className={`flex-1 py-3 px-4 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   activeNode.status === 'mastered'
                     ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30'
-                    : 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 hover:from-emerald-400 hover:to-cyan-400 shadow-lg shadow-emerald-500/20'
+                    : 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-accent-fg hover:from-emerald-400 hover:to-cyan-400'
                 }`}
               >
                 <Check className="w-4 h-4" />

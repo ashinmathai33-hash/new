@@ -389,36 +389,36 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
   // If completed screen
   if (isWorkoutCompleted && finalWorkoutSummary) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md animate-in fade-in">
-        <div className="w-full max-w-lg p-6 sm:p-8 rounded-3xl bg-slate-900 border border-emerald-500/40 shadow-2xl text-center text-slate-100 space-y-6">
-          <div className="w-20 h-20 mx-auto rounded-3xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shadow-lg shadow-emerald-500/10 animate-bounce">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-md animate-in fade-in">
+        <div className="w-full max-w-lg p-6 sm:p-8 rounded-3xl bg-surface border border-emerald-500/40 shadow-2xl text-center text-fg space-y-6">
+          <div className="w-20 h-20 mx-auto rounded-3xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center animate-bounce">
             <Award className="w-10 h-10 text-emerald-400" />
           </div>
 
           <div className="space-y-1">
             <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">Workout Complete!</span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white">{workout.name}</h2>
-            <p className="text-sm text-slate-400">Pristine consistency develops unbreakable discipline.</p>
+            <p className="text-sm text-muted">Pristine consistency develops unbreakable discipline.</p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-950/70 border border-slate-800">
+          <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-bg border border-border">
             <div className="p-2">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">Duration</span>
+              <span className="text-[12px] uppercase font-bold text-muted block">Duration</span>
               <span className="text-xl font-extrabold text-cyan-400">{finalWorkoutSummary.totalDurationMinutes}m</span>
             </div>
-            <div className="p-2 border-x border-slate-800">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">Exercises</span>
+            <div className="p-2 border-x border-border">
+              <span className="text-[12px] uppercase font-bold text-muted block">Exercises</span>
               <span className="text-xl font-extrabold text-emerald-400">{allExercises.length}</span>
             </div>
             <div className="p-2">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block">XP Gained</span>
+              <span className="text-[12px] uppercase font-bold text-muted block">XP Gained</span>
               <span className="text-xl font-extrabold text-amber-400">+{finalWorkoutSummary.totalXpEarned}</span>
             </div>
           </div>
 
           <button
             onClick={() => onFinishWorkout(finalWorkoutSummary)}
-            className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 font-bold text-accent-fg transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Claim Rewards & Return</span>
             <ArrowRight className="w-5 h-5" />
@@ -429,14 +429,14 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col overflow-hidden animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-bg text-fg flex flex-col overflow-hidden animate-in fade-in duration-150">
       {/* Visual Guide Modal if opened */}
       {showVisualGuide && centralEx && (
         <ExerciseVisualGuide exercise={centralEx} onClose={() => setShowVisualGuide(false)} />
       )}
 
       {/* TOP HEADER */}
-      <header className="px-4 py-3 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between shrink-0">
+      <header className="px-4 py-3 bg-surface border-b border-border flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={() => {
@@ -444,17 +444,17 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                 onClose();
               }
             }}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-xl text-muted hover:text-white hover:bg-raised transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[12px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-cyan-950 text-cyan-300 border border-cyan-500/30">
                 {workout.environment.toUpperCase()} MODE
               </span>
-              <span className="text-xs text-slate-400 font-medium">
+              <span className="text-xs text-muted font-medium">
                 Ex {currentExIndex + 1} of {allExercises.length}
               </span>
             </div>
@@ -464,15 +464,15 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
 
         <div className="flex items-center gap-2">
           {/* Stopwatch timer */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bg border border-border">
             <Clock className="w-4 h-4 text-cyan-400 animate-pulse" />
-            <span className="font-mono text-sm font-bold text-slate-200">{formatTime(elapsedSeconds)}</span>
+            <span className="font-mono text-sm font-bold text-fg">{formatTime(elapsedSeconds)}</span>
           </div>
         </div>
       </header>
 
       {/* OVERALL WORKOUT PROGRESS BAR */}
-      <div className="w-full bg-slate-900 h-1.5">
+      <div className="w-full bg-surface h-1.5">
         <div
           className="bg-gradient-to-r from-cyan-500 to-emerald-400 h-full transition-all duration-300"
           style={{ width: `${progressPercent}%` }}
@@ -482,36 +482,36 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
       {/* MAIN ACTIVE EXERCISE AREA */}
       <main className="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 sm:pb-8 max-w-3xl mx-auto w-full space-y-4">
         {/* Block Badge & Title */}
-        <div className="flex items-center justify-between text-xs text-slate-400">
-          <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-cyan-300 font-semibold uppercase tracking-wider border border-slate-700">
+        <div className="flex items-center justify-between text-xs text-muted">
+          <span className="px-2.5 py-0.5 rounded-full bg-raised text-cyan-300 font-semibold uppercase tracking-wider border border-border">
             {currentItem?.block.title}
           </span>
-          <span className="font-medium text-slate-500">
+          <span className="font-medium text-muted">
             Estimated block: ~{currentItem?.block.estimatedMinutes}m
           </span>
         </div>
 
         {/* Active Exercise Card */}
-        <div className="p-5 sm:p-6 rounded-3xl bg-slate-900 border border-cyan-500/30 shadow-xl space-y-4">
+        <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-cyan-500/30 shadow-xl space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center flex-wrap gap-2 mb-1">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-500/30 uppercase">
+                <span className="text-[12px] font-bold px-2 py-0.5 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-500/30 uppercase">
                   {centralEx?.category || 'Chest'}
                 </span>
                 {centralEx?.isQuietForHostel && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-500/30">
+                  <span className="text-[12px] font-bold px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-500/30">
                     🤫 Quiet / Hostel Friendly
                   </span>
                 )}
               </div>
               <h2 className="text-xl sm:text-2xl font-extrabold text-white">{currentItem?.exercise.name}</h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-muted mt-0.5">
                 Target: <span className="text-cyan-300 font-semibold">{currentItem?.exercise.sets} sets</span> ×{' '}
                 <span className="text-cyan-300 font-semibold">
                   {isTimed ? `${currentItem?.exercise.targetDurationSeconds}s hold` : `${currentItem?.exercise.targetReps} reps`}
                 </span>{' '}
-                · Tempo: <span className="text-slate-300 font-mono">{currentItem?.exercise.tempo}</span>
+                · Tempo: <span className="text-fg font-mono">{currentItem?.exercise.tempo}</span>
               </p>
             </div>
 
@@ -540,16 +540,16 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
           )}
 
           {/* Coaching Cue */}
-          <div className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-xs text-slate-300 flex items-center gap-2">
+          <div className="p-3 rounded-2xl bg-bg border border-border text-xs text-fg flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
             <span><strong className="text-cyan-300">Cue:</strong> {currentItem?.exercise.coachingCue}</span>
           </div>
 
           {/* Collapsible Steps & Technique */}
-          <div className="border border-slate-800 rounded-2xl overflow-hidden bg-slate-950/40">
+          <div className="border border-border rounded-2xl overflow-hidden bg-bg">
             <button
               onClick={() => setShowInstructions(!showInstructions)}
-              className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-bold text-slate-300 hover:bg-slate-800/40 transition-colors"
+              className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-bold text-fg hover:bg-raised transition-colors"
             >
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -559,9 +559,9 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
             </button>
 
             {showInstructions && centralEx && (
-              <div className="p-4 pt-1 border-t border-slate-800 space-y-2 text-xs text-slate-400">
+              <div className="p-4 pt-1 border-t border-border space-y-2 text-xs text-muted">
                 <div>
-                  <span className="font-semibold text-slate-300 block mb-1">Setup:</span>
+                  <span className="font-semibold text-fg block mb-1">Setup:</span>
                   <ul className="list-disc pl-4 space-y-0.5">
                     {centralEx.setupSteps.map((step, idx) => (
                       <li key={idx}>{step}</li>
@@ -569,7 +569,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                   </ul>
                 </div>
                 <div>
-                  <span className="font-semibold text-slate-300 block mb-1">Movement Execution:</span>
+                  <span className="font-semibold text-fg block mb-1">Movement Execution:</span>
                   <ul className="list-disc pl-4 space-y-0.5">
                     {centralEx.movementSteps.map((step, idx) => (
                       <li key={idx}>{step}</li>
@@ -583,10 +583,10 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
           {/* SETS PROGRESSION TRACKER */}
           <div className="pt-2">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-300">
+              <span className="text-xs font-bold text-fg">
                 Set {currentSetNumber} of {currentItem?.exercise.sets}
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-muted">
                 Completed: {currentSetsData.length}/{currentItem?.exercise.sets}
               </span>
             </div>
@@ -604,11 +604,11 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                       isDone
                         ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300'
                         : isCurrent
-                        ? 'bg-cyan-950/80 border-cyan-400 text-white shadow-md shadow-cyan-500/10'
-                        : 'bg-slate-950/40 border-slate-800 text-slate-600'
+                        ? 'bg-accent-soft border-cyan-400 text-white'
+                        : 'bg-bg border-border text-muted'
                     }`}
                   >
-                    <span className="text-[10px] uppercase font-bold block">Set {sNum}</span>
+                    <span className="text-[12px] uppercase font-bold block">Set {sNum}</span>
                     <span className="text-xs font-extrabold">
                       {isDone ? (
                         <Check className="w-4 h-4 mx-auto text-emerald-400" />
@@ -623,7 +623,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
           </div>
 
           {/* ACTIVE SET INTERACTION */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 border border-cyan-500/20 space-y-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-bg border border-cyan-500/20 space-y-4">
             {isTimed ? (
               // TIMED HOLD INTERACTION (e.g. Plank)
               <div className="space-y-4 text-center">
@@ -638,8 +638,8 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                     }}
                     className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
                       holdTimerActive
-                        ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                        : 'bg-cyan-500 text-slate-950 hover:bg-cyan-400'
+                        ? 'bg-amber-500 text-accent-fg hover:bg-amber-400'
+                        : 'bg-cyan-500 text-accent-fg hover:bg-cyan-400'
                     }`}
                   >
                     {holdTimerActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -651,7 +651,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                       setHoldTimerActive(false);
                       setHoldSecondsLeft(actualSeconds);
                     }}
-                    className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"
+                    className="p-2.5 rounded-xl bg-raised hover:bg-raised text-fg"
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
@@ -661,8 +661,8 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
               // REPETITION COUNTER INTERACTION
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-slate-400 block">Actual Reps Completed</span>
-                  <span className="text-xs text-slate-500">Target was {currentItem?.exercise.targetReps} reps</span>
+                  <span className="text-xs font-bold text-muted block">Actual Reps Completed</span>
+                  <span className="text-xs text-muted">Target was {currentItem?.exercise.targetReps} reps</span>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -671,7 +671,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                       sounds.playClick();
                       setActualReps(r => Math.max(1, r - 1));
                     }}
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl flex items-center justify-center transition-colors cursor-pointer active:scale-95"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-raised hover:bg-raised text-white font-bold text-xl flex items-center justify-center transition-colors cursor-pointer active:scale-95"
                     aria-label="Decrease reps"
                   >
                     -
@@ -682,7 +682,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                       sounds.playClick();
                       setActualReps(r => r + 1);
                     }}
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl flex items-center justify-center transition-colors cursor-pointer active:scale-95"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-raised hover:bg-raised text-white font-bold text-xl flex items-center justify-center transition-colors cursor-pointer active:scale-95"
                     aria-label="Increase reps"
                   >
                     +
@@ -694,7 +694,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
             {/* COMPLETE SET BUTTON */}
             <button
               onClick={handleCompleteCurrentSet}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-accent-fg font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <CheckCircle2 className="w-5 h-5" />
               <span>
@@ -708,7 +708,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
 
         {/* REST TIMER CARD (Displays between sets) */}
         {isResting && (
-          <div className="p-5 sm:p-6 rounded-3xl border border-cyan-500/40 bg-slate-900 shadow-2xl shadow-cyan-950/20 space-y-4 animate-in zoom-in-95 transition-all">
+          <div className="p-5 sm:p-6 rounded-3xl border border-cyan-500/40 bg-surface space-y-4 animate-in zoom-in-95 transition-all">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full animate-ping bg-cyan-400" />
@@ -717,13 +717,13 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400 font-bold uppercase">Time Left:</span>
+                <span className="text-xs text-muted font-bold uppercase">Time Left:</span>
                 <span className="font-mono text-2xl font-black text-cyan-300">{restSecondsLeft}s</span>
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 flex items-center justify-between text-xs">
-              <span className="text-slate-400">
+            <div className="p-3 rounded-2xl bg-bg border border-border flex items-center justify-between text-xs">
+              <span className="text-muted">
                 Tip: Slow nasal breathing (4s inhale, 6s exhale) restores phosphocreatine and lowers adrenaline between sets.
               </span>
             </div>
@@ -736,7 +736,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                     sounds.playClick();
                     setRestSecondsLeft(s => s + 15);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 active:scale-95"
+                  className="px-3 py-1.5 rounded-xl bg-raised hover:bg-raised text-xs font-bold text-fg active:scale-95"
                 >
                   +15s
                 </button>
@@ -745,7 +745,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                     sounds.playClick();
                     setRestSecondsLeft(s => Math.max(0, s - 15));
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 active:scale-95"
+                  className="px-3 py-1.5 rounded-xl bg-raised hover:bg-raised text-xs font-bold text-fg active:scale-95"
                 >
                   -15s
                 </button>
@@ -756,7 +756,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                   sounds.playClick();
                   setIsResting(false);
                 }}
-                className="px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg active:scale-95 bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-cyan-500/20"
+                className="px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg active:scale-95 bg-accent hover:opacity-90 text-accent-fg shadow-cyan-500/20"
               >
                 Skip Rest & Start Set {currentSetNumber}
               </button>
@@ -767,19 +767,19 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
 
       {/* POST-EXERCISE EVALUATION MODAL (RPE & Form Questionnaire) */}
       {showQuestionnaire && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-cyan-500/40 shadow-2xl text-slate-100 space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-md p-6 rounded-3xl bg-surface border border-cyan-500/40 shadow-2xl text-fg space-y-5">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Progression Check</span>
               <h3 className="text-xl font-black text-white">{currentItem?.exercise.name} Performance</h3>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-muted mt-1">
                 Your answers inform the progression engine so it adjusts reps safely without causing burnout.
               </p>
             </div>
 
             {/* Question 1: Perceived Difficulty (RPE) */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-300 block">How hard did this exercise feel?</label>
+              <label className="text-xs font-bold text-fg block">How hard did this exercise feel?</label>
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { id: 'easy', label: 'Easy (RPE 4-5)', desc: 'Smooth, 3+ reps left' },
@@ -796,11 +796,11 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                     className={`p-3 rounded-2xl border text-left transition-all ${
                       selectedDifficulty === opt.id
                         ? 'bg-cyan-950 border-cyan-400 text-cyan-200 shadow-md'
-                        : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                        : 'bg-bg border-border text-muted hover:border-border'
                     }`}
                   >
                     <span className="text-xs font-bold block text-white">{opt.label}</span>
-                    <span className="text-[10px] text-slate-400">{opt.desc}</span>
+                    <span className="text-[12px] text-muted">{opt.desc}</span>
                   </button>
                 ))}
               </div>
@@ -808,7 +808,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
 
             {/* Question 2: Form Quality */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-300 block">How was your technique & form?</label>
+              <label className="text-xs font-bold text-fg block">How was your technique & form?</label>
               <div className="space-y-2">
                 {[
                   { id: 'good', label: 'Pristine Form', desc: 'Full range of motion, stable core, no arching' },
@@ -824,12 +824,12 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
                     className={`w-full p-3 rounded-2xl border text-left transition-all flex items-center justify-between ${
                       selectedForm === opt.id
                         ? 'bg-emerald-950/60 border-emerald-400 text-emerald-200'
-                        : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                        : 'bg-bg border-border text-muted hover:border-border'
                     }`}
                   >
                     <div>
                       <span className="text-xs font-bold block text-white">{opt.label}</span>
-                      <span className="text-[10px] text-slate-400">{opt.desc}</span>
+                      <span className="text-[12px] text-muted">{opt.desc}</span>
                     </div>
                     {selectedForm === opt.id && <Check className="w-4 h-4 text-emerald-400" />}
                   </button>
@@ -839,7 +839,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
 
             <button
               onClick={handleSubmitQuestionnaire}
-              className="w-full py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-accent hover:opacity-90 text-accent-fg font-bold text-sm transition-all cursor-pointer"
             >
               Analyze & Save Progression
             </button>
@@ -849,8 +849,8 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
 
       {/* EVALUATION FEEDBACK BANNER MODAL */}
       {showEvalBanner && lastEvalResult && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in zoom-in-95">
-          <div className="w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-cyan-500/40 shadow-2xl text-slate-100 space-y-4 text-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg backdrop-blur-md animate-in zoom-in-95">
+          <div className="w-full max-w-md p-6 rounded-3xl bg-surface border border-cyan-500/40 shadow-2xl text-fg space-y-4 text-center">
             <div
               className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center ${
                 lastEvalResult.statusChanged === 'leveled_up'
@@ -871,25 +871,25 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
 
             <div className="space-y-1">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Progression Engine Feedback</span>
-              <p className="text-sm text-slate-200 font-medium px-2">{lastEvalResult.progressionMessage}</p>
+              <p className="text-sm text-fg font-medium px-2">{lastEvalResult.progressionMessage}</p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-around text-xs">
+            <div className="p-3 rounded-2xl bg-bg border border-border flex items-center justify-around text-xs">
               <div>
-                <span className="text-[10px] text-slate-500 block uppercase">Next Target</span>
+                <span className="text-[12px] text-muted block uppercase">Next Target</span>
                 <span className="font-extrabold text-cyan-300">
                   {lastEvalResult.nextState.currentSets} sets × {lastEvalResult.nextState.currentReps} reps
                 </span>
               </div>
-              <div className="border-l border-slate-800 pl-4">
-                <span className="text-[10px] text-slate-500 block uppercase">XP Rewarded</span>
+              <div className="border-l border-border pl-4">
+                <span className="text-[12px] text-muted block uppercase">XP Rewarded</span>
                 <span className="font-extrabold text-amber-400">+{lastEvalResult.xpAwarded} XP</span>
               </div>
             </div>
 
             <button
               onClick={handleProceedToNextExercise}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-sm cursor-pointer shadow-lg shadow-cyan-500/20"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-accent-fg font-bold text-sm cursor-pointer"
             >
               {currentExIndex + 1 < allExercises.length ? 'Continue to Next Exercise' : 'Finish Workout'}
             </button>

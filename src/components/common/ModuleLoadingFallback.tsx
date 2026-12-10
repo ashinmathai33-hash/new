@@ -1,16 +1,33 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Skeleton } from '../../ui';
 
-export const ModuleLoadingFallback: React.FC<{ message?: string }> = ({ message = 'Loading module...' }) => {
+export const ModuleLoadingFallback: React.FC<{ message?: string }> = ({ message = 'Loading view...' }) => {
   return (
-    <div className="w-full min-h-[400px] flex flex-col items-center justify-center p-8 rounded-2xl bg-slate-900/40 border border-slate-800/80 animate-pulse">
-      <div className="w-12 h-12 rounded-2xl bg-cyan-950/80 border border-cyan-500/40 flex items-center justify-center mb-3 shadow-lg shadow-cyan-950/40">
-        <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={message}
+      className="w-full max-w-[960px] mx-auto space-y-4 py-2"
+    >
+      <div className="p-5 rounded-[14px] border border-border bg-surface space-y-3">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-2 flex-1">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-7 w-56" />
+          </div>
+          <Skeleton className="h-14 w-14 rounded-full shrink-0" />
+        </div>
+        <Skeleton className="h-2.5 w-full" />
       </div>
-      <p className="text-xs font-bold text-slate-300 tracking-wider uppercase">{message}</p>
-      <div className="w-48 h-1.5 bg-slate-800 rounded-full mt-4 overflow-hidden">
-        <div className="w-1/2 h-full bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full animate-[shimmer_1.5s_infinite]" />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
       </div>
+
+      <p className="text-[13px] text-muted text-center">{message}</p>
     </div>
   );
 };

@@ -21,10 +21,12 @@ import { AppRoutePath, resolveLegacyTabToRoute } from '../router/routes';
 import { useAppContext } from '../context/AppContext';
 import { useHubStatus } from '../hooks/useHubStatus';
 import { useTodayItems } from '../hooks/useTodayItems';
-import { computeNextAction } from '../services/today/nextActionEngine';
+import { computeNextAction, getExpectedMealSlot } from '../services/today/nextActionEngine';
+import { getFilteredCatalog, HOSTEL_MEAL_PRESETS } from '../services/health/keralaFoodCatalog';
 import { storage } from '../services/storageService';
 import { sounds } from '../services/soundEffects';
 import { getLocalDateKey } from '../utils/dateUtils';
+import { MealSlot } from '../types';
 import { DayBucket } from '../services/today/todayChecklistEngine';
 import {
   BottomSheet,
@@ -64,6 +66,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
 
   const [now, setNow] = useState<Date>(() => new Date());
   const [hydration, setHydration] = useState(() => storage.getHydrationState());
+  const [nutritionVersion, setNutritionVersion] = useState(0);
   const [showDoneList, setShowDoneList] = useState(false);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
 
@@ -77,7 +80,11 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
   const { items, doneItems, pendingItems, toggleItem } = useTodayItems();
 
   const alarms = storage.getAlarms();
-  const todayNutritionLogs = storage.getNutritionLogs().filter(l => l.date === todayKey);
+  const todayNutritionLogs = storage.getNutritionLogs().filter(l => l.date === todayKey && nutritionVersion >= 0);
+  const activeMealWindow = getExpectedMealSlot(now.getHours() * 60 + now.getMinutes());
+  const mealWindowLogged = Boolean(
+    activeMealWindow && todayNutritionLogs.some(l => l.slot === activeMealWindow.slot)
+  );
   const todayRecovery = storage.getRecoveryCheckIns().find(r => r.date === todayKey);
   const nextAction = computeNextAction({
     now,
@@ -108,6 +115,45 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
     pushUndoToast(`Logged ${ml} ml water`, `${state.currentMl} / ${state.targetMl} ml`, () => {
       const id = state.logs?.[0]?.id;
       if (id) setHydration({ ...storage.deleteHydrationLog(id) });
+    });
+  };
+
+  const handleQuickMeal = (e: React.MouseEvent, slot: MealSlot, slotLabel: string) => {
+    e.stopPropagation();
+    const preset = HOSTEL_MEAL_PRESETS.find(p => p.slot === slot) || HOSTEL_MEAL_PRESETS[0];
+    const catalog = getFilteredCatalog(storage.getCustomFoods(), storage.getFoodPreferences());
+    const itemsList = preset.foodIds
+      .flatMap(id => {
+        const f = catalog.find(item => item.id === id);
+        return f && f.foodClass !== 'avoid' ? [f] : [];
+      })
+      .map(f => ({
+        foodId: f.id,
+        name: f.name,
+        servings: 1,
+        proteinGrams: f.proteinGrams,
+        foodClass: f.foodClass
+      }));
+    const totalProtein = itemsList.reduce((sum, item) => sum + item.proteinGrams, 0);
+    const entryId = `nut_${Date.now()}`;
+    const entry = {
+      id: entryId,
+      date: todayKey,
+      timestamp: new Date().toISOString(),
+      slot,
+      items: itemsList,
+      totalProteinGrams: totalProtein,
+      hasBalancedPlate: itemsList.length >= 2,
+      notes: `Quick-logged ${preset.title}`
+    };
+    const allLogs = storage.getNutritionLogs();
+    storage.saveNutritionLogs([entry, ...allLogs]);
+    setNutritionVersion(v => v + 1);
+    sounds.playHabitCheck();
+    handleAwardXP(10, `Logged ${slotLabel} (${totalProtein}g protein)`, 'recovery');
+    pushUndoToast(`Logged ${slotLabel}`, `${preset.title} (+${totalProtein}g protein)`, () => {
+      storage.saveNutritionLogs(storage.getNutritionLogs().filter(l => l.id !== entryId));
+      setNutritionVersion(v => v + 1);
     });
   };
 
@@ -300,27 +346,41 @@ export const TodayPage: React.FC<TodayPageProps> = ({ onNavigate }) => {
             </div>
 
             {/* Food & Protein */}
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => onNavigate('/health/food')}
-              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised space-y-3 text-left transition-colors"
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') onNavigate('/health/food');
+              }}
+              className="p-4 rounded-[14px] border border-border bg-surface hover:bg-raised space-y-3 text-left transition-colors cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-9 h-9 rounded-[10px] bg-accent-soft text-accent flex items-center justify-center">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-9 h-9 rounded-[10px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
                     <Utensils className="w-5 h-5" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-[15px] font-semibold text-fg">Food & Protein</p>
                     <p className="text-[13px] text-muted tabular-nums">
                       {status.proteinToday} / {status.proteinTarget} g
                     </p>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-muted" />
+                {activeMealWindow && !mealWindowLogged ? (
+                  <Button
+                    variant="secondary"
+                    onClick={e => handleQuickMeal(e, activeMealWindow.slot, activeMealWindow.label)}
+                    className="!min-h-[38px] !px-3 !text-[13px] shrink-0"
+                  >
+                    + {activeMealWindow.label.replace('Evening ', '')}
+                  </Button>
+                ) : (
+                  <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+                )}
               </div>
               <ProgressBar value={status.proteinToday} max={status.proteinTarget} height="sm" tone={foodDone ? 'success' : 'accent'} />
-            </button>
+            </div>
 
             {/* Workout & Sleep */}
             <button
