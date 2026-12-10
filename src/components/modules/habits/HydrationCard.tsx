@@ -30,7 +30,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
     setHydration(storage.getHydrationState());
   }, []);
 
-  const targetMl = hydration.targetMl || 3000;
+  const targetMl = hydration.targetMl || 2000;
   const currentMl = hydration.currentMl || 0;
   const percent = Math.min(100, Math.round((currentMl / targetMl) * 100));
   const isGoalMet = currentMl >= targetMl;
@@ -123,7 +123,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
                 <span className="text-[10px] font-black uppercase text-slate-400 px-2 block">
                   Select Daily Target
                 </span>
-                {[2000, 2500, 3000, 3500, 4000].map(val => (
+                {[1500, 2000, 2500, 3000, 3500, 4000, 5000].map(val => (
                   <button
                     key={val}
                     onClick={() => handleSelectTarget(val)}
@@ -202,39 +202,28 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ onAwardXP, classNa
 
       {/* Quick Action Matrix (1-Tap Buttons) */}
       <div className="space-y-2">
-        <div className="grid grid-cols-3 gap-2">
-          {/* +250ml Glass Button */}
-          <button
-            type="button"
-            onClick={() => handleAddWater(250)}
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-200 text-xs font-bold active:scale-95 transition-all shadow-sm"
-            title="Drink 1 Glass of Water (+250ml)"
-          >
-            <CupSoda className="w-3.5 h-3.5 text-cyan-400" />
-            <span>+250 ml</span>
-          </button>
+        <div className="grid grid-cols-5 gap-1.5">
+          {[150, 250, 350, 500].map(ml => (
+            <button
+              key={ml}
+              type="button"
+              onClick={() => handleAddWater(ml)}
+              className="flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-200 text-[11px] font-bold active:scale-95 transition-all shadow-sm"
+              title={`Log +${ml}ml water`}
+            >
+              <span>+{ml}</span>
+            </button>
+          ))}
 
-          {/* +500ml Bottle Button */}
-          <button
-            type="button"
-            onClick={() => handleAddWater(500)}
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-blue-950/70 hover:bg-blue-900/80 border border-blue-500/40 text-blue-200 text-xs font-bold active:scale-95 transition-all shadow-sm"
-            title="Drink 1 Sports Bottle (+500ml)"
-          >
-            <Droplets className="w-3.5 h-3.5 text-blue-400" />
-            <span>+500 ml</span>
-          </button>
-
-          {/* -250ml Undo Button */}
+          {/* Undo Button */}
           <button
             type="button"
             onClick={() => handleAddWater(-250)}
             disabled={currentMl <= 0}
-            className="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-bold disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-all"
-            title="Undo last log (-250ml)"
+            className="flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-[11px] font-bold disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-all"
+            title="Undo last log"
           >
             <RotateCcw className="w-3 h-3 text-slate-400" />
-            <span>-250 ml</span>
           </button>
         </div>
 

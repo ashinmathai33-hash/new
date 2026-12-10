@@ -26,6 +26,7 @@ import {
   TimetableCategory
 } from '../../../types';
 import { sounds } from '../../../services/soundEffects';
+import { getLocalDateKey } from '../../../utils/dateUtils';
 import { haptics } from '../../../services/hapticFeedback';
 
 interface TimetableModuleProps {
@@ -89,7 +90,7 @@ export const TimetableModule: React.FC<TimetableModuleProps> = ({
   onAwardXP,
   onNavigate
 }) => {
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateKey();
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const isToday = selectedDate === todayStr;
 

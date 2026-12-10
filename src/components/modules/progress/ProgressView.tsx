@@ -1,22 +1,26 @@
-import React, { useState } from 'react';
-import {
-  BarChart2,
-  Trophy,
-  Shield,
-  Sparkles,
-  Flame,
-  Award,
-  BookOpen,
-  CheckCircle,
-  HelpCircle,
-  HeartHandshake,
-  Check
-} from 'lucide-react';
-import { UserProfile, Achievement, WeeklyReview, StatType } from '../../../types';
+import React, { useEffect, useState } from 'react';
+import { Check, Sparkles, Trophy } from 'lucide-react';
+import { Achievement, StatType, UserProfile, WeeklyReview } from '../../../types';
 import { StatRadar } from '../../common/StatRadar';
 import { ConsistencyHeatmap } from '../../common/ConsistencyHeatmap';
 import { storage } from '../../../services/storageService';
 import { sounds } from '../../../services/soundEffects';
+import { getRequiredXPForLevel } from '../../../services/rpgEngine';
+import { getLast7DaysActivity } from '../../../services/today/todayChecklistEngine';
+import { addDaysLocalKey, formatDurationMinutes, getLocalDateKey } from '../../../utils/dateUtils';
+import {
+  Button,
+  Card,
+  ListRow,
+  PageHeader,
+  ProgressBar,
+  Screen,
+  SectionHeader,
+  SegmentedControl,
+  StatusChip
+} from '../../../ui';
+
+export type ProgressSubTab = 'overview' | 'stats' | 'history' | 'achievements' | 'weekly';
 
 interface ProgressViewProps {
   profile: UserProfile;
@@ -24,18 +28,20 @@ interface ProgressViewProps {
   weeklyReviews: WeeklyReview[];
   onSaveWeeklyReviews: (reviews: WeeklyReview[]) => void;
   onAwardXP: (amount: number, description: string, stat: 'discipline') => void;
+  initialSubTab?: ProgressSubTab;
 }
 
-const STAT_INFO: { key: StatType; label: string; desc: string; icon: string; color: string }[] = [
-  { key: 'strength', label: 'Strength', desc: 'Bodyweight sets & physical conditioning', icon: '💪', color: 'text-red-400' },
-  { key: 'stamina', label: 'Stamina', desc: 'Cardio endurance and movement duration', icon: '🫀', color: 'text-orange-400' },
-  { key: 'focus', label: 'Focus', desc: 'Pomodoro focus blocks & deep work', icon: '🧠', color: 'text-purple-400' },
-  { key: 'reflex', label: 'Reflex', desc: 'Reaction test speed & quick response', icon: '⚡', color: 'text-yellow-400' },
-  { key: 'awareness', label: 'Awareness', desc: '20-20-20 eye care & screen breaks', icon: '👁️', color: 'text-cyan-400' },
-  { key: 'knowledge', label: 'Knowledge', desc: 'Lecture study & deliberate skill practice', icon: '📚', color: 'text-blue-400' },
-  { key: 'recovery', label: 'Recovery', desc: 'Stretching, sleep habits & active rest', icon: '😴', color: 'text-emerald-400' },
-  { key: 'confidence', label: 'Confidence', desc: 'Progressive social comfort challenges', icon: '🗣️', color: 'text-pink-400' },
-  { key: 'discipline', label: 'Discipline', desc: 'Timetable adherence & daily quest completion', icon: '🎯', color: 'text-violet-400' }
+const STAT_INFO: { key: StatType; label: string; desc: string }[] = [
+  { key: 'strength', label: 'Strength', desc: 'Bodyweight sets & conditioning' },
+  { key: 'stamina', label: 'Stamina', desc: 'Cardio endurance & duration' },
+  { key: 'focus', label: 'Focus', desc: 'Pomodoro & deep work blocks' },
+  { key: 'reflex', label: 'Reflex', desc: 'Reaction speed & quick response' },
+  { key: 'speed', label: 'Speed', desc: 'Cognitive agility & sprint drills' },
+  { key: 'awareness', label: 'Awareness', desc: 'Eye care & screen breaks' },
+  { key: 'knowledge', label: 'Knowledge', desc: 'Reading & deliberate practice' },
+  { key: 'recovery', label: 'Recovery', desc: 'Water, nutrition, sleep & rest' },
+  { key: 'confidence', label: 'Confidence', desc: 'Social comfort ladder' },
+  { key: 'discipline', label: 'Discipline', desc: 'Timetable & morning wake' }
 ];
 
 export const ProgressView: React.FC<ProgressViewProps> = ({
@@ -43,23 +49,55 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   achievements,
   weeklyReviews,
   onSaveWeeklyReviews,
-  onAwardXP
+  onAwardXP,
+  initialSubTab = 'overview'
 }) => {
-  const [activeTab, setActiveTab] = useState<'stats' | 'achievements' | 'weekly'>('stats');
+  const [activeTab, setActiveTab] = useState<'overview' | 'stats' | 'history' | 'achievements'>(
+    initialSubTab === 'weekly' ? 'history' : (initialSubTab as any) || 'overview'
+  );
 
-  // Weekly review form
+  useEffect(() => {
+    if (initialSubTab) {
+      setActiveTab(initialSubTab === 'weekly' ? 'history' : (initialSubTab as any));
+    }
+  }, [initialSubTab]);
+
   const [improvedNote, setImprovedNote] = useState('');
   const [improveNextWeekNote, setImproveNextWeekNote] = useState('');
   const [skippedNote, setSkippedNote] = useState('');
   const [proudOfNote, setProudOfNote] = useState('');
 
+  const todayKey = getLocalDateKey();
+  const cutoff30 = addDaysLocalKey(-30, todayKey);
+  const reqXP = getRequiredXPForLevel(profile.level);
+  const transactions = storage.getXPTransactions();
+  const weekStrip = getLast7DaysActivity(transactions, todayKey);
+  const hydration = storage.getHydrationState();
+  const sleepLogs = storage.getSleepLogs();
+  const nutritionLogs = storage.getNutritionLogs();
+  const alarmLogs = storage.getAlarmLogs();
+  const fitnessSessions = storage.getCompletedFitnessSessions();
+
+  const last7 = Array.from({ length: 7 }, (_, i) => {
+    const dk = addDaysLocalKey(-(6 - i), todayKey);
+    const waterMl = dk === todayKey ? hydration.currentMl : hydration.history?.[dk] || 0;
+    const sleepMin = sleepLogs.find(s => s.date === dk)?.durationMinutes || 0;
+    const proteinG = nutritionLogs.filter(n => n.date === dk).reduce((s, n) => s + n.totalProteinGrams, 0);
+    return { dk, waterMl, sleepMin, proteinG };
+  });
+
+  const sleep30 = sleepLogs.filter(s => s.date >= cutoff30);
+  const avgSleep30 = sleep30.length > 0 ? Math.round(sleep30.reduce((s, x) => s + x.durationMinutes, 0) / sleep30.length) : 0;
+  const workouts30 = fitnessSessions.filter(w => w.date >= cutoff30).length;
+  const wakeWins30 = alarmLogs.filter(a => a.date >= cutoff30 && (a.outcome === 'completed' || a.outcome === 'early_bird')).length;
+  const unlockedCount = achievements.filter(a => a.isUnlocked).length;
+
   const handleSaveWeeklyReview = (e: React.FormEvent) => {
     e.preventDefault();
     sounds.playQuestComplete();
-
     const review: WeeklyReview = {
       id: `wr_${Date.now()}`,
-      weekStartDate: new Date().toISOString().split('T')[0],
+      weekStartDate: todayKey,
       xpEarned: profile.todayXP,
       questsCompleted: 5,
       workoutMinutes: 45,
@@ -70,293 +108,243 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       proudOfNote: proudOfNote.trim(),
       completedAt: new Date().toISOString()
     };
-
     onSaveWeeklyReviews([review, ...weeklyReviews]);
-    onAwardXP(50, 'Completed Weekly Self-Reflection & Planning', 'discipline');
+    onAwardXP(50, 'Completed weekly reflection', 'discipline');
     setImprovedNote('');
     setImproveNextWeekNote('');
     setSkippedNote('');
     setProudOfNote('');
   };
 
-  const unlockedCount = achievements.filter(a => a.isUnlocked).length;
-
   return (
-    <div className="space-y-5 animate-in fade-in duration-300 pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="p-1.5 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-500/30">
-              <BarChart2 className="w-4 h-4" />
-            </span>
-            <h2 className="text-xl font-black text-white">Character Stats & Progression</h2>
-          </div>
-          <p className="text-xs text-slate-400 max-w-xl">
-            Inspect your 9-stat RPG radar polygon, unlockable badges, and weekly self-reflection reviews.
-          </p>
-        </div>
+    <Screen>
+      <PageHeader
+        title="Progress"
+        subtitle={`Level ${profile.level} · ${profile.title}`}
+      />
 
-        {/* View Switcher Pills */}
-        <div className="flex gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
-          {[
-            { id: 'stats', label: '9-Stat Radar', icon: Sparkles },
-            { id: 'achievements', label: `Achievements (${unlockedCount}/${achievements.length})`, icon: Trophy },
-            { id: 'weekly', label: 'Weekly Review', icon: BookOpen }
-          ].map(tab => {
-            const Icon = tab.icon;
-            const isSel = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  sounds.playClick();
-                  setActiveTab(tab.id as typeof activeTab);
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  isSel
-                    ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <SegmentedControl
+        value={activeTab}
+        onChange={setActiveTab}
+        options={[
+          { id: 'overview', label: 'Overview' },
+          { id: 'stats', label: 'Stats' },
+          { id: 'history', label: 'History' },
+          { id: 'achievements', label: 'Badges', badge: `${unlockedCount}/${achievements.length}` }
+        ]}
+      />
 
-      {/* 1. 9-STAT RADAR & METRICS */}
-      {activeTab === 'stats' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Radar Chart Display */}
-          <div className="p-6 rounded-2xl bg-slate-900 border border-cyan-500/30 shadow-xl flex flex-col items-center justify-center">
-            <div className="text-center mb-2">
-              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-400 font-bold border border-cyan-500/30 uppercase tracking-wider">
-                CHARACTER POLYGON
-              </span>
-              <h3 className="text-lg font-black text-white mt-1">9-Dimensional Status Web</h3>
-              <p className="text-[11px] text-slate-400">
-                Attributes scale automatically from your daily logged workouts, focus blocks, and quests.
-              </p>
+      {/* 1. OVERVIEW */}
+      {activeTab === 'overview' && (
+        <div className="space-y-4">
+          <Card padding="lg" className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[13px] text-[var(--text-muted)]">Character level</p>
+                <h2 className="text-[28px] font-bold text-[var(--text)] leading-tight tabular-nums">
+                  Lv {profile.level}
+                </h2>
+              </div>
+              <div className="text-right">
+                <p className="text-[13px] text-[var(--text-muted)]">Current XP</p>
+                <p className="text-[16px] font-semibold text-[var(--accent)] tabular-nums">
+                  {profile.currentXP} / {reqXP} XP
+                </p>
+              </div>
             </div>
+            <ProgressBar value={profile.currentXP} max={reqXP} />
 
-            <StatRadar stats={profile.stats} size={330} />
+            {/* Weekly Strip */}
+            <div className="grid grid-cols-7 gap-2 pt-2 border-t border-[var(--border)]">
+              {weekStrip.map(d => (
+                <div key={d.dateKey} className="flex flex-col items-center gap-1">
+                  <span className="text-[12px] text-[var(--text-muted)]">{d.label}</span>
+                  <span
+                    style={{
+                      backgroundColor: d.active ? 'var(--success-soft)' : 'var(--elevated)',
+                      color: d.active ? 'var(--success)' : 'var(--text-muted)'
+                    }}
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-semibold"
+                  >
+                    {d.active ? <Check className="w-4 h-4" /> : '·'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          {/* 3 Key 30-day Summary Metrics */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Card>
+              <p className="text-[13px] text-[var(--text-muted)]">30-day average sleep</p>
+              <p className="text-[22px] font-bold text-[var(--text)] mt-1 tabular-nums">
+                {avgSleep30 > 0 ? formatDurationMinutes(avgSleep30) : '—'}
+              </p>
+            </Card>
+            <Card>
+              <p className="text-[13px] text-[var(--text-muted)]">30-day workouts</p>
+              <p className="text-[22px] font-bold text-[var(--text)] mt-1 tabular-nums">
+                {workouts30}
+              </p>
+            </Card>
+            <Card>
+              <p className="text-[13px] text-[var(--text-muted)]">30-day wake wins</p>
+              <p className="text-[22px] font-bold text-[var(--text)] mt-1 tabular-nums">
+                {wakeWins30}
+              </p>
+            </Card>
           </div>
 
-          {/* Stat Details Grid */}
-          <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
-              Stat Breakdown (1 - 100 Scale)
-            </h3>
+          <Card className="space-y-3">
+            <SectionHeader title="Last 7 days health" />
+            <div className="space-y-2">
+              {last7.map(d => (
+                <div
+                  key={d.dk}
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+                  className="grid grid-cols-4 gap-2 items-center px-3.5 py-2.5 rounded-[12px] border text-[14px] tabular-nums"
+                >
+                  <span className="text-[var(--text-muted)]">{d.dk.slice(5)}</span>
+                  <span className="text-[var(--text)] font-medium">{d.waterMl} ml</span>
+                  <span className="text-[var(--text)] font-medium">{d.proteinG}g P</span>
+                  <span className="text-[var(--text-muted)] text-right">
+                    {d.sleepMin > 0 ? formatDurationMinutes(d.sleepMin) : '—'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      )}
 
-            <div className="grid grid-cols-1 gap-2.5">
+      {/* 2. STATS (Radar + Neutral Stat List) */}
+      {activeTab === 'stats' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <Card className="flex flex-col items-center justify-center">
+            <SectionHeader title="10-Stat Radar" className="w-full mb-2" />
+            <StatRadar stats={profile.stats} size={310} />
+          </Card>
+
+          <Card className="space-y-3">
+            <SectionHeader title="Attributes" meta="1–100 scale" />
+            <div className="space-y-2">
               {STAT_INFO.map(s => {
                 const val = Math.round(profile.stats[s.key] || 10);
                 return (
                   <div
                     key={s.key}
-                    className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between"
+                    style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+                    className="p-3 rounded-[12px] border space-y-1.5"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl p-1.5 rounded-lg bg-slate-900 border border-slate-800">
-                        {s.icon}
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-bold text-white">{s.label}</h4>
-                          <span className={`text-[11px] font-black ${s.color}`}>{val}/100</span>
-                        </div>
-                        <p className="text-[10px] text-slate-400">{s.desc}</p>
-                      </div>
+                    <div className="flex items-center justify-between text-[14px]">
+                      <span className="font-medium text-[var(--text)]">{s.label}</span>
+                      <span className="font-semibold text-[var(--accent)] tabular-nums">{val}/100</span>
                     </div>
-
-                    <div className="w-24 h-2 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
-                      <div
-                        className="h-full bg-cyan-400 rounded-full"
-                        style={{ width: `${Math.min(100, val)}%` }}
-                      />
-                    </div>
+                    <ProgressBar value={val} max={100} height="sm" />
                   </div>
                 );
               })}
             </div>
-          </div>
-
-          {/* 365-Day Annual Consistency Grid */}
-          <ConsistencyHeatmap
-            transactions={storage.getXPTransactions()}
-            currentStreak={profile.currentStreak}
-          />
+          </Card>
         </div>
       )}
 
-      {/* 2. ACHIEVEMENTS */}
-      {activeTab === 'achievements' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {achievements.map(ach => {
-            const percent = Math.min(100, Math.round((ach.progress / ach.maxProgress) * 100));
-            return (
-              <div
-                key={ach.id}
-                className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
-                  ach.isUnlocked
-                    ? 'bg-slate-900/90 border-amber-500/40 shadow-sm shadow-amber-500/10'
-                    : 'bg-slate-900/50 border-slate-800/80 opacity-60'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="p-2 rounded-xl bg-slate-950 border border-slate-800 text-amber-400">
-                      <Trophy className={`w-5 h-5 ${ach.isUnlocked ? 'text-amber-400' : 'text-slate-600'}`} />
-                    </span>
-                    <span
-                      className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                        ach.isUnlocked
-                          ? 'bg-amber-950 text-amber-300 border border-amber-500/30'
-                          : 'bg-slate-950 text-slate-500'
-                      }`}
-                    >
-                      +{ach.xpReward} XP
-                    </span>
-                  </div>
+      {/* 3. HISTORY & WEEKLY REVIEW */}
+      {activeTab === 'history' && (
+        <div className="space-y-4">
+          <Card>
+            <ConsistencyHeatmap transactions={transactions} currentStreak={profile.currentStreak} />
+          </Card>
 
-                  <h4 className="text-sm font-bold text-white mb-1">{ach.name}</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed mb-3">
-                    {ach.description}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-[10px] text-slate-400 mb-1">
-                    <span>Progress</span>
-                    <span>{ach.progress} / {ach.maxProgress}</span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-amber-400 rounded-full transition-all duration-500"
-                      style={{ width: `${percent}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* 3. WEEKLY REVIEW & JOURNAL */}
-      {activeTab === 'weekly' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Review Input Card */}
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider mb-2">
-              Weekly Debrief Journal
-            </h3>
-            <p className="text-xs text-slate-400 mb-4">
-              Step back once a week. Reflecting on skipped items and proud milestones builds self-compassion.
-            </p>
-
-            <form onSubmit={handleSaveWeeklyReview} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-cyan-300 mb-1">
-                  1. What improved this week?
-                </label>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="space-y-3">
+              <SectionHeader title="Weekly reflection" />
+              <form onSubmit={handleSaveWeeklyReview} className="space-y-3">
                 <textarea
                   required
                   rows={2}
-                  placeholder="e.g. Woke up on time 4 days, finished calculus chapter..."
+                  placeholder="What improved this week?"
                   value={improvedNote}
                   onChange={e => setImprovedNote(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-white resize-none"
+                  style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                  className="w-full p-3 rounded-[12px] border text-[15px] resize-none"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-purple-300 mb-1">
-                  2. What should I improve next week?
-                </label>
                 <textarea
                   required
                   rows={2}
-                  placeholder="e.g. Stop doomscrolling before sleep, do morning stretching..."
+                  placeholder="What to improve next week?"
                   value={improveNextWeekNote}
                   onChange={e => setImproveNextWeekNote(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 focus:border-purple-500 focus:outline-none text-white resize-none"
+                  style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                  className="w-full p-3 rounded-[12px] border text-[15px] resize-none"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-orange-300 mb-1">
-                  3. What did I skip? (No guilt, just awareness)
-                </label>
                 <textarea
                   rows={2}
-                  placeholder="e.g. Skipped Thursday workout because of fatigue..."
+                  placeholder="What did I skip? (No guilt)"
                   value={skippedNote}
                   onChange={e => setSkippedNote(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 focus:border-orange-500 focus:outline-none text-white resize-none"
+                  style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                  className="w-full p-3 rounded-[12px] border text-[15px] resize-none"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-emerald-300 mb-1">
-                  4. What am I proud of?
-                </label>
                 <textarea
                   required
                   rows={2}
-                  placeholder="e.g. Spoke up in seminar and remained calm under pressure..."
+                  placeholder="What am I proud of?"
                   value={proudOfNote}
                   onChange={e => setProudOfNote(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none text-white resize-none"
+                  style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                  className="w-full p-3 rounded-[12px] border text-[15px] resize-none"
                 />
-              </div>
+                <Button type="submit" variant="primary" fullWidth>
+                  <Check className="w-4 h-4" /> Save review (+50 XP)
+                </Button>
+              </form>
+            </Card>
 
-              <button
-                type="submit"
-                className="w-full py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20 flex items-center justify-center gap-1.5 transition-all"
-              >
-                <Check className="w-4 h-4 stroke-[3]" /> SAVE REVIEW & EARN +50 XP
-              </button>
-            </form>
-          </div>
-
-          {/* Past Reviews List */}
-          <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
-              Past Weekly Reviews ({weeklyReviews.length})
-            </h3>
-
-            {weeklyReviews.length === 0 ? (
-              <p className="text-xs text-slate-400 py-6 text-center">
-                No past reviews yet. Submit your first weekly reflection!
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {weeklyReviews.map(rev => (
-                  <div
-                    key={rev.id}
-                    className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs"
-                  >
-                    <div className="flex justify-between font-bold text-slate-400 border-b border-slate-800 pb-1.5">
-                      <span>Week of {rev.weekStartDate}</span>
-                      <span className="text-cyan-400">+{rev.xpEarned} XP</span>
+            <Card className="space-y-3">
+              <SectionHeader title="Past reviews" meta={`${weeklyReviews.length}`} />
+              {weeklyReviews.length === 0 ? (
+                <p className="text-[14px] text-[var(--text-muted)]">No weekly reviews saved yet.</p>
+              ) : (
+                <div className="space-y-2.5 max-h-96 overflow-y-auto">
+                  {weeklyReviews.map(rev => (
+                    <div
+                      key={rev.id}
+                      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+                      className="p-3.5 rounded-[12px] border space-y-1 text-[14px]"
+                    >
+                      <div className="flex justify-between font-semibold text-[var(--text)]">
+                        <span>Week of {rev.weekStartDate}</span>
+                        <span className="text-[var(--accent)] tabular-nums">+{rev.xpEarned} XP</span>
+                      </div>
+                      <p className="text-[var(--text-muted)]">{rev.improvedNote}</p>
+                      <p className="text-[var(--text)]">{rev.proudOfNote}</p>
                     </div>
-                    <p><strong className="text-cyan-300">Improved:</strong> {rev.improvedNote}</p>
-                    <p><strong className="text-purple-300">Next Focus:</strong> {rev.improveNextWeekNote}</p>
-                    {rev.skippedNote && (
-                      <p><strong className="text-orange-300">Skipped:</strong> {rev.skippedNote}</p>
-                    )}
-                    <p><strong className="text-emerald-300">Proud of:</strong> {rev.proudOfNote}</p>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </Card>
           </div>
         </div>
       )}
-    </div>
+
+      {/* 4. ACHIEVEMENTS */}
+      {activeTab === 'achievements' && (
+        <Card className="space-y-3">
+          <SectionHeader title="Achievements" meta={`${unlockedCount} of ${achievements.length}`} />
+          <div className="space-y-2">
+            {achievements.map(ach => (
+              <ListRow
+                key={ach.id}
+                icon={ach.isUnlocked ? <Trophy className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
+                title={ach.name}
+                detail={`${ach.description} · ${ach.progress}/${ach.maxProgress}`}
+                trailing={<StatusChip status={ach.isUnlocked ? 'done' : ach.progress > 0 ? 'in_progress' : 'not_started'} />}
+              />
+            ))}
+          </div>
+        </Card>
+      )}
+    </Screen>
   );
 };

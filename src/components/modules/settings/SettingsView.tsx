@@ -21,6 +21,7 @@ import { storage } from '../../../services/storageService';
 import { sounds } from '../../../services/soundEffects';
 import { gistSync } from '../../../services/githubGistSyncService';
 import { THEME_OPTIONS, AppThemeType } from '../../common/ThemePickerModal';
+import { getLocalDateKey } from '../../../utils/dateUtils';
 
 interface SettingsViewProps {
   profile: UserProfile;
@@ -75,7 +76,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `levelup_backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `levelup_backup_${getLocalDateKey()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setJsonStatus({ type: 'success', message: 'Full RPG JSON Backup exported successfully!' });
@@ -132,7 +133,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `levelup_exercises_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `levelup_exercises_${getLocalDateKey()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setJsonStatus({ type: 'success', message: 'Exercises JSON exported!' });

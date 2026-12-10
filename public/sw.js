@@ -1,4 +1,4 @@
-const CACHE_NAME = 'levelup-cache-v3';
+const CACHE_NAME = 'levelup-cache-v4';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -49,6 +49,18 @@ self.addEventListener('message', event => {
   if (event.data && event.data.action === 'clearCache') {
     caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k))));
   }
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+      if (clients.length > 0) {
+        return clients[0].focus();
+      }
+      return self.clients.openWindow('/');
+    })
+  );
 });
 
 self.addEventListener('fetch', event => {

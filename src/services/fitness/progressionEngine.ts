@@ -9,6 +9,7 @@ import {
   CompletedSetData
 } from './fitnessTypes';
 import { getExerciseById, CENTRAL_EXERCISE_REGISTRY } from './exerciseRegistry';
+import { getLocalDateKey } from '../../utils/dateUtils';
 
 // =========================================================================
 // 12-MONTH 6-PHASE ROADMAP DEFINITION
@@ -536,7 +537,7 @@ export function evaluateExercisePerformance(
 ): EvaluationResult {
   const exercise = getExerciseById(exerciseId);
   const nextState: ExerciseProgressionState = { ...currentState };
-  nextState.lastTrainedDate = new Date().toISOString().split('T')[0];
+  nextState.lastTrainedDate = getLocalDateKey();
 
   const totalSetsCompleted = sets.filter(s => s.completed).length;
   const minRepsAchieved = Math.min(...sets.map(s => s.actualReps));

@@ -18,8 +18,15 @@ import confetti from 'canvas-confetti';
 import { sounds } from '../../../services/soundEffects';
 import { haptics } from '../../../services/hapticFeedback';
 
+interface WakeModeConfig {
+  difficulty: number;
+  durationSeconds: number;
+  onStageResult: (passed: boolean, mistakes: number) => void;
+}
+
 interface StroopTestProps {
   onAwardXP: (amount: number, description: string, stat: 'reflex' | 'awareness' | 'recovery') => void;
+  wakeMode?: WakeModeConfig;
 }
 
 interface ColorOption {
@@ -44,9 +51,11 @@ interface TrialRecord {
   correct: boolean;
 }
 
-export const StroopTest: React.FC<StroopTestProps> = ({ onAwardXP }) => {
+export const StroopTest: React.FC<StroopTestProps> = ({ onAwardXP, wakeMode }) => {
   const [gameState, setGameState] = useState<'idle' | 'running' | 'completed'>('idle');
-  const [secondsLeft, setSecondsLeft] = useState<number>(30);
+  const [secondsLeft, setSecondsLeft] = useState<number>(wakeMode?.durationSeconds ?? 30);
+  const wakeTargetScore = wakeMode ? 8 + wakeMode.difficulty * 3 : 0;
+  const wakeDoneRef = useRef<boolean>(false);
   const [currentWord, setCurrentWord] = useState<string>('RED');
   const [currentColor, setCurrentColor] = useState<ColorOption>(COLOR_OPTIONS[1]); // e.g. blue color
   const [score, setScore] = useState<number>(0);
@@ -86,8 +95,9 @@ export const StroopTest: React.FC<StroopTestProps> = ({ onAwardXP }) => {
 
   const handleStartGame = () => {
     sounds.playClick();
+    wakeDoneRef.current = false;
     setGameState('running');
-    setSecondsLeft(30);
+    setSecondsLeft(wakeMode?.durationSeconds ?? 30);
     setScore(0);
     setTotalAttempts(0);
     setStreak(0);
@@ -119,6 +129,16 @@ export const StroopTest: React.FC<StroopTestProps> = ({ onAwardXP }) => {
     setGameState('completed');
     sounds.playTimerDone();
 
+    if (wakeMode) {
+      if (!wakeDoneRef.current) {
+        wakeDoneRef.current = true;
+        const mistakes = trials.filter(t => !t.correct).length;
+        const passed = score >= wakeTargetScore;
+        wakeMode.onStageResult(passed, mistakes);
+      }
+      return;
+    }
+
     setScore(currentScore => {
       if (currentScore > bestScore) {
         setBestScore(currentScore);
@@ -149,7 +169,14 @@ export const StroopTest: React.FC<StroopTestProps> = ({ onAwardXP }) => {
       sounds.playClick();
       haptics.light();
       setFeedback('correct');
-      setScore(s => s + 1);
+      const nextScore = score + 1;
+      setScore(nextScore);
+      if (wakeMode && nextScore >= wakeTargetScore && !wakeDoneRef.current) {
+        wakeDoneRef.current = true;
+        const mistakes = trials.filter(t => !t.correct).length;
+        wakeMode.onStageResult(true, mistakes);
+        return;
+      }
       setStreak(st => {
         const next = st + 1;
         setMaxStreak(m => Math.max(m, next));
@@ -160,6 +187,9 @@ export const StroopTest: React.FC<StroopTestProps> = ({ onAwardXP }) => {
       haptics.alert();
       setFeedback('wrong');
       setStreak(0);
+      if (wakeMode) {
+        setSecondsLeft(prev => Math.max(0, prev - 4));
+      }
     }
 
     setTimeout(() => {

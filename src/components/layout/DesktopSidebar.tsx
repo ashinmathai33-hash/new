@@ -1,19 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  Home,
-  Calendar,
-  Dumbbell,
-  Brain,
-  Target,
-  MessageSquare,
-  BookOpen,
-  FileText,
-  Bell,
   BarChart2,
-  CalendarDays,
-  Settings,
-  Shield,
-  Sparkles
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Dumbbell,
+  HeartPulse,
+  Home,
+  LayoutGrid
 } from 'lucide-react';
 import { sounds } from '../../services/soundEffects';
 import { BrandLogo } from '../common/BrandLogo';
@@ -21,82 +15,108 @@ import { BrandLogo } from '../common/BrandLogo';
 interface DesktopSidebarProps {
   currentTab: string;
   onSelectTab: (tab: string) => void;
+  attentionDots?: Partial<Record<string, boolean>>;
 }
 
-const NAV_ITEMS = [
-  { id: 'today', label: 'Today', icon: Home, highlight: true },
-  { id: 'timetable', label: 'Schedule', icon: Calendar },
+const SIDEBAR_ITEMS = [
+  { id: 'today', label: 'Today', icon: Home },
+  { id: 'schedule', label: 'Schedule', icon: Calendar },
   { id: 'train', label: 'Train', icon: Dumbbell },
-  { id: 'focus', label: 'Focus', icon: Brain },
-  { id: 'quests', label: 'Quests', icon: Target },
-  { id: 'confidence', label: 'Confidence', icon: MessageSquare },
-  { id: 'skills', label: 'Skills', icon: BookOpen },
-  { id: 'notes', label: 'Notes', icon: FileText },
-  { id: 'reminders', label: 'Reminders', icon: Bell },
-  { id: 'progress', label: 'Progress & Stats', icon: BarChart2 },
-  { id: 'calendar', label: 'Calendar', icon: CalendarDays },
-  { id: 'settings', label: 'Settings & JSON', icon: Settings }
+  { id: 'health', label: 'Health', icon: HeartPulse },
+  { id: 'progress', label: 'Progress', icon: BarChart2 },
+  { id: 'more', label: 'More', icon: LayoutGrid }
 ];
 
-export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ currentTab, onSelectTab }) => {
-  const handleNav = (tabId: string) => {
-    sounds.playClick();
-    onSelectTab(tabId);
-  };
+const MORE_SUB_TABS = ['quests', 'focus', 'skills', 'confidence', 'notes', 'calendar', 'settings', 'ui_preview'];
+
+export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
+  currentTab,
+  onSelectTab,
+  attentionDots
+}) => {
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <aside className="hidden md:flex flex-col w-64 shrink-0 border-r border-slate-800/80 bg-slate-950/70 backdrop-blur-md p-4 min-h-[calc(100vh-57px)]">
-      {/* Brand Header */}
-      <div className="flex items-center gap-2.5 px-3 py-2 mb-4 rounded-xl bg-slate-900/60 border border-slate-800/80">
-        <BrandLogo size="md" />
-        <div>
-          <h1 className="text-sm font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
-            LEVEL UP
-          </h1>
-          <p className="text-[10px] font-bold text-slate-400 tracking-wider">
-            BETTER ME RPG
-          </p>
+    <aside
+      aria-label="Sidebar navigation"
+      style={{
+        backgroundColor: 'var(--surface)',
+        borderColor: 'var(--border)'
+      }}
+      className={`hidden md:flex flex-col shrink-0 border-r min-h-[calc(100vh-56px)] p-3 transition-all ${
+        collapsed ? 'w-[76px]' : 'w-60'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2 px-1.5 py-2 mb-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <BrandLogo size="sm" />
+          {!collapsed && (
+            <div className="min-w-0">
+              <p className="text-[15px] font-semibold text-[var(--text)] leading-tight truncate">
+                Level Up
+              </p>
+              <p className="text-[12px] text-[var(--text-muted)] truncate">Better Me</p>
+            </div>
+          )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setCollapsed(c => !c)}
+          className="min-h-[36px] min-w-[36px] rounded-[10px] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--elevated)]"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        </button>
       </div>
 
-      {/* Navigation List */}
       <nav className="flex-1 space-y-1">
-        {NAV_ITEMS.map(item => {
+        {SIDEBAR_ITEMS.map(item => {
           const Icon = item.icon;
-          const isActive = currentTab === item.id;
+          const isActive =
+            currentTab === item.id ||
+            (item.id === 'schedule' && currentTab === 'timetable') ||
+            (item.id === 'more' && MORE_SUB_TABS.includes(currentTab));
+          const hasDot = Boolean(attentionDots?.[item.id]);
+
           return (
             <button
               key={item.id}
-              onClick={() => handleNav(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left group ${
+              type="button"
+              onClick={() => {
+                sounds.playClick();
+                onSelectTab(item.id);
+              }}
+              style={
                 isActive
-                  ? 'bg-gradient-to-r from-cyan-500/15 to-purple-500/10 text-cyan-300 border border-cyan-500/40 shadow-sm shadow-cyan-500/10'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80'
+                  ? {
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent)',
+                      borderColor: 'var(--accent)'
+                    }
+                  : {
+                      backgroundColor: 'transparent',
+                      color: 'var(--text-muted)',
+                      borderColor: 'transparent'
+                    }
+              }
+              className={`w-full min-h-[46px] flex items-center gap-3 px-3 rounded-[12px] border text-[14px] font-medium transition-colors ${
+                collapsed ? 'justify-center' : 'text-left'
               }`}
+              title={collapsed ? item.label : undefined}
             >
-              <Icon
-                className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                  isActive ? 'text-cyan-400' : 'text-slate-500 group-hover:text-slate-300'
-                }`}
-              />
-              <span className="flex-1">{item.label}</span>
-              {isActive && (
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-sm shadow-cyan-400" />
+              <Icon className="w-5 h-5 shrink-0 stroke-[2]" />
+              {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+              {!collapsed && hasDot && !isActive && (
+                <span
+                  style={{ backgroundColor: 'var(--accent)' }}
+                  className="w-2 h-2 rounded-full shrink-0"
+                />
               )}
             </button>
           );
         })}
       </nav>
-
-      {/* Motivational Footer Card */}
-      <div className="p-3 mt-4 rounded-xl bg-gradient-to-b from-slate-900/80 to-slate-950 border border-slate-800 text-[11px] text-slate-400">
-        <p className="font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-          <Shield className="w-3.5 h-3.5 text-cyan-400" /> Real-Life RPG Rule
-        </p>
-        <p className="italic text-[10px] leading-relaxed">
-          "Small progress every day. Complete today's quests. Build better habits. Level up your real life."
-        </p>
-      </div>
     </aside>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Flame, Calendar, Sparkles } from 'lucide-react';
 import { XPTransaction } from '../../types';
+import { getLocalDateKey } from '../../utils/dateUtils';
 
 interface ConsistencyHeatmapProps {
   transactions: XPTransaction[];
@@ -46,7 +47,7 @@ export const ConsistencyHeatmap: React.FC<ConsistencyHeatmapProps> = ({
     for (let i = 363; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = getLocalDateKey(d);
       const record = xpByDate.get(dateStr);
       const xp = record ? record.xp : 0;
       const count = record ? record.count : 0;

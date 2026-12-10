@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { AtomicHabit, StatType } from '../../../types';
 import { storage } from '../../../services/storageService';
+import { getLocalDateKey } from '../../../utils/dateUtils';
 import { sounds } from '../../../services/soundEffects';
 import { haptics } from '../../../services/hapticFeedback';
 
@@ -58,15 +59,16 @@ export const AtomicHabitsTracker: React.FC<AtomicHabitsTrackerProps> = ({ onAwar
     setHabits(storage.getAtomicHabits());
   }, []);
 
-  const todayKey = new Date().toISOString().split('T')[0];
+  const todayKey = getLocalDateKey();
 
   // Generate the last 7 calendar days (ending with today)
   const past7Days = React.useMemo(() => {
     const days: { dateStr: string; label: string; isToday: boolean }[] = [];
     const DAY_NAMES = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
     for (let i = 6; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 86400000);
-      const dateStr = d.toISOString().split('T')[0];
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = getLocalDateKey(d);
       days.push({
         dateStr,
         label: DAY_NAMES[d.getDay()],

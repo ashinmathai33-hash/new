@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { DailyQuest, XPTransaction, StatType } from '../../../types';
 import { sounds } from '../../../services/soundEffects';
+import { getLocalDateKey } from '../../../utils/dateUtils';
 
 interface QuestsModuleProps {
   dailyQuests: DailyQuest[];
@@ -66,7 +67,7 @@ export const QuestsModule: React.FC<QuestsModuleProps> = ({
     if (!questTitle.trim()) return;
 
     sounds.playQuestComplete();
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getLocalDateKey();
 
     if (editingQuest) {
       const updated = dailyQuests.map(q =>

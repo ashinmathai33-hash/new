@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Reminder } from '../../../types';
 import { sounds } from '../../../services/soundEffects';
+import { getLocalDateKey } from '../../../utils/dateUtils';
 
 interface RemindersModuleProps {
   reminders: Reminder[];
@@ -27,7 +28,7 @@ export const RemindersModule: React.FC<RemindersModuleProps> = ({
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [title, setTitle] = useState('');
-  const [dueDate, setDueDate] = useState(new Date().toISOString().split('T')[0]);
+  const [dueDate, setDueDate] = useState(() => getLocalDateKey());
   const [dueTime, setDueTime] = useState('18:00');
   const [recurringType, setRecurringType] = useState<'none' | 'daily' | 'weekly'>('none');
   const [notes, setNotes] = useState('');

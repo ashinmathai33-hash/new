@@ -22,6 +22,7 @@ import { Skill, SkillSession, StatType } from '../../../types';
 import { storage, SKILL_BLUEPRINTS, SkillBlueprint } from '../../../services/storageService';
 import { sounds } from '../../../services/soundEffects';
 import { getRequiredSkillXP } from '../../../services/rpgEngine';
+import { getLocalDateKey } from '../../../utils/dateUtils';
 
 interface SkillsModuleProps {
   skills: Skill[];
@@ -244,7 +245,7 @@ export const SkillsModule: React.FC<SkillsModuleProps> = ({
 
     const practicedMins = Math.max(1, Math.round(completedSeconds / 60));
     const xp = Math.min(75, Math.max(10, Math.round(practicedMins * 1.5)));
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateKey();
 
     // Infinite scaling calculation
     let nextLevel = activeTimerSkill.level;

@@ -1,947 +1,547 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Sparkles,
-  Flame,
-  CheckCircle2,
-  Circle,
-  Calendar,
-  Dumbbell,
-  Brain,
-  MessageSquare,
+  AlarmClock,
   ArrowRight,
-  Clock,
-  ChevronRight,
-  ShieldAlert,
-  Zap,
+  BedDouble,
   Check,
-  BookOpen,
-  Plus,
-  Grid,
-  Trophy,
-  Compass,
+  ChevronDown,
+  ChevronUp,
   Droplets,
+  Dumbbell,
+  Eye,
+  EyeOff,
+  FileText,
   Moon,
-  BatteryCharging,
-  Heart,
-  Wind
+  Plus,
+  Utensils
 } from 'lucide-react';
 import {
-  UserProfile,
-  DailyQuest,
-  TimetableEvent,
-  ConfidenceQuest,
-  Exercise,
   AppSettings,
-  StatType
+  ConfidenceQuest,
+  DailyProtocolsState,
+  DailyQuest,
+  Exercise,
+  HydrationState,
+  NutritionLogEntry,
+  StatType,
+  TimetableEvent,
+  UserProfile
 } from '../../../types';
 import { sounds } from '../../../services/soundEffects';
 import { storage } from '../../../services/storageService';
-import { GuidedBreathworkModal } from '../../common/GuidedBreathworkModal';
-import { HydrationCard } from '../habits/HydrationCard';
-import { AtomicHabitsTracker } from '../habits/AtomicHabitsTracker';
-import { DailyProtocolsCard } from '../habits/DailyProtocolsCard';
+import { computeNextAction } from '../../../services/today/nextActionEngine';
+import {
+  buildTodayChecklist,
+  buildUnifiedTodayLog,
+  DayBucket,
+  getLast7DaysActivity,
+  TodayChecklistEntry
+} from '../../../services/today/todayChecklistEngine';
+import { getLocalDateKey } from '../../../utils/dateUtils';
+import {
+  BottomSheet,
+  Button,
+  Card,
+  ChecklistItem,
+  EmptyState,
+  ListRow,
+  ProgressBar,
+  Screen,
+  SectionHeader,
+  StatusChip
+} from '../../../ui';
 
 interface DashboardViewProps {
   profile: UserProfile;
   dailyQuests: DailyQuest[];
   onToggleQuest: (questId: string) => void;
   todayEvents: TimetableEvent[];
+  onToggleTimetableEvent?: (eventId: string) => void;
   activeTemplateName: string;
   confidenceQuest: ConfidenceQuest | null;
   exercises: Exercise[];
   onNavigate: (tab: string, subTab?: string) => void;
   settings: AppSettings;
+  onUpdateSettings?: (settings: AppSettings) => void;
   onAwardXP?: (amount: number, description: string, stat: StatType) => void;
+  onStartBedsideMode?: () => void;
+  onOpenQuickNote?: () => void;
+  onPushUndoToast?: (title: string, description: string, undo: () => void) => void;
+  activeAlarmState?: {
+    isRinging: boolean;
+    inWakeWindow: boolean;
+    pendingCheckIn: boolean;
+    alarmLabel?: string;
+  };
 }
-
-const toSeconds = (timeStr: string): number => {
-  if (!timeStr) return 0;
-  const [h, m] = timeStr.split(':').map(Number);
-  return (h || 0) * 3600 + (m || 0) * 60;
-};
-
-// Format remaining seconds into precise countdown (e.g. "4 min 10sec left")
-const formatPreciseCountdown = (totalSeconds: number, suffix: string = ' left'): string => {
-  if (totalSeconds <= 0) return `0sec${suffix}`;
-  const hours = Math.floor(totalSeconds / 3600);
-  const mins = Math.floor((totalSeconds % 3600) / 60);
-  const secs = totalSeconds % 60;
-  if (hours > 0) {
-    return `${hours}h ${mins} min ${secs}sec${suffix}`;
-  }
-  if (mins > 0) {
-    return `${mins} min ${secs}sec${suffix}`;
-  }
-  return `${secs}sec${suffix}`;
-};
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   profile,
   dailyQuests,
   onToggleQuest,
   todayEvents,
+  onToggleTimetableEvent,
   activeTemplateName,
-  confidenceQuest,
   onNavigate,
-  onAwardXP
+  settings,
+  onUpdateSettings,
+  onAwardXP,
+  onStartBedsideMode,
+  onOpenQuickNote,
+  onPushUndoToast,
+  activeAlarmState
 }) => {
-  const [xpAnimId, setXpAnimId] = useState<string | null>(null);
-  const [isBreathworkOpen, setIsBreathworkOpen] = useState(false);
-
-  // Daily Reading Habit State
-  const readingQuest = dailyQuests.find(q => q.id === 'dq_reading' || q.title.toLowerCase().includes('reading'));
-  const todayKey = new Date().toISOString().split('T')[0];
-  const [readingPages, setReadingPages] = useState<number>(() => {
-    const saved = localStorage.getItem(`levelup_reading_pages_${todayKey}`);
-    return saved ? parseInt(saved, 10) : 0;
-  });
-  const [readingBook, setReadingBook] = useState<string>(() => {
-    return localStorage.getItem('levelup_reading_book') || 'Atomic Habits / Non-Fiction';
-  });
-  const [isEditingBook, setIsEditingBook] = useState(false);
-
-  const targetPages = 20;
-  const readingProgress = Math.min(100, Math.round((readingPages / targetPages) * 100));
-
-  const handleQuestCheck = (quest: DailyQuest) => {
-    if (!quest.isCompleted) {
-      setXpAnimId(quest.id);
-      setTimeout(() => setXpAnimId(null), 1000);
-    }
-    onToggleQuest(quest.id);
-  };
-
-  const handleAddPages = (delta: number) => {
-    sounds.playClick();
-    const newPages = Math.max(0, readingPages + delta);
-    setReadingPages(newPages);
-    localStorage.setItem(`levelup_reading_pages_${todayKey}`, String(newPages));
-
-    // If reaching or passing target and quest is not completed, auto complete
-    if (newPages >= targetPages && readingQuest && !readingQuest.isCompleted) {
-      handleQuestCheck(readingQuest);
-    }
-  };
-
-  const handleSaveBookTitle = (title: string) => {
-    const trimmed = title.trim();
-    if (trimmed) {
-      setReadingBook(trimmed);
-      localStorage.setItem('levelup_reading_book', trimmed);
-    }
-    setIsEditingBook(false);
-  };
-
-  // Morning Sleep & Daily Readiness State
-  const [sleepHours, setSleepHours] = useState<number>(() => {
-    const saved = localStorage.getItem(`levelup_sleep_hours_${todayKey}`);
-    return saved ? parseFloat(saved) : 7.5;
-  });
-  const [sleepQuality, setSleepQuality] = useState<'restful' | 'fair' | 'poor'>(() => {
-    const saved = localStorage.getItem(`levelup_sleep_quality_${todayKey}`);
-    return (saved as any) || 'restful';
-  });
-
-  const handleUpdateSleep = (hours: number, quality: 'restful' | 'fair' | 'poor') => {
-    sounds.playClick();
-    setSleepHours(hours);
-    setSleepQuality(quality);
-    localStorage.setItem(`levelup_sleep_hours_${todayKey}`, String(hours));
-    localStorage.setItem(`levelup_sleep_quality_${todayKey}`, quality);
-  };
-
-  const readinessScore = React.useMemo(() => {
-    let score = Math.round((sleepHours / 8) * 75);
-    if (sleepQuality === 'restful') score += 25;
-    else if (sleepQuality === 'fair') score += 15;
-    else score += 5;
-    return Math.min(100, Math.max(30, score));
-  }, [sleepHours, sleepQuality]);
-
-  const completedQuestsCount = dailyQuests.filter(q => q.isCompleted).length;
-  const totalQuestsCount = dailyQuests.length;
-  const questPercent = totalQuestsCount > 0 ? Math.round((completedQuestsCount / totalQuestsCount) * 100) : 0;
-
-  // Real-time device clock (ticking every 1s for live countdowns e.g. "4 min 10sec left")
   const [now, setNow] = useState<Date>(() => new Date());
+  const [hydration, setHydration] = useState<HydrationState>(() => storage.getHydrationState());
+  const [protocols, setProtocols] = useState<DailyProtocolsState>(() => storage.getDailyProtocols());
+  const [nutritionLogsAll] = useState<NutritionLogEntry[]>(() => storage.getNutritionLogs());
+  const [showDoneList, setShowDoneList] = useState(false);
+  const [showTodayLog, setShowTodayLog] = useState(false);
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
+    const t = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(t);
   }, []);
 
-  const currentHour = now.getHours();
-  const currentMin = now.getMinutes();
-  const currentSec = now.getSeconds();
-  const nowTotalSeconds = currentHour * 3600 + currentMin * 60 + currentSec;
-  const currentTimeStr = `${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}`;
+  const todayKey = getLocalDateKey(now);
+  const alarms = storage.getAlarms();
+  const nextAlarm = alarms.find(a => a.enabled) || alarms[0];
+  const todayNutritionLogs = nutritionLogsAll.filter(l => l.date === todayKey);
+  const totalProteinToday = todayNutritionLogs.reduce((sum, l) => sum + l.totalProteinGrams, 0);
+  const proteinTarget = settings.proteinGoalGrams || storage.getNutritionSettings().proteinTargetGrams || 70;
+  const fitnessProfile = storage.getFitnessProfile();
+  const workoutDoneToday = fitnessProfile.lastWorkoutDate === todayKey;
+  const todayRecovery = storage.getRecoveryCheckIns().find(r => r.date === todayKey);
 
-  // Find active or upcoming timetable event (second-accurate)
-  const currentEvent = todayEvents.find(e => {
-    const startSec = toSeconds(e.startTime);
-    let endSec = toSeconds(e.endTime);
-    if (endSec < startSec) endSec += 86400; // handle crossover past midnight
-    let cur = nowTotalSeconds;
-    if (endSec > 86400 && cur < startSec) cur += 86400;
-    return startSec <= cur && cur < endSec;
+  const nextAction = computeNextAction({
+    now,
+    profile,
+    todayEvents,
+    hydration,
+    todayNutritionLogs,
+    todayRecovery,
+    workoutDoneToday,
+    alarms,
+    activeAlarmState
   });
-  const nextEvent = todayEvents.find(e => toSeconds(e.startTime) > nowTotalSeconds && !e.isCompleted);
 
-  // 🚀 Progressive Disclosure: Compute context-aware single "Next Action"
-  const primaryNextAction = React.useMemo(() => {
-    // 1. If active timetable event right now
-    if (currentEvent) {
-      return {
-        badge: 'ACTIVE TIMETABLE BLOCK',
-        badgeColor: 'bg-cyan-950 text-cyan-300 border-cyan-500/30',
-        title: currentEvent.title,
-        desc: `Scheduled for ${currentEvent.startTime} - ${currentEvent.endTime}. Lock in for deep work.`,
-        actionLabel: 'START DEEP FOCUS (25M)',
-        xp: '+25 XP',
-        icon: Brain,
-        onAction: () => onNavigate('focus')
-      };
+  const checklist = buildTodayChecklist(protocols, todayEvents, dailyQuests);
+  const doneItems = checklist.filter(i => i.completed);
+  const totalCount = checklist.length;
+  const doneCount = doneItems.length;
+
+  const minimalMode = Boolean(settings.minimalTodayMode);
+  const weekStrip = getLast7DaysActivity(storage.getXPTransactions(), todayKey);
+  const unifiedLog = buildUnifiedTodayLog(todayKey, hydration, nutritionLogsAll, checklist);
+
+  const formattedDate = now.toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short'
+  });
+
+  const toggleItem = (entry: TodayChecklistEntry, isUndo = false) => {
+    const wasCompleted = entry.completed;
+    if (entry.sourceType === 'quest') {
+      onToggleQuest(entry.sourceId);
+    } else if (entry.sourceType === 'timetable') {
+      onToggleTimetableEvent?.(entry.sourceId);
+    } else {
+      const side = entry.sourceType === 'protocol_morning' ? 'morning' : 'evening';
+      const { state, xpAwarded } = storage.toggleProtocolStep(side, entry.sourceId);
+      setProtocols({ ...state });
+      if (xpAwarded && onAwardXP) {
+        onAwardXP(xpAwarded, `${side === 'morning' ? 'Morning' : 'Evening'} steps complete`, side === 'morning' ? 'discipline' : 'recovery');
+      }
     }
-    // 2. If daily calisthenics workout has not been logged today
-    const fitnessProfile = storage.getFitnessProfile();
-    const today = new Date().toISOString().split('T')[0];
-    if (fitnessProfile.lastWorkoutDate !== today) {
-      return {
-        badge: 'BODYWEIGHT TRAINING RECOMMENDED',
-        badgeColor: 'bg-orange-950 text-orange-300 border-orange-500/30',
-        title: "Today's Calisthenics Routine",
-        desc: `Phase ${fitnessProfile.currentPhase} • Week ${fitnessProfile.currentWeek} (${fitnessProfile.environment.toUpperCase()} Mode). Autoregulated sets to build strength.`,
-        actionLabel: 'LAUNCH WORKOUT PLAYER',
-        xp: '+35 XP',
-        icon: Dumbbell,
-        onAction: () => onNavigate('train')
-      };
+
+    if (!wasCompleted && !isUndo) {
+      sounds.playQuestComplete();
+      try {
+        if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+          navigator.vibrate(15);
+        }
+      } catch {}
+      onPushUndoToast?.(
+        `Done: ${entry.title}`,
+        entry.xp ? `+${entry.xp} XP` : 'Moved to Done today',
+        () => toggleItem({ ...entry, completed: true }, true)
+      );
     }
-    // 3. If reading goal is not met
-    if (readingPages < targetPages) {
-      return {
-        badge: 'KNOWLEDGE & READING HABIT',
-        badgeColor: 'bg-blue-950 text-blue-300 border-blue-500/30',
-        title: `Read ${targetPages - readingPages} More Pages of "${readingBook}"`,
-        desc: 'Sharpen your mind and expand your vocabulary with 15 minutes of deliberate reading.',
-        actionLabel: 'LOG +5 PAGES NOW',
-        xp: '+20 XP',
-        icon: BookOpen,
-        onAction: () => handleAddPages(5)
-      };
+  };
+
+  const handleQuickWater = (ml: number) => {
+    sounds.playWaterDrop();
+    const { state, xpAwarded } = storage.addHydrationLog(ml, 'Today quick-add');
+    setHydration({ ...state });
+    if (xpAwarded) {
+      onAwardXP?.(xpAwarded, `Daily hydration goal reached (${state.targetMl} ml)`, 'recovery');
     }
-    // 4. If daily quests remain
-    const uncompletedQuest = dailyQuests.find(q => !q.isCompleted);
-    if (uncompletedQuest) {
-      return {
-        badge: 'DAILY QUEST READY',
-        badgeColor: 'bg-purple-950 text-purple-300 border-purple-500/30',
-        title: uncompletedQuest.title,
-        desc: uncompletedQuest.description || 'Complete this task to keep your streak shield charged.',
-        actionLabel: 'VIEW QUESTS',
-        xp: `+${uncompletedQuest.targetXp} XP`,
-        icon: CheckCircle2,
-        onAction: () => onNavigate('quests')
-      };
-    }
-    // 5. Evening or completed all
-    return {
-      badge: 'ALL ESSENTIALS COMPLETED',
-      badgeColor: 'bg-emerald-950 text-emerald-300 border-emerald-500/30',
-      title: 'Great Job! Rest & Recharge',
-      desc: 'You hit today’s targets. Take a walk, test your reflexes, or log sleep recovery.',
-      actionLabel: 'INSPECT PROGRESS & XP',
-      xp: 'STREAK SAFE',
-      icon: Sparkles,
-      onAction: () => onNavigate('progress')
-    };
-  }, [currentEvent, readingPages, readingBook, targetPages, dailyQuests]);
+    onPushUndoToast?.(`Logged ${ml} ml water`, `${state.currentMl} / ${state.targetMl} ml`, () => {
+      const firstId = state.logs?.[0]?.id;
+      if (firstId) {
+        setHydration({ ...storage.deleteHydrationLog(firstId) });
+      }
+    });
+  };
+
+  const buckets: { key: DayBucket; label: string }[] = [
+    { key: 'morning', label: 'Morning' },
+    { key: 'day', label: 'Day' },
+    { key: 'evening', label: 'Evening' }
+  ];
+
+  const waterTarget = hydration.targetMl || 2000;
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-300 pb-12">
-      {/* Top Banner: Real-Life Character Progression Status */}
-      <div className="relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/40 border border-cyan-500/30 shadow-xl shadow-cyan-950/20">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2 py-0.5 rounded text-[10px] font-black tracking-widest uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                ACTIVE STATUS
-              </span>
-              <span className="text-xs font-semibold text-slate-400">
-                Mode: <span className="text-white font-bold">{activeTemplateName}</span>
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Welcome back, <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">{profile.name}</span>
-            </h1>
-            <p className="text-xs text-slate-400 mt-1 max-w-xl leading-relaxed">
-              Every day you complete study, exercise, focus, and social challenges, you level up in reality.
-            </p>
+    <Screen>
+      {/* 1. Compact Progress Summary Row */}
+      <Card padding="md">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2 text-[14px] font-medium text-[var(--text)]">
+            <span>{formattedDate}</span>
+            <span className="text-[var(--text-muted)]">·</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('schedule')}
+              className="text-[13px] font-medium text-[var(--accent)] hover:underline"
+            >
+              {activeTemplateName}
+            </button>
           </div>
 
-          {/* Quick Progress Wheel Badge */}
-          <div className="flex items-center gap-4 bg-slate-950/60 border border-slate-800 p-3 rounded-2xl shrink-0">
-            <div className="relative flex items-center justify-center w-14 h-14">
-              <svg className="w-14 h-14 -rotate-90">
-                <circle
-                  cx="28"
-                  cy="28"
-                  r="23"
-                  className="stroke-slate-800"
-                  strokeWidth="5"
-                  fill="none"
-                />
-                <circle
-                  cx="28"
-                  cy="28"
-                  r="23"
-                  className="stroke-cyan-400 transition-all duration-700 ease-out"
-                  strokeWidth="5"
-                  fill="none"
-                  strokeDasharray={144.5}
-                  strokeDashoffset={144.5 - (144.5 * questPercent) / 100}
-                  strokeLinecap="round"
-                />
-              </svg>
-              <span className="absolute text-xs font-black text-white">{questPercent}%</span>
-            </div>
-            <div className="text-left">
-              <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                Daily Completion
-              </span>
-              <span className="text-sm font-extrabold text-white">
-                {completedQuestsCount} / {totalQuestsCount} Quests
-              </span>
-              <div className="text-[10px] text-cyan-400 font-semibold">
-                +{profile.todayXP} XP Gained Today
+          <div className="flex items-center gap-2">
+            <span className="text-[13px] font-semibold text-[var(--text)] tabular-nums">
+              {doneCount} of {totalCount} done
+            </span>
+            <button
+              type="button"
+              onClick={() => onUpdateSettings?.({ ...settings, minimalTodayMode: !minimalMode })}
+              className="min-h-[36px] px-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--bg)] text-[12px] font-medium text-[var(--text-muted)] flex items-center gap-1"
+              title="Toggle Minimal Mode"
+            >
+              {minimalMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span>{minimalMode ? 'Minimal' : 'Full'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsQuickAddOpen(true)}
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              className="min-h-[36px] min-w-[36px] px-2.5 rounded-[10px] text-[13px] font-semibold flex items-center gap-1"
+              aria-label="Quick add"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Add</span>
+            </button>
+          </div>
+        </div>
+
+        <ProgressBar value={doneCount} max={Math.max(1, totalCount)} tone={doneCount === totalCount ? 'success' : 'accent'} />
+
+        {/* 7-day check strip */}
+        {!minimalMode && (
+          <div className="grid grid-cols-7 gap-1.5 mt-3 pt-3 border-t border-[var(--border)]">
+            {weekStrip.map(day => (
+              <div key={day.dateKey} className="flex flex-col items-center gap-1">
+                <span className="text-[12px] text-[var(--text-muted)]">{day.label}</span>
+                <span
+                  style={{
+                    backgroundColor: day.active ? 'var(--success-soft)' : 'var(--elevated)',
+                    color: day.active ? 'var(--success)' : 'var(--text-muted)',
+                    borderColor: day.isToday ? 'var(--accent)' : 'transparent'
+                  }}
+                  className="w-7 h-7 rounded-full border flex items-center justify-center text-[12px] font-semibold"
+                >
+                  {day.active ? <Check className="w-3.5 h-3.5" /> : '·'}
+                </span>
               </div>
-            </div>
+            ))}
           </div>
-        </div>
-      </div>
+        )}
+      </Card>
 
-      {/* 🧭 1-TAP QUICK ACTION COMMAND HUB (Solves Mobile Feature Discovery) */}
-      <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2.5 shadow-md">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <Compass className="w-3.5 h-3.5 text-cyan-400" /> Quick Feature Hub
-          </span>
-          <span className="text-[10px] text-cyan-400 font-bold hidden xs:inline">
-            1-Tap Instant Launch
-          </span>
+      {/* 2. NEXT Action Card (1 item, 1 primary button) */}
+      <Card accentBorder padding="lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+              NEXT
+            </span>
+            <h2 className="text-[20px] font-semibold text-[var(--text)] leading-snug">
+              {nextAction.title}
+            </h2>
+            <p className="text-[14px] text-[var(--text-muted)]">{nextAction.subtitle}</p>
+          </div>
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => {
+              sounds.playClick();
+              onNavigate(nextAction.targetTab, nextAction.targetSubTab);
+            }}
+            className="shrink-0"
+          >
+            <span>{nextAction.ctaLabel}</span>
+            <ArrowRight className="w-4 h-4" />
+          </Button>
         </div>
+      </Card>
 
-        <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-8 gap-2">
-          {[
-            { id: 'workout', label: 'Workout', icon: Dumbbell, color: 'text-cyan-400', bg: 'bg-cyan-950/40 border-cyan-500/30', action: () => onNavigate('train', 'today') },
-            { id: 'schulte', label: 'Schulte', icon: Grid, color: 'text-purple-400', bg: 'bg-purple-950/40 border-purple-500/30', action: () => onNavigate('train', 'eyecare') },
-            { id: 'reflex', label: 'Reflex', icon: Zap, color: 'text-amber-400', bg: 'bg-amber-950/40 border-amber-500/30', action: () => onNavigate('train', 'reflex') },
-            { id: 'focus', label: 'Pomodoro', icon: Brain, color: 'text-blue-400', bg: 'bg-blue-950/40 border-blue-500/30', action: () => onNavigate('focus') },
-            { id: 'schedule', label: 'Schedule', icon: Calendar, color: 'text-emerald-400', bg: 'bg-emerald-950/40 border-emerald-500/30', action: () => onNavigate('timetable') },
-            { id: 'quests', label: 'Quests', icon: CheckCircle2, color: 'text-pink-400', bg: 'bg-pink-950/40 border-pink-500/30', action: () => onNavigate('quests') },
-            { id: 'breath', label: 'Breathwork', icon: Wind, color: 'text-teal-400', bg: 'bg-teal-950/40 border-teal-500/30', action: () => setIsBreathworkOpen(true) },
-            { id: 'skills', label: 'Skill Tree', icon: Trophy, color: 'text-yellow-400', bg: 'bg-yellow-950/40 border-yellow-500/30', action: () => onNavigate('train', 'skills') }
-          ].map(tile => {
-            const Icon = tile.icon;
-            return (
-              <button
-                key={tile.id}
-                onClick={() => {
-                  sounds.playClick();
-                  tile.action();
-                }}
-                className={`flex flex-col items-center justify-center p-2 rounded-xl border ${tile.bg} hover:border-cyan-400/50 hover:bg-slate-800/80 transition-all active:scale-95 group text-center cursor-pointer min-h-[64px]`}
-                title={`Launch ${tile.label}`}
+      {!minimalMode && (
+        <>
+          {/* 3. Compact Health Strip (Water + Protein) */}
+          <Card padding="md" className="space-y-3">
+            <SectionHeader
+              title="Today’s Fuel"
+              action={
+                onStartBedsideMode && nextAlarm ? (
+                  <button
+                    type="button"
+                    onClick={onStartBedsideMode}
+                    className="text-[13px] font-medium text-[var(--accent)] flex items-center gap-1"
+                  >
+                    <BedDouble className="w-4 h-4" /> Bedside ({nextAlarm.time})
+                  </button>
+                ) : null
+              }
+            />
+
+            <div className="space-y-2.5">
+              {/* Water 1-tap row */}
+              <div
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+                className="p-3 rounded-[12px] border space-y-2"
               >
-                <div className={`p-1 rounded-lg mb-0.5 ${tile.color} group-hover:scale-110 transition-transform`}>
-                  <Icon className="w-5 h-5" />
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('health', 'hydration')}
+                    className="flex items-center gap-2 text-left min-w-0"
+                  >
+                    <Droplets className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                    <span className="text-[15px] font-medium text-[var(--text)]">Water</span>
+                    <span className="text-[13px] text-[var(--text-muted)] tabular-nums">
+                      {hydration.currentMl} / {waterTarget} ml
+                    </span>
+                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Button variant="secondary" onClick={() => handleQuickWater(250)} className="!min-h-[38px] !px-3 !text-[13px]">
+                      +250 ml
+                    </Button>
+                    <StatusChip status={hydration.currentMl >= waterTarget ? 'done' : hydration.currentMl > 0 ? 'in_progress' : 'not_started'} />
+                  </div>
                 </div>
-                <span className="text-[10px] font-bold text-slate-200 group-hover:text-white line-clamp-1">
-                  {tile.label}
-                </span>
+                <ProgressBar value={hydration.currentMl} max={waterTarget} height="sm" tone={hydration.currentMl >= waterTarget ? 'success' : 'accent'} />
+              </div>
+
+              {/* Protein row */}
+              <button
+                type="button"
+                onClick={() => onNavigate('health', 'nutrition')}
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+                className="w-full p-3 rounded-[12px] border text-left space-y-2 hover:bg-[var(--elevated)]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Utensils className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                    <span className="text-[15px] font-medium text-[var(--text)]">Protein & Meals</span>
+                    <span className="text-[13px] text-[var(--text-muted)] tabular-nums">
+                      {totalProteinToday} / {proteinTarget} g
+                    </span>
+                  </div>
+                  <StatusChip status={totalProteinToday >= proteinTarget ? 'done' : todayNutritionLogs.length > 0 ? 'in_progress' : 'not_started'} />
+                </div>
+                <ProgressBar value={totalProteinToday} max={proteinTarget} height="sm" tone={totalProteinToday >= proteinTarget ? 'success' : 'accent'} />
               </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 🚀 PRIMARY "NEXT ACTION" HERO CARD (Progressive Disclosure) */}
-      <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/60 border-2 border-cyan-500/40 shadow-xl shadow-cyan-950/25 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5 max-w-xl">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-black uppercase tracking-wider border ${primaryNextAction.badgeColor}`}>
-              {primaryNextAction.badge}
-            </span>
-            <span className="text-xs font-mono font-bold text-amber-300">
-              {primaryNextAction.xp}
-            </span>
-            {currentEvent && (() => {
-              const startSec = toSeconds(currentEvent.startTime);
-              let endSec = toSeconds(currentEvent.endTime);
-              if (endSec < startSec) endSec += 86400;
-              let cur = nowTotalSeconds;
-              if (endSec > 86400 && cur < startSec) cur += 86400;
-              const remSec = Math.max(0, endSec - cur);
-              return remSec > 0 ? (
-                <span className="text-[11px] font-bold font-mono text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded-full border border-cyan-500/30">
-                  ⏳ {formatPreciseCountdown(remSec)} left
-                </span>
-              ) : null;
-            })()}
-          </div>
-          <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2">
-            <primaryNextAction.icon className="w-5 h-5 text-cyan-400 shrink-0" />
-            <span>{primaryNextAction.title}</span>
-          </h2>
-          <p className="text-xs text-slate-300 leading-relaxed">
-            {primaryNextAction.desc}
-          </p>
-        </div>
-
-        <button
-          onClick={() => {
-            sounds.playClick();
-            primaryNextAction.onAction();
-          }}
-          className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-300 hover:to-cyan-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shrink-0"
-        >
-          <span>{primaryNextAction.actionLabel}</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* THREE ESSENTIAL RPG QUESTIONS: What to do now? What next? How am I progressing? */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Card 1: What Should I Do Now? */}
-        <div className="p-4 rounded-2xl bg-slate-900/90 border border-cyan-500/30 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-black uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" /> What to do now?
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 font-bold border border-cyan-500/20">
-                CURRENT
-              </span>
             </div>
-            {currentEvent ? (
-              <div className="mt-1 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">Live Block Progress</span>
-                  <span className="text-[11px] font-bold text-cyan-400 font-mono">
-                    {currentEvent.startTime} – {currentEvent.endTime}
-                  </span>
-                </div>
+          </Card>
 
-                {/* Progress bar of current block */}
-                {(() => {
-                  const startSec = toSeconds(currentEvent.startTime);
-                  let endSec = toSeconds(currentEvent.endTime);
-                  if (endSec < startSec) endSec += 86400;
-                  let cur = nowTotalSeconds;
-                  if (endSec > 86400 && cur < startSec) cur += 86400;
-                  const total = Math.max(1, endSec - startSec);
-                  const elapsed = Math.max(0, cur - startSec);
-                  const pct = Math.min(100, Math.max(0, Math.round((elapsed / total) * 100)));
+          {/* 4. Checklist Grouped by Morning / Day / Evening (Unfinished items only) */}
+          <Card padding="md" className="space-y-4">
+            <SectionHeader
+              title="Checklist"
+              meta={`${totalCount - doneCount} remaining`}
+            />
+
+            {totalCount - doneCount === 0 ? (
+              <EmptyState
+                icon={<Check className="w-5 h-5" />}
+                title="Everything on Today’s checklist is done"
+                description="Review what you finished below or open Train / Health to log extra work."
+                actionLabel="View Done today"
+                onAction={() => setShowDoneList(true)}
+              />
+            ) : (
+              <div className="space-y-4">
+                {buckets.map(bucket => {
+                  const allInBucket = checklist.filter(i => i.bucket === bucket.key);
+                  const pendingInBucket = allInBucket.filter(i => !i.completed);
+                  const doneInBucket = allInBucket.length - pendingInBucket.length;
+                  if (pendingInBucket.length === 0) return null;
+
                   return (
-                    <div className="space-y-1">
-                      <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                        <div className="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+                    <div key={bucket.key} className="space-y-2">
+                      <div className="flex items-center justify-between px-1">
+                        <h3 className="text-[14px] font-semibold text-[var(--text-muted)]">
+                          {bucket.label}
+                        </h3>
+                        <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
+                          {doneInBucket} of {allInBucket.length}
+                        </span>
                       </div>
-                      <div className="flex justify-between text-[10px] text-slate-400">
-                        <span>{pct}% elapsed</span>
-                        <span className="text-cyan-400 font-bold">+{currentEvent.xpAwarded || 20} XP on completion</span>
+                      <div className="space-y-2">
+                        {pendingInBucket.map(item => (
+                          <ChecklistItem
+                            key={item.id}
+                            title={item.title}
+                            detail={item.detail}
+                            time={item.time}
+                            xp={item.xp}
+                            completed={false}
+                            onToggle={() => toggleItem(item)}
+                          />
+                        ))}
                       </div>
                     </div>
                   );
-                })()}
-              </div>
-            ) : (
-              <div className="mt-1">
-                <h4 className="text-sm font-bold text-white">No active timetable block</h4>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Recommended: Knock out a 25-minute Pomodoro focus block or a workout set.
-                </p>
+                })}
               </div>
             )}
-          </div>
-          {currentEvent ? (
-            <button
-              onClick={() => {
-                sounds.playClick();
-                onNavigate('timetable');
-              }}
-              className="mt-3 w-full py-1.5 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white font-bold text-xs flex items-center justify-center gap-1 border border-slate-700 transition-colors"
-            >
-              <span>View Full Day Schedule</span>
-              <ArrowRight className="w-3 h-3 text-cyan-400" />
-            </button>
-          ) : (
-            <button
-              onClick={() => onNavigate('focus')}
-              className="mt-3 w-full py-1.5 px-3 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-bold text-xs flex items-center justify-center gap-1 border border-cyan-500/30 transition-colors"
-            >
-              Start Focus Session <ArrowRight className="w-3 h-3" />
-            </button>
-          )}
-        </div>
+          </Card>
 
-        {/* Card 2: What Should I Do Next? */}
-        <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-black uppercase tracking-wider text-purple-400 flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5" /> What is next?
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 font-bold border border-purple-500/20">
-                UPCOMING
-              </span>
-            </div>
-            {nextEvent ? (
-              <div className="mt-1">
-                <h4 className="text-sm font-bold text-white line-clamp-1">{nextEvent.title}</h4>
-                <p className="text-xs text-slate-400 mt-0.5 flex items-center justify-between gap-2 flex-wrap">
-                  <span>Starts at {nextEvent.startTime}</span>
-                  <span className="text-purple-300 font-bold font-mono text-[11px] sm:text-xs">
-                    in {formatPreciseCountdown(Math.max(0, toSeconds(nextEvent.startTime) - nowTotalSeconds), '')}
-                  </span>
-                </p>
-              </div>
-            ) : (
-              <div className="mt-1">
-                <h4 className="text-sm font-bold text-white">All scheduled blocks done</h4>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Free time unlocked. Check your Confidence Quest or read notes.
-                </p>
-              </div>
-            )}
-          </div>
-          <button
-            onClick={() => onNavigate('timetable')}
-            className="mt-3 w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-1 transition-colors"
-          >
-            View Full Schedule <ChevronRight className="w-3 h-3" />
-          </button>
-        </div>
-
-        {/* Card 3: Character Growth Summary */}
-        <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> Progression Status
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 font-bold border border-emerald-500/20">
-                LEVEL {profile.level}
-              </span>
-            </div>
-            <div className="space-y-1.5 mt-1">
-              <div className="flex justify-between text-xs font-semibold">
-                <span className="text-slate-400">Streak:</span>
-                <span className="text-orange-400 flex items-center gap-1">
-                  <Flame className="w-3 h-3 fill-orange-500" /> {profile.currentStreak} Days
-                </span>
-              </div>
-              <div className="flex justify-between text-xs font-semibold">
-                <span className="text-slate-400">Total XP:</span>
-                <span className="text-cyan-400 font-bold">{profile.totalXP} XP</span>
-              </div>
-              <div className="flex justify-between text-xs font-semibold">
-                <span className="text-slate-400">Confidence Tier:</span>
-                <span className="text-pink-400 capitalize">{profile.confidenceTier}</span>
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={() => onNavigate('progress')}
-            className="mt-3 w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-1 transition-colors"
-          >
-            Inspect RPG Stats <ChevronRight className="w-3 h-3" />
-          </button>
-        </div>
-      </div>
-
-      {/* Main Grid: Today's Quests & Quick RPG Action Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Left Column (2 spans): Today's Quests Checklist */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-500/30">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-black tracking-wide text-white uppercase">
-                    Today's Quests
-                  </h3>
-                  <p className="text-[11px] text-slate-400">
-                    Prioritize consistency over perfection. Small daily actions compound.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => onNavigate('quests')}
-                className="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1"
-              >
-                All Quests <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="space-y-2.5">
-              {dailyQuests.map(quest => {
-                const isAnim = xpAnimId === quest.id;
-                return (
-                  <div
-                    key={quest.id}
-                    onClick={() => handleQuestCheck(quest)}
-                    className={`relative flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer group ${
-                      quest.isCompleted
-                        ? 'bg-slate-950/60 border-slate-800/80 text-slate-400'
-                        : 'bg-slate-950 border-slate-800 hover:border-cyan-500/50 hover:bg-slate-900/60 text-slate-100 shadow-sm'
-                    }`}
-                  >
-                    {/* Floating XP Animation */}
-                    {isAnim && (
-                      <span className="absolute right-12 -top-2 text-xs font-black text-cyan-400 animate-bounce bg-slate-950 px-2 py-0.5 rounded-full border border-cyan-500 shadow-lg">
-                        +{quest.targetXp} XP!
-                      </span>
-                    )}
-
-                    <div className="flex items-center gap-3">
-                      <div className="shrink-0 transition-transform group-hover:scale-110">
-                        {quest.isCompleted ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-400 fill-emerald-950" />
-                        ) : (
-                          <Circle className="w-5 h-5 text-slate-500 group-hover:text-cyan-400" />
-                        )}
-                      </div>
-                      <div>
-                        <span
-                          className={`text-xs font-bold transition-all ${
-                            quest.isCompleted ? 'line-through text-slate-400' : 'text-slate-100'
-                          }`}
-                        >
-                          {quest.title}
-                        </span>
-                        <span className="block text-[10px] text-slate-400 capitalize mt-0.5">
-                          Category: {quest.category}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-xs font-black px-2 py-0.5 rounded-md ${
-                          quest.isCompleted
-                            ? 'bg-slate-900 text-slate-400'
-                            : 'bg-cyan-950 text-cyan-300 border border-cyan-500/30'
-                        }`}
-                      >
-                        +{quest.targetXp} XP
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Anti-Shame Recovery Notice */}
-            <div className="mt-4 p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-cyan-400 shrink-0" />
-              <span>
-                <strong>Compassionate Rule:</strong> If you ever miss a day, your progress is not lost. Real character development is picking up right where you are.
-              </span>
-            </div>
-          </div>
-
-          {/* Daily Circadian Protocols (Morning & Evening Bookends) */}
-          <DailyProtocolsCard
-            onAwardXP={onAwardXP}
-            onOpenBreathwork={() => setIsBreathworkOpen(true)}
-            onNavigate={onNavigate}
-          />
-
-          {/* Atomic Micro-Habits with 7-Day Consistency Dot Matrix */}
-          <AtomicHabitsTracker
-            onAwardXP={onAwardXP}
-          />
-        </div>
-
-        {/* Right Column (1 span): Confidence Quest & Training Action Cards */}
-        <div className="space-y-4">
-          {/* Confidence Quest Spotlight Card */}
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-pink-950/20 border border-pink-500/30">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-black uppercase tracking-wider text-pink-400 flex items-center gap-1.5">
-                <MessageSquare className="w-3.5 h-3.5" /> Daily Confidence Quest
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-950 text-pink-300 font-bold border border-pink-500/20">
-                +{confidenceQuest ? confidenceQuest.xpValue : 25} XP
-              </span>
-            </div>
-
-            {confidenceQuest ? (
-              <div>
-                <h4 className="text-sm font-bold text-white">{confidenceQuest.title}</h4>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  {confidenceQuest.description}
-                </p>
-                <div className="mt-2.5 p-2 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400">
-                  <span className="font-semibold text-slate-300">Context:</span> {confidenceQuest.exampleContext}
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs text-slate-400">All confidence challenges for today completed!</p>
-            )}
-
-            <button
-              onClick={() => onNavigate('confidence')}
-              className="mt-3.5 w-full py-2 px-3 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 text-pink-300 font-bold text-xs flex items-center justify-center gap-1 border border-pink-500/30 transition-colors"
-            >
-              Start Confidence Quest <ArrowRight className="w-3 h-3" />
-            </button>
-          </div>
-
-          {/* Daily Reading Habit Tracker Card */}
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/30 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5" /> Daily Reading Habit
-              </span>
-              {readingQuest?.isCompleted || readingPages >= targetPages ? (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 font-bold border border-emerald-500/30 flex items-center gap-1">
-                  <Check className="w-3 h-3" /> Goal Met (+30 XP)
-                </span>
-              ) : (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-300 font-bold border border-indigo-500/30">
-                  Target: {targetPages} Pgs
-                </span>
-              )}
-            </div>
-
-            {/* Current Book title */}
-            <div>
-              {isEditingBook ? (
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    defaultValue={readingBook}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') handleSaveBookTitle((e.target as HTMLInputElement).value);
-                    }}
-                    onBlur={e => handleSaveBookTitle(e.target.value)}
-                    autoFocus
-                    className="w-full text-xs font-bold bg-slate-950 border border-indigo-500/50 rounded-lg px-2.5 py-1 text-white focus:outline-none focus:ring-1 focus:ring-indigo-400"
-                  />
-                </div>
-              ) : (
-                <div
-                  onClick={() => setIsEditingBook(true)}
-                  className="group flex items-center justify-between cursor-pointer"
-                  title="Click to edit current book"
-                >
-                  <h4 className="text-xs font-bold text-white group-hover:text-indigo-300 transition-colors line-clamp-1">
-                    📖 {readingBook}
-                  </h4>
-                  <span className="text-[10px] text-slate-500 group-hover:text-indigo-400">Edit</span>
-                </div>
-              )}
-              <div className="flex items-center justify-between text-xs mt-1.5">
-                <span className="text-slate-400 font-medium">Pages Today:</span>
-                <span className="font-extrabold text-white">
-                  <span className="text-indigo-400">{readingPages}</span> / {targetPages} pages
-                </span>
-              </div>
-            </div>
-
-            {/* Progress bar */}
-            <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  readingPages >= targetPages ? 'bg-emerald-400' : 'bg-gradient-to-r from-indigo-500 to-cyan-400'
-                }`}
-                style={{ width: `${readingProgress}%` }}
-              />
-            </div>
-
-            {/* Quick Increment buttons and Complete Action */}
-            <div className="flex items-center justify-between gap-2 pt-0.5">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleAddPages(5)}
-                  className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors"
-                >
-                  +5 pgs
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAddPages(10)}
-                  className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors"
-                >
-                  +10 pgs
-                </button>
-              </div>
-
-              {readingQuest && (
-                <button
-                  type="button"
-                  onClick={() => handleQuestCheck(readingQuest)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                    readingQuest.isCompleted
-                      ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/30'
-                      : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm'
-                  }`}
-                >
-                  {readingQuest.isCompleted ? (
-                    <>
-                      <Check className="w-3.5 h-3.5" /> Claimed
-                    </>
-                  ) : (
-                    'Claim +30 XP'
-                  )}
-                </button>
-              )}
-            </div>
-
+          {/* 5. Done Today (Collapsible, Always 1 Tap Away) + Unified Today Log */}
+          <Card padding="md" className="space-y-3">
             <button
               type="button"
-              onClick={() => onNavigate('focus')}
-              className="w-full py-1 text-center text-[10px] font-semibold text-indigo-300/80 hover:text-indigo-200 hover:underline transition-colors block"
+              onClick={() => setShowDoneList(s => !s)}
+              className="w-full min-h-[44px] flex items-center justify-between text-left"
             >
-              ⏱️ Launch 15-min Deep Reading Focus Session →
+              <span className="text-[16px] font-semibold text-[var(--text)]">
+                Done today ({doneCount})
+              </span>
+              <span className="text-[13px] text-[var(--text-muted)] flex items-center gap-1">
+                {showDoneList ? 'Hide' : 'Show'}
+                {showDoneList ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </span>
             </button>
-          </div>
 
-          {/* Daily Hydration Wave Card */}
-          <HydrationCard
-            onAwardXP={onAwardXP}
+            {showDoneList && (
+              <div className="space-y-3 pt-1">
+                {doneItems.length === 0 ? (
+                  <p className="text-[14px] text-[var(--text-muted)]">
+                    Finished checklist items appear here with completion time and Undo.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {doneItems.map(item => (
+                      <ChecklistItem
+                        key={item.id}
+                        title={item.title}
+                        detail={item.detail}
+                        time={item.completedAt ? new Date(item.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : item.time}
+                        xp={item.xp}
+                        completed
+                        onToggle={() => toggleItem(item, true)}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-[var(--border)]">
+                  <button
+                    type="button"
+                    onClick={() => setShowTodayLog(s => !s)}
+                    className="text-[13px] font-medium text-[var(--accent)]"
+                  >
+                    {showTodayLog ? 'Hide full Today log' : `View full Today log (${unifiedLog.length} entries)`}
+                  </button>
+
+                  {showTodayLog && (
+                    <div className="space-y-2 mt-3">
+                      {unifiedLog.map(entry => (
+                        <ListRow
+                          key={entry.id}
+                          title={entry.title}
+                          detail={entry.time}
+                          trailing={entry.xp ? <span className="text-[12px] text-[var(--text-muted)] tabular-nums">+{entry.xp} XP</span> : undefined}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </Card>
+        </>
+      )}
+
+      {/* Quick Add Bottom Sheet */}
+      <BottomSheet
+        isOpen={isQuickAddOpen}
+        onClose={() => setIsQuickAddOpen(false)}
+        title="Quick add"
+      >
+        <div className="space-y-2">
+          <ListRow
+            icon={<Droplets className="w-5 h-5" />}
+            title="Log 250 ml water"
+            detail={`Currently ${hydration.currentMl} / ${waterTarget} ml`}
+            onClick={() => {
+              handleQuickWater(250);
+              setIsQuickAddOpen(false);
+            }}
           />
-
-          {/* Morning Sleep & Recovery Readiness Card */}
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-purple-950/30 border border-purple-500/30 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-purple-400 flex items-center gap-1.5">
-                <BatteryCharging className="w-3.5 h-3.5" /> Recovery & Readiness
-              </span>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
-                readinessScore >= 80
-                  ? 'bg-emerald-950 text-emerald-300 border-emerald-500/30'
-                  : readinessScore >= 60
-                  ? 'bg-cyan-950 text-cyan-300 border-cyan-500/30'
-                  : 'bg-amber-950 text-amber-300 border-amber-500/30'
-              }`}>
-                {readinessScore}% Energy
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-medium">Last Night's Sleep:</span>
-              <span className="font-extrabold text-white">
-                <span className="text-purple-300">{sleepHours}h</span> ({sleepQuality})
-              </span>
-            </div>
-
-            {/* Quick Sleep Hours Selector */}
-            <div className="grid grid-cols-4 gap-1">
-              {[6, 7, 7.5, 8.5].map(hrs => (
-                <button
-                  key={hrs}
-                  type="button"
-                  onClick={() => handleUpdateSleep(hrs, sleepQuality)}
-                  className={`py-1 rounded-lg text-xs font-bold border transition-all ${
-                    sleepHours === hrs
-                      ? 'bg-purple-950 text-purple-300 border-purple-500 shadow-sm'
-                      : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'
-                  }`}
-                >
-                  {hrs}h
-                </button>
-              ))}
-            </div>
-
-            {/* Sleep Quality Toggle */}
-            <div className="flex items-center gap-1">
-              {[
-                { id: 'restful', label: 'Restful ⚡' },
-                { id: 'fair', label: 'Fair 🌤️' },
-                { id: 'poor', label: 'Fatigued 😴' }
-              ].map(q => (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => handleUpdateSleep(sleepHours, q.id as any)}
-                  className={`flex-1 py-1 rounded-lg text-[10px] font-bold border transition-all ${
-                    sleepQuality === q.id
-                      ? 'bg-purple-500 text-white border-purple-400'
-                      : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
-                  }`}
-                >
-                  {q.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Adaptive Training Advice */}
-            <p className="text-[11px] text-slate-300 leading-relaxed bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-              {readinessScore >= 80
-                ? '🔥 Prime Energy: High neural & physical drive. Great day for heavy calisthenics PRs or deep exam study.'
-                : readinessScore >= 60
-                ? '⚡ Moderate Energy: Solid baseline. Follow standard routine pacing and stay hydrated.'
-                : '🛡️ Recovery Day: Moderate fatigue detected. Focus on light bodyweight mobility, hydration, and an early sleep tonight.'}
-            </p>
-          </div>
-
-          {/* Quick Action Matrix */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button
-              onClick={() => onNavigate('train')}
-              className="p-3 rounded-2xl bg-slate-900 border border-slate-800 hover:border-orange-500/50 hover:bg-slate-800/80 transition-all text-left group cursor-pointer"
-            >
-              <div className="p-1.5 rounded-xl bg-orange-950/50 text-orange-400 border border-orange-500/30 w-fit mb-1.5 group-hover:scale-110 transition-transform">
-                <Dumbbell className="w-3.5 h-3.5" />
-              </div>
-              <h5 className="text-xs font-bold text-white">Log Workout</h5>
-              <p className="text-[10px] text-slate-400 mt-0.5">Calisthenics & Cardio</p>
-            </button>
-
-            <button
-              onClick={() => onNavigate('focus')}
-              className="p-3 rounded-2xl bg-slate-900 border border-slate-800 hover:border-purple-500/50 hover:bg-slate-800/80 transition-all text-left group cursor-pointer"
-            >
-              <div className="p-1.5 rounded-xl bg-purple-950/50 text-purple-400 border border-purple-500/30 w-fit mb-1.5 group-hover:scale-110 transition-transform">
-                <Brain className="w-3.5 h-3.5" />
-              </div>
-              <h5 className="text-xs font-bold text-white">Start Focus</h5>
-              <p className="text-[10px] text-slate-400 mt-0.5">Pomodoro & Soundscape</p>
-            </button>
-
-            <button
+          <ListRow
+            icon={<Utensils className="w-5 h-5" />}
+            title="Log meal"
+            detail="Open Hostel Food & Protein tracker"
+            onClick={() => {
+              setIsQuickAddOpen(false);
+              onNavigate('health', 'nutrition');
+            }}
+          />
+          <ListRow
+            icon={<Dumbbell className="w-5 h-5" />}
+            title="Start workout"
+            detail="Express, Standard, or Full session"
+            onClick={() => {
+              setIsQuickAddOpen(false);
+              onNavigate('train', 'session');
+            }}
+          />
+          <ListRow
+            icon={<Moon className="w-5 h-5" />}
+            title="Log sleep"
+            detail="Record last night & Sleep Guard"
+            onClick={() => {
+              setIsQuickAddOpen(false);
+              onNavigate('health', 'sleep');
+            }}
+          />
+          <ListRow
+            icon={<AlarmClock className="w-5 h-5" />}
+            title="Start Bedside Mode"
+            detail={nextAlarm ? `Alarm set for ${nextAlarm.time}` : 'Configure morning alarm'}
+            onClick={() => {
+              setIsQuickAddOpen(false);
+              if (onStartBedsideMode && nextAlarm) onStartBedsideMode();
+              else onNavigate('schedule', 'alarms');
+            }}
+          />
+          {onOpenQuickNote && (
+            <ListRow
+              icon={<FileText className="w-5 h-5" />}
+              title="Quick note"
+              detail="Capture an idea or reminder"
               onClick={() => {
-                sounds.playClick();
-                setIsBreathworkOpen(true);
+                setIsQuickAddOpen(false);
+                onOpenQuickNote();
               }}
-              className="p-3 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 hover:bg-slate-800/80 transition-all text-left group cursor-pointer"
-            >
-              <div className="p-1.5 rounded-xl bg-cyan-950/50 text-cyan-400 border border-cyan-500/30 w-fit mb-1.5 group-hover:scale-110 transition-transform">
-                <Wind className="w-3.5 h-3.5" />
-              </div>
-              <h5 className="text-xs font-bold text-white">Breathwork</h5>
-              <p className="text-[10px] text-slate-400 mt-0.5">Box 4-4-4-4 Reset</p>
-            </button>
-          </div>
+            />
+          )}
         </div>
-      </div>
-
-      {/* Guided Breathwork Modal */}
-      <GuidedBreathworkModal
-        isOpen={isBreathworkOpen}
-        onClose={() => setIsBreathworkOpen(false)}
-      />
-    </div>
+      </BottomSheet>
+    </Screen>
   );
 };

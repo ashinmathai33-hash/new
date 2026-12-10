@@ -22,6 +22,7 @@ export interface GistSyncState {
 
 const STORAGE_KEYS = {
   CONFIG: 'levelup_github_gist_config',
+  SESSION_TOKEN: 'levelup_github_gist_session_token',
   LAST_SYNC: 'levelup_github_gist_last_sync'
 };
 
@@ -70,19 +71,52 @@ class GitHubGistSyncService {
   }
 
   public getConfig(): GitHubGistConfig {
+    let gistId: string | null = null;
+    let autoSync = true;
+    let sessionToken = '';
+
     try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionToken = sessionStorage.getItem(STORAGE_KEYS.SESSION_TOKEN) || '';
+      }
       const saved = localStorage.getItem(STORAGE_KEYS.CONFIG);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        gistId = parsed.gistId ?? null;
+        autoSync = parsed.autoSync ?? true;
+        // Security migration: scrub legacy plaintext PAT from localStorage into sessionStorage
+        if (parsed.token) {
+          if (!sessionToken && typeof sessionStorage !== 'undefined') {
+            sessionToken = String(parsed.token);
+            sessionStorage.setItem(STORAGE_KEYS.SESSION_TOKEN, sessionToken);
+          }
+          localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify({ gistId, autoSync }));
+        }
+      }
     } catch {}
+
     return {
-      token: '',
-      gistId: null,
-      autoSync: true
+      token: sessionToken,
+      gistId,
+      autoSync
     };
   }
 
   public saveConfig(config: GitHubGistConfig): void {
-    localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+    // Store PAT in sessionStorage only (never persist raw secret in localStorage)
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        if (config.token) {
+          sessionStorage.setItem(STORAGE_KEYS.SESSION_TOKEN, config.token);
+        } else {
+          sessionStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
+        }
+      }
+      localStorage.setItem(
+        STORAGE_KEYS.CONFIG,
+        JSON.stringify({ gistId: config.gistId, autoSync: config.autoSync })
+      );
+    } catch {}
     this.state.isConfigured = Boolean(config.token);
     this.state.gistId = config.gistId;
     if (config.gistId) {
@@ -404,6 +438,11 @@ class GitHubGistSyncService {
 
   // Disconnect GitHub Gist sync
   public disconnect(): void {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
+      }
+    } catch {}
     localStorage.removeItem(STORAGE_KEYS.CONFIG);
     localStorage.removeItem(STORAGE_KEYS.LAST_SYNC);
     this.state = {

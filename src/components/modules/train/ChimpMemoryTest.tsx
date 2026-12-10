@@ -19,8 +19,15 @@ import confetti from 'canvas-confetti';
 import { sounds } from '../../../services/soundEffects';
 import { haptics } from '../../../services/hapticFeedback';
 
+interface WakeModeConfig {
+  difficulty: number;
+  durationSeconds: number;
+  onStageResult: (passed: boolean, mistakes: number) => void;
+}
+
 interface ChimpMemoryTestProps {
   onAwardXP: (amount: number, description: string, stat: 'awareness' | 'reflex' | 'recovery') => void;
+  wakeMode?: WakeModeConfig;
 }
 
 const GRID_ROWS = 5;
@@ -32,9 +39,14 @@ interface CellData {
   status: 'hidden' | 'visible' | 'masked' | 'correct' | 'wrong';
 }
 
-export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP }) => {
-  const [level, setLevel] = useState<number>(4); // Starts at 4 numbers, up to 9
+export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP, wakeMode }) => {
+  const startTiles = wakeMode ? Math.min(8, Math.max(4, 2 + wakeMode.difficulty)) : 4;
+  const [level, setLevel] = useState<number>(startTiles);
   const [strikesLeft, setStrikesLeft] = useState<number>(3);
+  const [wakeTimeLeft, setWakeTimeLeft] = useState<number>(wakeMode?.durationSeconds ?? 60);
+  const [wakeMistakes, setWakeMistakes] = useState<number>(0);
+  const [wakeClears, setWakeClears] = useState<number>(0);
+  const wakeDoneRef = useRef<boolean>(false);
   const [gameState, setGameState] = useState<'idle' | 'playing' | 'round_success' | 'strike' | 'game_over' | 'victory'>('idle');
   const [nextExpected, setNextExpected] = useState<number>(1);
   const [grid, setGrid] = useState<CellData[]>([]);
@@ -78,15 +90,36 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP }) =
 
   const startNewGame = () => {
     sounds.playClick();
-    setLevel(4);
+    wakeDoneRef.current = false;
+    setLevel(startTiles);
     setStrikesLeft(3);
+    setWakeTimeLeft(wakeMode?.durationSeconds ?? 60);
+    setWakeMistakes(0);
+    setWakeClears(0);
     setRoundLatencies([]);
     setNextExpected(1);
     setIsMasked(false);
-    setGrid(generateLevelGrid(4));
+    setGrid(generateLevelGrid(startTiles));
     setGameState('playing');
     setRoundStartTime(Date.now());
   };
+
+  useEffect(() => {
+    if (!wakeMode || gameState !== 'playing') return;
+    const t = setInterval(() => {
+      setWakeTimeLeft(prev => {
+        if (prev <= 1) {
+          if (!wakeDoneRef.current) {
+            wakeDoneRef.current = true;
+            wakeMode.onStageResult(wakeClears >= 1, wakeMistakes);
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [wakeMode, gameState, wakeClears, wakeMistakes]);
 
   const advanceLevel = (nextLvl: number) => {
     if (nextLvl > 9) {
@@ -170,6 +203,15 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP }) =
         sounds.playQuestComplete();
         haptics.success();
         saveBestScore(level);
+        if (wakeMode) {
+          const nextClears = wakeClears + 1;
+          setWakeClears(nextClears);
+          if (nextClears >= 2 && !wakeDoneRef.current) {
+            wakeDoneRef.current = true;
+            wakeMode.onStageResult(true, wakeMistakes);
+            return;
+          }
+        }
         setGameState('round_success');
 
         setTimeout(() => {
@@ -187,6 +229,22 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP }) =
   const handleStrike = (wrongIndex: number) => {
     sounds.playReflexBeep(false);
     haptics.alert();
+
+    if (wakeMode) {
+      // In wake mode, wrong answer costs time instead of ending the round
+      setWakeMistakes(m => m + 1);
+      setWakeTimeLeft(prev => Math.max(0, prev - 5));
+      setGameState('strike');
+      setTimeout(() => {
+        setNextExpected(1);
+        setIsMasked(false);
+        setGrid(generateLevelGrid(level));
+        setGameState('playing');
+        setRoundStartTime(Date.now());
+      }, 900);
+      return;
+    }
+
     const remainingStrikes = strikesLeft - 1;
     setStrikesLeft(remainingStrikes);
 
@@ -256,12 +314,23 @@ export const ChimpMemoryTest: React.FC<ChimpMemoryTestProps> = ({ onAwardXP }) =
 
         {/* Top Actions & Score Badges */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-center min-w-[90px]">
-            <span className="text-[10px] font-bold text-slate-400 uppercase block">Record</span>
-            <span className="text-base font-black text-amber-400 font-mono">
-              {bestLevel} Tiles
-            </span>
-          </div>
+          {wakeMode ? (
+            <div className="p-3 rounded-2xl bg-slate-950 border border-amber-500/40 text-center min-w-[110px]">
+              <span className="text-[10px] font-bold text-amber-300 uppercase block">
+                Wake Round ({wakeClears}/2)
+              </span>
+              <span className="text-base font-black text-white font-mono">
+                {wakeTimeLeft}s
+              </span>
+            </div>
+          ) : (
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-center min-w-[90px]">
+              <span className="text-[10px] font-bold text-slate-400 uppercase block">Record</span>
+              <span className="text-base font-black text-amber-400 font-mono">
+                {bestLevel} Tiles
+              </span>
+            </div>
+          )}
 
           <button
             onClick={() => setIsInfoOpen(!isInfoOpen)}

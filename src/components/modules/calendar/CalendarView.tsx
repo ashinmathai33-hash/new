@@ -19,6 +19,7 @@ import {
   Reminder
 } from '../../../types';
 import { sounds } from '../../../services/soundEffects';
+import { getLocalDateKey } from '../../../utils/dateUtils';
 
 interface CalendarViewProps {
   events: TimetableEvent[];
@@ -38,7 +39,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   reminders
 }) => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(() => getLocalDateKey());
 
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
@@ -128,7 +129,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               const dayNum = i + 1;
               const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
               const isSelected = selectedDate === dateStr;
-              const isToday = new Date().toISOString().split('T')[0] === dateStr;
+              const isToday = getLocalDateKey() === dateStr;
 
               // Check if activities exist on this date
               const hasWorkout = workoutLogs.some(w => w.date === dateStr);

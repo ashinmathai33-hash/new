@@ -11,6 +11,7 @@ const STAT_CONFIG: { key: StatType; label: string; icon: string; color: string }
   { key: 'stamina', label: 'STA', icon: '🫀', color: '#f97316' },
   { key: 'focus', label: 'FOC', icon: '🧠', color: '#a855f7' },
   { key: 'reflex', label: 'REF', icon: '⚡', color: '#eab308' },
+  { key: 'speed', label: 'SPD', icon: '💨', color: '#38bdf8' },
   { key: 'awareness', label: 'AWA', icon: '👁️', color: '#06b6d4' },
   { key: 'knowledge', label: 'KNO', icon: '📚', color: '#3b82f6' },
   { key: 'recovery', label: 'REC', icon: '😴', color: '#10b981' },

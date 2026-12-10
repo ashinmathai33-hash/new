@@ -36,6 +36,7 @@ import {
 import { getExerciseById } from '../../../services/fitness/exerciseRegistry';
 import { evaluateExercisePerformance, EvaluationResult } from '../../../services/fitness/progressionEngine';
 import { storage } from '../../../services/storageService';
+import { getLocalDateKey } from '../../../utils/dateUtils';
 import { sounds } from '../../../services/soundEffects';
 import { haptics } from '../../../services/hapticFeedback';
 import { ExerciseVisualGuide } from '../../common/ExerciseVisualGuide';
@@ -354,7 +355,7 @@ export const ActiveWorkoutSession: React.FC<ActiveWorkoutSessionProps> = ({
       id: `session_${Date.now()}`,
       workoutId: workout.id,
       workoutName: workout.name,
-      date: new Date().toISOString().split('T')[0],
+      date: getLocalDateKey(),
       startTime: new Date(Date.now() - elapsedSeconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       endTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       totalDurationMinutes: totalMinutes,

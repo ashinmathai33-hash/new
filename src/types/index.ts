@@ -12,6 +12,7 @@ export type StatType =
   | 'stamina'
   | 'focus'
   | 'reflex'
+  | 'speed'
   | 'awareness'
   | 'knowledge'
   | 'recovery'
@@ -301,7 +302,22 @@ export interface XPTransaction {
   id: string;
   timestamp: string;
   amount: number;
-  source: 'workout' | 'focus' | 'study' | 'confidence' | 'quest' | 'timetable' | 'skill' | 'reflex' | 'bonus' | 'routine';
+  source:
+    | 'workout'
+    | 'focus'
+    | 'study'
+    | 'confidence'
+    | 'quest'
+    | 'timetable'
+    | 'skill'
+    | 'reflex'
+    | 'bonus'
+    | 'routine'
+    | 'hydration'
+    | 'nutrition'
+    | 'sleep'
+    | 'alarm'
+    | 'wake_game';
   description: string;
   statTarget: StatType;
 }
@@ -334,23 +350,164 @@ export interface WeeklyReview {
   completedAt: string;
 }
 
+export type AppThemeMode =
+  | 'system'
+  | 'dark'
+  | 'light'
+  | 'cyber-slate'
+  | 'midnight-abyss'
+  | 'clean-light'
+  | 'monochrome-pattern';
+
+export type AccentColor = 'cyan' | 'emerald' | 'indigo';
+
 export interface AppSettings {
-  theme: 'cyber-slate' | 'midnight-abyss' | 'clean-light' | 'monochrome-pattern';
+  theme: AppThemeMode;
+  accentColor?: AccentColor;
   soundEnabled: boolean;
   soundVolume: number; // 0.0 to 1.0
   notificationsEnabled: boolean;
   dailyXpTarget: number;
   dailyXpSoftCap: number; // e.g. 350 XP
   onboardingCompleted: boolean;
+  minimalTodayMode?: boolean;
+  sleepGoalMinutes?: number; // default 420 (7 hours)
+  proteinGoalGrams?: number; // default 70g
+  hydrationRemindersEnabled?: boolean;
+  hydrationReminderIntervalMinutes?: number; // default 90
+  quietMode?: boolean; // hostel quiet mode by default
+  todayPriorities?: string[]; // max 3 short priority items
+}
+
+export interface HydrationLogEntry {
+  id: string;
+  timestamp: string;
+  ml: number;
+  note?: string;
 }
 
 export interface HydrationState {
-  date: string; // YYYY-MM-DD
-  targetMl: number; // default 3000
+  date: string; // YYYY-MM-DD (local)
+  targetMl: number; // default 2000, range 1000-5000
   currentMl: number;
   streak: number;
   lastCompletedDate?: string;
+  xpAwardedDate?: string; // Prevents duplicate XP award on same local date
+  logs?: HydrationLogEntry[];
   history?: Record<string, number>; // date -> ml
+}
+
+export type FoodClass = 'comfortable' | 'sometimes' | 'explore' | 'avoid';
+
+export type MealSlot = 'breakfast' | 'lunch' | 'snack' | 'dinner';
+
+export interface FoodItem {
+  id: string;
+  name: string;
+  localName?: string;
+  category: 'staple' | 'protein' | 'fish' | 'meat' | 'dairy' | 'veg' | 'fruit' | 'snack';
+  foodClass: FoodClass;
+  proteinGrams: number; // approx per typical hostel serving
+  isHostelCommon: boolean;
+  notes?: string;
+}
+
+export interface NutritionLogEntry {
+  id: string;
+  date: string; // YYYY-MM-DD (local)
+  timestamp: string;
+  slot: MealSlot;
+  items: { foodId: string; name: string; servings: number; proteinGrams: number; foodClass: FoodClass }[];
+  totalProteinGrams: number;
+  hasBalancedPlate: boolean;
+  notes?: string;
+  xpAwarded?: number;
+}
+
+export interface NutritionSettings {
+  proteinTargetGrams: number; // default 70
+  preferredAnchorMeals: number; // default 3
+}
+
+export interface SleepLogEntry {
+  id: string;
+  date: string; // YYYY-MM-DD wake date (local)
+  bedtime: string; // HH:mm
+  wakeTime: string; // HH:mm
+  durationMinutes: number;
+  quality: 1 | 2 | 3 | 4 | 5;
+  interruptions: number;
+  source: 'bedside' | 'manual';
+  notes?: string;
+  createdAt: string;
+}
+
+export interface RecoveryCheckIn {
+  date: string; // YYYY-MM-DD (local)
+  energy: 1 | 2 | 3 | 4 | 5;
+  soreness: 1 | 2 | 3 | 4 | 5;
+  isRestDay: boolean;
+  note?: string;
+  updatedAt: string;
+}
+
+export type WakeChallengeType = 'memory' | 'stroop' | 'math' | 'pattern' | 'unscramble';
+
+export interface AlarmConfig {
+  id: string;
+  label: string;
+  time: string; // HH:mm hard deadline
+  repeatDays: number[]; // 0 (Sun) - 6 (Sat)
+  enabled: boolean;
+  wakeWindowMinutes: number; // 0 to 120, default 30
+  sleepGoalMinutes: number; // default 420 (7h)
+  soundId: 'gentle_chime' | 'warm_pulse' | 'soft_bell';
+  volumeRampSeconds: number; // default 60
+  maxRingMinutes: number; // default 15
+  vibrationEnabled: boolean;
+  snoozeLimit: number; // default 2
+  snoozeMinutes: number; // default 5
+  stepTarget: number; // default 30
+  enabledChallenges: WakeChallengeType[];
+  backupAlarmTime: string; // HH:mm in phone Clock app
+  backupAlarmConfirmed: boolean;
+}
+
+export type AlarmOutcome = 'completed' | 'early_bird' | 'snoozed' | 'missed' | 'emergency';
+
+export interface AlarmLogEntry {
+  id: string;
+  date: string; // YYYY-MM-DD (local)
+  alarmId: string;
+  scheduledTime: string;
+  triggeredAt: string;
+  resolvedAt: string;
+  outcome: AlarmOutcome;
+  earlyMinutes?: number;
+  sleepMinutesLastNight?: number;
+  sleepGuardPassed?: boolean;
+  xpAwarded?: number;
+  notes?: string;
+}
+
+export interface WakeGameAttempt {
+  date: string; // YYYY-MM-DD
+  gameType: WakeChallengeType;
+  durationSeconds: number;
+  mistakes: number;
+  passed: boolean;
+}
+
+export interface WakeGameStats {
+  difficultyByGame: Record<WakeChallengeType, number>; // 1 (easy) - 5 (hard)
+  recentAttempts: WakeGameAttempt[]; // pruned to last 14 days
+}
+
+export interface QRTokenState {
+  token: string;
+  rotatedAt: string;
+  autoRotateWeekly: boolean;
+  locationLabel: string;
 }
 
 export interface AtomicHabit {
@@ -418,4 +575,14 @@ export interface FullBackupData {
   hydrationState?: HydrationState;
   atomicHabits?: AtomicHabit[];
   dailyProtocols?: DailyProtocolsState;
+  foodPreferences?: Record<string, FoodClass>;
+  customFoods?: FoodItem[];
+  nutritionLogs?: NutritionLogEntry[];
+  nutritionSettings?: NutritionSettings;
+  sleepLogs?: SleepLogEntry[];
+  recoveryCheckIns?: RecoveryCheckIn[];
+  alarms?: AlarmConfig[];
+  alarmLogs?: AlarmLogEntry[];
+  wakeGameStats?: WakeGameStats;
+  qrTokenState?: QRTokenState;
 }

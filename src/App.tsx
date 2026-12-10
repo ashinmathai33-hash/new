@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { storage } from './services/storageService';
 import { sounds } from './services/soundEffects';
+import { getLocalDateKey } from './utils/dateUtils';
 import { processXPGain, checkAchievements } from './services/rpgEngine';
 import {
   UserProfile,
@@ -17,14 +18,17 @@ import {
   WeeklyReview,
   XPTransaction,
   AppSettings,
-  StatType
+  StatType,
+  AlarmConfig
 } from './types';
 
 // Layout
 import { HeaderHUD } from './components/layout/HeaderHUD';
 import { DesktopSidebar } from './components/layout/DesktopSidebar';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
-import { MoreMenuModal } from './components/layout/MoreMenuModal';
+import { MorePage } from './components/layout/MorePage';
+import { ProgressSubTab } from './components/modules/progress/ProgressView';
+import { Toast } from './ui';
 
 // Modals & Boundaries
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -36,8 +40,11 @@ import { lazyWithRetry } from './utils/lazyWithRetry';
 
 // Primary Landing Modules (Eager loaded for instant first paint)
 import { DashboardView } from './components/modules/dashboard/DashboardView';
-import { TimetableModule } from './components/modules/timetable/TimetableModule';
+import { ScheduleModule, ScheduleSubTab } from './components/modules/schedule/ScheduleModule';
 import { TrainModule } from './components/modules/train/TrainModule';
+import { HealthModule, HealthSubTab } from './components/modules/health/HealthModule';
+import { WakeModule } from './components/modules/wake/WakeModule';
+import { BedsideModeView } from './components/modules/wake/BedsideModeView';
 
 // Secondary Modules (Code-split via lazyWithRetry for instant mobile loading & self-healing)
 const FocusModule = lazyWithRetry(() => import('./components/modules/focus/FocusModule').then(m => ({ default: m.FocusModule })));
@@ -45,10 +52,10 @@ const QuestsModule = lazyWithRetry(() => import('./components/modules/quests/Que
 const ConfidenceModule = lazyWithRetry(() => import('./components/modules/confidence/ConfidenceModule').then(m => ({ default: m.ConfidenceModule })));
 const SkillsModule = lazyWithRetry(() => import('./components/modules/skills/SkillsModule').then(m => ({ default: m.SkillsModule })));
 const NotesModule = lazyWithRetry(() => import('./components/modules/notes/NotesModule').then(m => ({ default: m.NotesModule })));
-const RemindersModule = lazyWithRetry(() => import('./components/modules/reminders/RemindersModule').then(m => ({ default: m.RemindersModule })));
 const ProgressView = lazyWithRetry(() => import('./components/modules/progress/ProgressView').then(m => ({ default: m.ProgressView })));
 const CalendarView = lazyWithRetry(() => import('./components/modules/calendar/CalendarView').then(m => ({ default: m.CalendarView })));
 const SettingsView = lazyWithRetry(() => import('./components/modules/settings/SettingsView').then(m => ({ default: m.SettingsView })));
+const UIPreview = lazyWithRetry(() => import('./ui/UIPreview').then(m => ({ default: m.UIPreview })));
 
 // Lazy-loaded System Modals
 const PlayerStatusCardModal = lazyWithRetry(() => import('./components/common/PlayerStatusCardModal').then(m => ({ default: m.PlayerStatusCardModal })));
@@ -59,11 +66,12 @@ const CloudSyncModal = lazyWithRetry(() => import('./components/common/CloudSync
 
 interface SystemToast {
   id: string;
-  type: 'xp' | 'achievement' | 'stat';
+  type: 'xp' | 'achievement' | 'stat' | 'undo';
   title: string;
   description: string;
   amount?: number;
   stat?: string;
+  onUndo?: () => void;
 }
 
 export function App() {
@@ -85,17 +93,36 @@ export function App() {
 
   // UI state
   const [currentTab, setCurrentTab] = useState<string>('today');
-  const [trainSubTab, setTrainSubTab] = useState<'today' | 'skills' | 'library' | 'roadmap' | 'benchmarks' | 'classic' | 'eyecare' | 'reflex' | 'chimp' | 'stroop'>('today');
+  const [trainSubTab, setTrainSubTab] = useState<string>('session');
+  const [scheduleSubTab, setScheduleSubTab] = useState<ScheduleSubTab>('timetable');
+  const [healthSubTab, setHealthSubTab] = useState<HealthSubTab>('hydration');
+  const [progressSubTab, setProgressSubTab] = useState<ProgressSubTab>('overview');
+  const [activeBedsideAlarm, setActiveBedsideAlarm] = useState<AlarmConfig | null>(null);
 
   const handleNavigate = (tab: string, subTab?: string) => {
+    if (tab === 'timetable') {
+      setCurrentTab('schedule');
+      setScheduleSubTab((subTab as ScheduleSubTab) || 'timetable');
+      return;
+    }
+    if (tab === 'reminders') {
+      setCurrentTab('schedule');
+      setScheduleSubTab('reminders');
+      return;
+    }
     setCurrentTab(tab);
     if (tab === 'train' && subTab) {
-      setTrainSubTab(subTab as any);
+      setTrainSubTab(subTab);
+    } else if (tab === 'schedule' && subTab) {
+      setScheduleSubTab(subTab as ScheduleSubTab);
+    } else if (tab === 'health' && subTab) {
+      setHealthSubTab(subTab as HealthSubTab);
+    } else if (tab === 'progress' && subTab) {
+      setProgressSubTab(subTab as ProgressSubTab);
     }
   };
 
   const [isQuickNoteOpen, setIsQuickNoteOpen] = useState(false);
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isPlayerCardOpen, setIsPlayerCardOpen] = useState(false);
   const [isThemePickerOpen, setIsThemePickerOpen] = useState(false);
   const [isCloudSyncOpen, setIsCloudSyncOpen] = useState(false);
@@ -108,7 +135,11 @@ export function App() {
     setToasts(prev => [newToast, ...prev.slice(0, 3)]);
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== newToast.id));
-    }, 3800);
+    }, toast.onUndo ? 5000 : 3500);
+  };
+
+  const pushUndoToast = (title: string, description: string, undo: () => void) => {
+    addToast({ type: 'undo', title, description, onUndo: undo });
   };
 
   // Initialize sound settings
@@ -228,52 +259,111 @@ export function App() {
     setDailyQuests(updated);
   };
 
+  const handleToggleTimetableEvent = (eventId: string) => {
+    const updated = events.map(ev => {
+      if (ev.id !== eventId) return ev;
+      const nextCompleted = !ev.isCompleted;
+      if (nextCompleted) {
+        handleAwardXP(ev.xpAwarded || 15, `Completed: ${ev.title}`, 'discipline');
+      } else {
+        sounds.playClick();
+      }
+      return { ...ev, isCompleted: nextCompleted };
+    });
+    storage.saveEvents(updated);
+    setEvents(updated);
+  };
+
   // Active timetable calculations for Dashboard
-  const todayStr = React.useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = React.useMemo(() => getLocalDateKey(), []);
   const dateMapping = dateModes.find(m => m.date === todayStr);
   const defaultTemplate = templates.find(t => t.isDefault) || templates[0];
   const activeTemplate = templates.find(t => t.id === (dateMapping?.templateId || defaultTemplate?.id)) || defaultTemplate;
   const todayEvents = events.filter(e => e.templateId === activeTemplate?.id);
   const todayConfidenceQuest = confidenceQuests.find(q => !q.isCompleted) || confidenceQuests[0] || null;
 
-  const themeClass = settings.theme === 'midnight-abyss'
-    ? 'theme-midnight-abyss'
-    : settings.theme === 'clean-light'
-    ? 'theme-clean-light'
-    : settings.theme === 'monochrome-pattern'
-    ? 'theme-monochrome-pattern'
-    : 'theme-cyber-slate';
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : true
+  );
 
   useEffect(() => {
-    document.documentElement.className = settings.theme === 'clean-light' ? 'light' : 'dark';
-  }, [settings.theme]);
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
+
+  const resolvedIsLight =
+    settings.theme === 'light' ||
+    settings.theme === 'clean-light' ||
+    (settings.theme === 'system' && !systemPrefersDark);
+
+  const themeClass =
+    settings.theme === 'midnight-abyss'
+      ? 'theme-midnight-abyss'
+      : settings.theme === 'monochrome-pattern'
+      ? 'theme-monochrome-pattern'
+      : resolvedIsLight
+      ? 'theme-light'
+      : 'theme-dark';
+
+  useEffect(() => {
+    document.documentElement.className = resolvedIsLight ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-accent', settings.accentColor || 'cyan');
+  }, [resolvedIsLight, settings.accentColor]);
+
+  const PAGE_TITLES: Record<string, string> = {
+    today: 'Today',
+    schedule: 'Schedule',
+    timetable: 'Schedule',
+    reminders: 'Schedule',
+    train: 'Train',
+    health: 'Health',
+    progress: 'Progress',
+    more: 'More',
+    focus: 'Focus',
+    skills: 'Skills',
+    confidence: 'Confidence',
+    notes: 'Notes',
+    calendar: 'Calendar',
+    quests: 'Quests',
+    settings: 'Settings',
+    ui_preview: 'Design System'
+  };
+
+  const attentionDots = {
+    schedule: reminders.some(r => !r.isCompleted),
+    health: storage.getHydrationState().currentMl < (storage.getHydrationState().targetMl || 2000)
+  };
 
   return (
-    <div className={`min-h-screen ${themeClass} bg-slate-950 text-slate-100 flex flex-col selection:bg-cyan-500 selection:text-slate-950 transition-colors duration-200`}>
-      {/* Top RPG Header HUD */}
+    <div
+      data-accent={settings.accentColor || 'cyan'}
+      style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}
+      className={`min-h-screen ${themeClass} flex flex-col transition-colors duration-200`}
+    >
+      {/* Slim Header */}
       <HeaderHUD
+        pageTitle={PAGE_TITLES[currentTab] || 'Level Up'}
         profile={profile}
-        settings={settings}
-        onUpdateSettings={s => {
-          setSettings(s);
-          storage.saveSettings(s);
-        }}
-        onOpenQuickNote={() => setIsQuickNoteOpen(true)}
-        onNavigate={setCurrentTab}
+        currentTab={currentTab}
+        onNavigate={handleNavigate}
         onOpenPlayerCard={() => setIsPlayerCardOpen(true)}
-        onOpenThemePicker={() => setIsThemePickerOpen(true)}
-        onOpenCloudSync={() => setIsCloudSyncOpen(true)}
       />
 
-      <div className="flex flex-1 max-w-7xl w-full mx-auto">
+      <div className="flex flex-1 w-full">
         {/* Desktop Sidebar */}
         <DesktopSidebar
           currentTab={currentTab}
-          onSelectTab={setCurrentTab}
+          onSelectTab={handleNavigate}
+          attentionDots={attentionDots}
         />
 
         {/* Main Content Viewport */}
-        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 pb-28 md:pb-12 max-w-full overflow-y-auto">
+        <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 pb-24 md:pb-12 max-w-full overflow-y-auto">
           <ErrorBoundary>
             <Suspense fallback={<ModuleLoadingFallback />}>
             {currentTab === 'today' && (
@@ -282,20 +372,33 @@ export function App() {
                 dailyQuests={dailyQuests}
                 onToggleQuest={handleToggleDailyQuest}
                 todayEvents={todayEvents}
+                onToggleTimetableEvent={handleToggleTimetableEvent}
                 activeTemplateName={activeTemplate ? activeTemplate.name : 'College'}
                 confidenceQuest={todayConfidenceQuest}
                 exercises={exercises}
                 onNavigate={handleNavigate}
                 settings={settings}
+                onUpdateSettings={s => {
+                  setSettings(s);
+                  storage.saveSettings(s);
+                }}
                 onAwardXP={(amount, desc, stat) => handleAwardXP(amount, desc, stat)}
+                onOpenQuickNote={() => setIsQuickNoteOpen(true)}
+                onPushUndoToast={pushUndoToast}
+                onStartBedsideMode={() => {
+                  const alarms = storage.getAlarms();
+                  const target = alarms.find(a => a.enabled) || alarms[0];
+                  if (target) setActiveBedsideAlarm(target);
+                }}
               />
             )}
 
-            {currentTab === 'timetable' && (
-              <TimetableModule
+            {(currentTab === 'schedule' || currentTab === 'timetable' || currentTab === 'reminders') && (
+              <ScheduleModule
                 templates={templates}
                 events={events}
                 dateModes={dateModes}
+                reminders={reminders}
                 onSaveTemplates={t => {
                   setTemplates(t);
                   storage.saveTemplates(t);
@@ -308,8 +411,35 @@ export function App() {
                   setDateModes(m);
                   storage.saveDateModes(m);
                 }}
+                onSaveReminders={r => {
+                  setReminders(r);
+                  storage.saveReminders(r);
+                }}
                 onAwardXP={(amount, desc, stat) => handleAwardXP(amount, desc, stat)}
                 onNavigate={handleNavigate}
+                initialSubTab={scheduleSubTab}
+                onSubTabChange={setScheduleSubTab}
+                alarmsPanel={
+                  <WakeModule
+                    onStartBedsideMode={alarm => setActiveBedsideAlarm(alarm)}
+                    onAwardXP={(amount, desc, stat) => handleAwardXP(amount, desc, stat)}
+                  />
+                }
+              />
+            )}
+
+            {currentTab === 'health' && (
+              <HealthModule
+                profile={profile}
+                settings={settings}
+                todayEvents={todayEvents}
+                onUpdateSettings={s => {
+                  setSettings(s);
+                  storage.saveSettings(s);
+                }}
+                onAwardXP={(amount, desc, stat) => handleAwardXP(amount, desc, stat)}
+                initialSubTab={healthSubTab}
+                onSubTabChange={setHealthSubTab}
               />
             )}
 
@@ -377,17 +507,6 @@ export function App() {
             />
           )}
 
-          {currentTab === 'reminders' && (
-            <RemindersModule
-              reminders={reminders}
-              onSaveReminders={r => {
-                setReminders(r);
-                storage.saveReminders(r);
-              }}
-              onAwardXP={(amount, desc, stat) => handleAwardXP(amount, desc, stat)}
-            />
-          )}
-
           {currentTab === 'progress' && (
             <ProgressView
               profile={profile}
@@ -398,8 +517,19 @@ export function App() {
                 storage.saveWeeklyReviews(w);
               }}
               onAwardXP={(amount, desc, stat) => handleAwardXP(amount, desc, stat)}
+              initialSubTab={progressSubTab}
             />
           )}
+
+          {currentTab === 'more' && (
+            <MorePage
+              onNavigate={handleNavigate}
+              onOpenThemePicker={() => setIsThemePickerOpen(true)}
+              onOpenCloudSync={() => setIsCloudSyncOpen(true)}
+            />
+          )}
+
+          {currentTab === 'ui_preview' && <UIPreview />}
 
           {currentTab === 'calendar' && (
             <CalendarView
@@ -431,17 +561,8 @@ export function App() {
       {/* Mobile Bottom Navigation Bar (< 768px) */}
       <MobileBottomNav
         currentTab={currentTab}
-        onSelectTab={setCurrentTab}
-        onOpenMore={() => setIsMoreMenuOpen(true)}
-      />
-
-      {/* Mobile "More" Drawer Modal */}
-      <MoreMenuModal
-        isOpen={isMoreMenuOpen}
-        onClose={() => setIsMoreMenuOpen(false)}
         onSelectTab={handleNavigate}
-        currentTab={currentTab}
-        onOpenThemePicker={() => setIsThemePickerOpen(true)}
+        attentionDots={attentionDots}
       />
 
       {/* Lazy-loaded Modals */}
@@ -452,8 +573,14 @@ export function App() {
             isOpen={isThemePickerOpen}
             onClose={() => setIsThemePickerOpen(false)}
             currentTheme={settings.theme}
+            currentAccent={settings.accentColor || 'cyan'}
             onSelectTheme={t => {
               const updated = { ...settings, theme: t };
+              setSettings(updated);
+              storage.saveSettings(updated);
+            }}
+            onSelectAccent={accentColor => {
+              const updated = { ...settings, accentColor };
               setSettings(updated);
               storage.saveSettings(updated);
             }}
@@ -507,36 +634,34 @@ export function App() {
         )}
       </Suspense>
 
+      {/* Bedside Mode Fullscreen Overlay */}
+      {activeBedsideAlarm && (
+        <BedsideModeView
+          alarm={activeBedsideAlarm}
+          onExit={() => setActiveBedsideAlarm(null)}
+          onAwardXP={(amount, desc, stat) => handleAwardXP(amount, desc, stat)}
+        />
+      )}
+
       {/* PWA Mobile App Installation Prompt */}
       <PWAInstallPrompt />
 
-      {/* FLOATING RPG SYSTEM TOAST NOTIFICATIONS */}
-      <div className="fixed top-14 right-3 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full">
+      {/* FLOATING TOAST NOTIFICATIONS (Including 5-second Undo) */}
+      <div className="fixed bottom-20 md:bottom-6 right-3 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm w-full">
         {toasts.map(toast => (
-          <div
+          <Toast
             key={toast.id}
-            className="pointer-events-auto p-3 rounded-2xl bg-slate-950/95 border-2 border-cyan-500/50 shadow-2xl shadow-cyan-500/25 backdrop-blur-md animate-in slide-in-from-top-3 fade-in duration-200 flex items-center justify-between gap-3 text-left"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center text-slate-950 font-black text-xs shrink-0 shadow-md">
-                {toast.type === 'achievement' ? '🏆' : 'XP'}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-cyan-400">
-                    [ SYSTEM ALERT ]
-                  </span>
-                  {toast.stat && (
-                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-bold uppercase">
-                      {toast.stat}
-                    </span>
-                  )}
-                </div>
-                <h5 className="text-xs font-black text-white">{toast.title}</h5>
-                <p className="text-[11px] text-slate-300 line-clamp-1">{toast.description}</p>
-              </div>
-            </div>
-          </div>
+            title={toast.title}
+            description={toast.description}
+            onUndo={
+              toast.onUndo
+                ? () => {
+                    toast.onUndo?.();
+                    setToasts(prev => prev.filter(t => t.id !== toast.id));
+                  }
+                : undefined
+            }
+          />
         ))}
       </div>
     </div>

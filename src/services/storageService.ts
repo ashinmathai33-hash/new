@@ -20,11 +20,23 @@ import {
   AppSettings,
   FullBackupData,
   HydrationState,
+  HydrationLogEntry,
   AtomicHabit,
   DailyProtocolsState,
   ProtocolStep,
-  StatType
+  StatType,
+  FoodClass,
+  FoodItem,
+  NutritionLogEntry,
+  NutritionSettings,
+  SleepLogEntry,
+  RecoveryCheckIn,
+  AlarmConfig,
+  AlarmLogEntry,
+  WakeGameStats,
+  QRTokenState
 } from '../types';
+import { getLocalDateKey, getLocalYesterdayKey } from '../utils/dateUtils';
 import {
   UserFitnessProfile,
   ExerciseProgressionState,
@@ -59,7 +71,17 @@ const STORAGE_KEYS = {
   FITNESS_SESSIONS: 'levelup_fitness_sessions',
   HYDRATION: 'levelup_hydration_state',
   ATOMIC_HABITS: 'levelup_atomic_habits',
-  DAILY_PROTOCOLS: 'levelup_daily_protocols'
+  DAILY_PROTOCOLS: 'levelup_daily_protocols',
+  FOOD_PREFERENCES: 'levelup_food_preferences',
+  CUSTOM_FOODS: 'levelup_custom_foods',
+  NUTRITION_LOGS: 'levelup_nutrition_logs',
+  NUTRITION_SETTINGS: 'levelup_nutrition_settings',
+  SLEEP_LOGS: 'levelup_sleep_logs',
+  RECOVERY_CHECKINS: 'levelup_recovery_checkins',
+  ALARMS: 'levelup_alarms',
+  ALARM_LOGS: 'levelup_alarm_logs',
+  WAKE_GAME_STATS: 'levelup_game_stats',
+  QR_TOKEN_STATE: 'levelup_qr_token'
 };
 
 const DEFAULT_FITNESS_PROFILE: UserFitnessProfile = {
@@ -83,8 +105,8 @@ const DEFAULT_BENCHMARK_RECORDS: BenchmarkRecord[] = [
     title: 'Max Push-ups in Single Set',
     unit: 'reps',
     bestScore: 10,
-    lastTestDate: new Date().toISOString().split('T')[0],
-    history: [{ date: new Date().toISOString().split('T')[0], score: 10, notes: 'Baseline evaluation' }]
+    lastTestDate: getLocalDateKey(),
+    history: [{ date: getLocalDateKey(), score: 10, notes: 'Baseline evaluation' }]
   },
   {
     id: 'bench_plank',
@@ -92,8 +114,8 @@ const DEFAULT_BENCHMARK_RECORDS: BenchmarkRecord[] = [
     title: 'Max Forearm Plank Hold',
     unit: 'seconds',
     bestScore: 40,
-    lastTestDate: new Date().toISOString().split('T')[0],
-    history: [{ date: new Date().toISOString().split('T')[0], score: 40, notes: 'Baseline evaluation' }]
+    lastTestDate: getLocalDateKey(),
+    history: [{ date: getLocalDateKey(), score: 40, notes: 'Baseline evaluation' }]
   },
   {
     id: 'bench_squats',
@@ -101,8 +123,8 @@ const DEFAULT_BENCHMARK_RECORDS: BenchmarkRecord[] = [
     title: '2-Minute Bodyweight Squats',
     unit: 'reps',
     bestScore: 25,
-    lastTestDate: new Date().toISOString().split('T')[0],
-    history: [{ date: new Date().toISOString().split('T')[0], score: 25, notes: 'Baseline evaluation' }]
+    lastTestDate: getLocalDateKey(),
+    history: [{ date: getLocalDateKey(), score: 25, notes: 'Baseline evaluation' }]
   },
   {
     id: 'bench_deadhang',
@@ -110,8 +132,8 @@ const DEFAULT_BENCHMARK_RECORDS: BenchmarkRecord[] = [
     title: 'Bar / Ledge Dead Hang',
     unit: 'seconds',
     bestScore: 25,
-    lastTestDate: new Date().toISOString().split('T')[0],
-    history: [{ date: new Date().toISOString().split('T')[0], score: 25, notes: 'Baseline evaluation' }]
+    lastTestDate: getLocalDateKey(),
+    history: [{ date: getLocalDateKey(), score: 25, notes: 'Baseline evaluation' }]
   },
   {
     id: 'bench_hollow',
@@ -119,8 +141,8 @@ const DEFAULT_BENCHMARK_RECORDS: BenchmarkRecord[] = [
     title: 'Hollow Body Hold',
     unit: 'seconds',
     bestScore: 20,
-    lastTestDate: new Date().toISOString().split('T')[0],
-    history: [{ date: new Date().toISOString().split('T')[0], score: 20, notes: 'Baseline evaluation' }]
+    lastTestDate: getLocalDateKey(),
+    history: [{ date: getLocalDateKey(), score: 20, notes: 'Baseline evaluation' }]
   },
   {
     id: 'bench_cardio',
@@ -128,8 +150,8 @@ const DEFAULT_BENCHMARK_RECORDS: BenchmarkRecord[] = [
     title: 'Continuous Aerobic Stamina',
     unit: 'minutes',
     bestScore: 10,
-    lastTestDate: new Date().toISOString().split('T')[0],
-    history: [{ date: new Date().toISOString().split('T')[0], score: 10, notes: 'Baseline evaluation' }]
+    lastTestDate: getLocalDateKey(),
+    history: [{ date: getLocalDateKey(), score: 10, notes: 'Baseline evaluation' }]
   }
 ];
 
@@ -143,14 +165,15 @@ const DEFAULT_PROFILE: UserProfile = {
   totalXP: 35,
   currentStreak: 1,
   longestStreak: 1,
-  lastActiveDate: new Date().toISOString().split('T')[0],
+  lastActiveDate: getLocalDateKey(),
   todayXP: 35,
-  todayDate: new Date().toISOString().split('T')[0],
+  todayDate: getLocalDateKey(),
   stats: {
     strength: 15,
     stamina: 12,
     focus: 18,
     reflex: 10,
+    speed: 12,
     awareness: 14,
     knowledge: 20,
     recovery: 16,
@@ -1472,7 +1495,7 @@ const DEFAULT_CONFIDENCE_QUESTS: ConfidenceQuest[] = [
 const DEFAULT_DAILY_QUESTS: DailyQuest[] = [
   {
     id: 'dq_1',
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDateKey(),
     title: 'Hydrate & Complete Morning Routine',
     category: 'routine',
     targetXp: 15,
@@ -1481,7 +1504,7 @@ const DEFAULT_DAILY_QUESTS: DailyQuest[] = [
   },
   {
     id: 'dq_2',
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDateKey(),
     title: 'Bodyweight Training (at least 2 exercises)',
     category: 'train',
     targetXp: 25,
@@ -1489,7 +1512,7 @@ const DEFAULT_DAILY_QUESTS: DailyQuest[] = [
   },
   {
     id: 'dq_3',
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDateKey(),
     title: '25-Minute Focus Block (Distraction-Free)',
     category: 'focus',
     targetXp: 20,
@@ -1497,7 +1520,7 @@ const DEFAULT_DAILY_QUESTS: DailyQuest[] = [
   },
   {
     id: 'dq_4',
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDateKey(),
     title: 'Complete 1 Confidence Quest',
     category: 'confidence',
     targetXp: 25,
@@ -1505,7 +1528,7 @@ const DEFAULT_DAILY_QUESTS: DailyQuest[] = [
   },
   {
     id: 'dq_reading',
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDateKey(),
     title: 'Daily Reading: 15–20 Pages of a Book',
     category: 'study',
     targetXp: 25,
@@ -1515,7 +1538,7 @@ const DEFAULT_DAILY_QUESTS: DailyQuest[] = [
   },
   {
     id: 'dq_5',
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDateKey(),
     title: 'Evening Log & Reflection',
     category: 'recovery',
     targetXp: 15,
@@ -1692,7 +1715,7 @@ const DEFAULT_REMINDERS: Reminder[] = [
   {
     id: 'rem_1',
     title: 'Drink 500ml water and stretch',
-    dueDate: new Date().toISOString().split('T')[0],
+    dueDate: getLocalDateKey(),
     dueTime: '15:00',
     recurringType: 'daily',
     isCompleted: false,
@@ -1702,7 +1725,7 @@ const DEFAULT_REMINDERS: Reminder[] = [
   {
     id: 'rem_2',
     title: 'Review tomorrow\'s timetable mode',
-    dueDate: new Date().toISOString().split('T')[0],
+    dueDate: getLocalDateKey(),
     dueTime: '22:00',
     recurringType: 'daily',
     isCompleted: false,
@@ -1812,20 +1835,29 @@ const DEFAULT_ACHIEVEMENTS: Achievement[] = [
 ];
 
 const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'cyber-slate',
+  theme: 'system',
+  accentColor: 'cyan',
   soundEnabled: true,
   soundVolume: 0.6,
   notificationsEnabled: true,
   dailyXpTarget: 150,
   dailyXpSoftCap: 350,
-  onboardingCompleted: true
+  onboardingCompleted: true,
+  minimalTodayMode: false,
+  sleepGoalMinutes: 420,
+  proteinGoalGrams: 70,
+  hydrationRemindersEnabled: true,
+  hydrationReminderIntervalMinutes: 90,
+  quietMode: true,
+  todayPriorities: []
 };
 
 const DEFAULT_HYDRATION_STATE: HydrationState = {
-  date: new Date().toISOString().split('T')[0],
-  targetMl: 3000,
+  date: getLocalDateKey(),
+  targetMl: 2000,
   currentMl: 0,
   streak: 0,
+  logs: [],
   history: {}
 };
 
@@ -1893,7 +1925,7 @@ const DEFAULT_ATOMIC_HABITS: AtomicHabit[] = [
 ];
 
 const DEFAULT_DAILY_PROTOCOLS: DailyProtocolsState = {
-  date: new Date().toISOString().split('T')[0],
+  date: getLocalDateKey(),
   morning: {
     isCompleted: false,
     xpClaimed: false,
@@ -2095,7 +2127,7 @@ class StorageService {
 
   // Daily Quests
   public getDailyQuests(): DailyQuest[] {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateKey();
     let stored = this.getItem<DailyQuest[]>(STORAGE_KEYS.DAILY_QUESTS, DEFAULT_DAILY_QUESTS);
     let modified = false;
 
@@ -2213,7 +2245,7 @@ class StorageService {
   // ==========================================
   public exportFullBackup(): string {
     const fullData: FullBackupData = {
-      version: '2.0.0',
+      version: '3.0.0',
       exportedAt: new Date().toISOString(),
       profile: this.getProfile(),
       timetableTemplates: this.getTemplates(),
@@ -2240,7 +2272,17 @@ class StorageService {
       fitnessSessions: this.getCompletedFitnessSessions(),
       hydrationState: this.getHydrationState(),
       atomicHabits: this.getAtomicHabits(),
-      dailyProtocols: this.getDailyProtocols()
+      dailyProtocols: this.getDailyProtocols(),
+      foodPreferences: this.getFoodPreferences(),
+      customFoods: this.getCustomFoods(),
+      nutritionLogs: this.getNutritionLogs(),
+      nutritionSettings: this.getNutritionSettings(),
+      sleepLogs: this.getSleepLogs(),
+      recoveryCheckIns: this.getRecoveryCheckIns(),
+      alarms: this.getAlarms(),
+      alarmLogs: this.getAlarmLogs(),
+      wakeGameStats: this.getWakeGameStats(),
+      qrTokenState: this.getQRTokenState() || undefined
     };
     return JSON.stringify(fullData, null, 2);
   }
@@ -2261,12 +2303,14 @@ class StorageService {
       if (typeof profile.level !== 'number' || typeof profile.totalXP !== 'number') {
         return { valid: false, message: 'Invalid backup file: Profile data is corrupted (invalid level/totalXP).' };
       }
-      // Migration: ensure streakShields exists
+      // Migration: ensure streakShields and speed stat exist
       if (typeof profile.streakShields !== 'number') {
         profile.streakShields = 1;
       }
       if (!profile.stats || typeof profile.stats !== 'object') {
-        profile.stats = DEFAULT_PROFILE.stats;
+        profile.stats = { ...DEFAULT_PROFILE.stats };
+      } else if (typeof profile.stats.speed !== 'number') {
+        profile.stats = { ...profile.stats, speed: DEFAULT_PROFILE.stats.speed };
       }
     }
 
@@ -2281,8 +2325,19 @@ class StorageService {
       }
     }
 
+    // Migration for hydrationState (clamp 1000..5000 and ensure logs array)
+    let hydrationState = input.hydrationState && typeof input.hydrationState === 'object' ? { ...input.hydrationState } : this.getHydrationState();
+    if (typeof hydrationState.targetMl === 'number') {
+      hydrationState.targetMl = Math.max(1000, Math.min(5000, hydrationState.targetMl));
+    }
+    if (!Array.isArray(hydrationState.logs)) {
+      hydrationState.logs = hydrationState.currentMl > 0
+        ? [{ id: `hyd_mig_${Date.now()}`, timestamp: new Date().toISOString(), ml: hydrationState.currentMl, note: 'Migrated total' }]
+        : [];
+    }
+
     const sanitized: FullBackupData = {
-      version: '2.0.0',
+      version: '3.0.0',
       exportedAt: typeof input.exportedAt === 'string' ? input.exportedAt : new Date().toISOString(),
       profile: profile || this.getProfile(),
       timetableTemplates: Array.isArray(input.timetableTemplates) ? input.timetableTemplates : this.getTemplates(),
@@ -2302,20 +2357,30 @@ class StorageService {
       xpTransactions: Array.isArray(input.xpTransactions) ? input.xpTransactions : this.getXPTransactions(),
       achievements: Array.isArray(input.achievements) ? input.achievements : this.getAchievements(),
       weeklyReviews: Array.isArray(input.weeklyReviews) ? input.weeklyReviews : this.getWeeklyReviews(),
-      settings: input.settings && typeof input.settings === 'object' ? input.settings : this.getSettings(),
+      settings: input.settings && typeof input.settings === 'object' ? { ...DEFAULT_SETTINGS, ...input.settings } : this.getSettings(),
       fitnessProfile: fitnessProfile || this.getFitnessProfile(),
       progressionStates: input.progressionStates && typeof input.progressionStates === 'object' && !Array.isArray(input.progressionStates) ? input.progressionStates : this.getProgressionStates(),
       benchmarkRecords: Array.isArray(input.benchmarkRecords) ? input.benchmarkRecords : this.getBenchmarkRecords(),
       fitnessSessions: Array.isArray(input.fitnessSessions) ? input.fitnessSessions : this.getCompletedFitnessSessions(),
-      hydrationState: input.hydrationState && typeof input.hydrationState === 'object' ? input.hydrationState : this.getHydrationState(),
+      hydrationState,
       atomicHabits: Array.isArray(input.atomicHabits) ? input.atomicHabits : this.getAtomicHabits(),
-      dailyProtocols: input.dailyProtocols && typeof input.dailyProtocols === 'object' ? input.dailyProtocols : this.getDailyProtocols()
+      dailyProtocols: input.dailyProtocols && typeof input.dailyProtocols === 'object' ? input.dailyProtocols : this.getDailyProtocols(),
+      foodPreferences: input.foodPreferences && typeof input.foodPreferences === 'object' ? input.foodPreferences : this.getFoodPreferences(),
+      customFoods: Array.isArray(input.customFoods) ? input.customFoods : this.getCustomFoods(),
+      nutritionLogs: Array.isArray(input.nutritionLogs) ? input.nutritionLogs : this.getNutritionLogs(),
+      nutritionSettings: input.nutritionSettings && typeof input.nutritionSettings === 'object' ? input.nutritionSettings : this.getNutritionSettings(),
+      sleepLogs: Array.isArray(input.sleepLogs) ? input.sleepLogs : this.getSleepLogs(),
+      recoveryCheckIns: Array.isArray(input.recoveryCheckIns) ? input.recoveryCheckIns : this.getRecoveryCheckIns(),
+      alarms: Array.isArray(input.alarms) ? input.alarms : this.getAlarms(),
+      alarmLogs: Array.isArray(input.alarmLogs) ? input.alarmLogs : this.getAlarmLogs(),
+      wakeGameStats: input.wakeGameStats && typeof input.wakeGameStats === 'object' ? input.wakeGameStats : this.getWakeGameStats(),
+      qrTokenState: input.qrTokenState && typeof input.qrTokenState === 'object' ? input.qrTokenState : undefined
     };
 
     return {
       valid: true,
       data: sanitized,
-      message: detectedVersion !== '2.0.0' ? `Migrated data from v${detectedVersion} to v2.0.0.` : undefined
+      message: detectedVersion !== '3.0.0' ? `Migrated data from v${detectedVersion} to v3.0.0.` : undefined
     };
   }
 
@@ -2355,6 +2420,16 @@ class StorageService {
       if (data.hydrationState) this.saveHydrationState(data.hydrationState);
       if (data.atomicHabits) this.saveAtomicHabits(data.atomicHabits);
       if (data.dailyProtocols) this.saveDailyProtocols(data.dailyProtocols);
+      if (data.foodPreferences) this.saveFoodPreferences(data.foodPreferences);
+      if (data.customFoods) this.saveCustomFoods(data.customFoods);
+      if (data.nutritionLogs) this.saveNutritionLogs(data.nutritionLogs);
+      if (data.nutritionSettings) this.saveNutritionSettings(data.nutritionSettings);
+      if (data.sleepLogs) this.saveSleepLogs(data.sleepLogs);
+      if (data.recoveryCheckIns) this.saveRecoveryCheckIns(data.recoveryCheckIns);
+      if (data.alarms) this.saveAlarms(data.alarms);
+      if (data.alarmLogs) this.saveAlarmLogs(data.alarmLogs);
+      if (data.wakeGameStats) this.saveWakeGameStats(data.wakeGameStats);
+      if (data.qrTokenState) this.saveQRTokenState(data.qrTokenState);
 
       const msg = validation.message
         ? `Backup restored successfully! (${validation.message})`
@@ -2432,7 +2507,7 @@ class StorageService {
   public saveBenchmarkRecord(testType: FitnessBenchmarkType, score: number, notes?: string): BenchmarkRecord[] {
     const records = this.getBenchmarkRecords();
     const existing = records.find(r => r.testType === testType);
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateKey();
 
     if (existing) {
       existing.history.unshift({ date: today, score, notes });
@@ -2479,77 +2554,152 @@ class StorageService {
   }
 
   // ==========================================
-  // HYDRATION TRACKER
+  // HYDRATION TRACKER (Single XP pipeline, local date, entries logs[])
   // ==========================================
-  public getHydrationState(): HydrationState {
-    const today = new Date().toISOString().split('T')[0];
-    const saved = this.getItem<HydrationState>(STORAGE_KEYS.HYDRATION, DEFAULT_HYDRATION_STATE);
+  public getHydrationState(now: Date = new Date()): HydrationState {
+    const today = getLocalDateKey(now);
+    const saved = this.getItem<HydrationState>(STORAGE_KEYS.HYDRATION, {
+      ...DEFAULT_HYDRATION_STATE,
+      date: today,
+      logs: []
+    });
 
     if (saved.date !== today) {
-      const history = saved.history || {};
-      history[saved.date] = saved.currentMl;
+      const history = { ...(saved.history || {}) };
+      history[saved.date] = saved.currentMl || 0;
 
-      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-      const isYesterdayMet = (history[yesterday] || 0) >= (saved.targetMl || 3000);
+      const yesterday = getLocalYesterdayKey(now);
+      const target = Math.max(1000, Math.min(5000, saved.targetMl || 2000));
+      const isYesterdayMet = (history[yesterday] || 0) >= target;
       const newStreak = isYesterdayMet ? (saved.streak || 0) : 0;
 
       const rolledOver: HydrationState = {
         date: today,
-        targetMl: saved.targetMl || 3000,
+        targetMl: target,
         currentMl: 0,
         streak: newStreak,
         lastCompletedDate: saved.lastCompletedDate,
+        xpAwardedDate: saved.xpAwardedDate,
+        logs: [],
         history
       };
       this.setItem(STORAGE_KEYS.HYDRATION, rolledOver);
       return rolledOver;
     }
-    return saved;
+
+    const clampedTarget = Math.max(1000, Math.min(5000, saved.targetMl || 2000));
+    const logs = Array.isArray(saved.logs)
+      ? saved.logs
+      : saved.currentMl > 0
+      ? [{ id: `hyd_legacy_${saved.date}`, timestamp: new Date().toISOString(), ml: saved.currentMl, note: 'Migrated total' }]
+      : [];
+
+    const recomputedTotal = logs.reduce((sum, entry) => sum + Math.max(0, entry.ml), 0);
+    const normalized: HydrationState = {
+      ...saved,
+      targetMl: clampedTarget,
+      logs,
+      currentMl: recomputedTotal,
+      history: { ...(saved.history || {}), [today]: recomputedTotal }
+    };
+    if (normalized.targetMl !== saved.targetMl || !Array.isArray(saved.logs) || normalized.currentMl !== saved.currentMl) {
+      this.setItem(STORAGE_KEYS.HYDRATION, normalized);
+    }
+    return normalized;
   }
 
   public saveHydrationState(state: HydrationState): void {
     this.setItem(STORAGE_KEYS.HYDRATION, state);
   }
 
-  public updateHydration(deltaMl: number): { state: HydrationState; xpAwarded?: number } {
-    const state = this.getHydrationState();
-    const prev = state.currentMl;
-    const target = state.targetMl || 3000;
-    const updatedMl = Math.max(0, prev + deltaMl);
-    state.currentMl = updatedMl;
-
+  private evaluateHydrationGoalXP(state: HydrationState): { state: HydrationState; xpAwarded?: number } {
+    const target = Math.max(1000, Math.min(5000, state.targetMl || 2000));
     let xpAwarded: number | undefined;
-
     const alreadyMet = state.lastCompletedDate === state.date;
-    if (updatedMl >= target && !alreadyMet) {
+    const alreadyAwardedToday = state.xpAwardedDate === state.date;
+
+    if (state.currentMl >= target && !alreadyMet) {
       state.lastCompletedDate = state.date;
       state.streak = (state.streak || 0) + 1;
-      xpAwarded = 25;
-
-      const profile = this.getProfile();
-      profile.currentXP += 25;
-      profile.totalXP += 25;
-      profile.todayXP += 25;
-      profile.stats.recovery = Math.min(100, (profile.stats.recovery || 10) + 1);
-      this.saveProfile(profile);
-
-      this.addXPTransaction({
-        id: `xp_hyd_${Date.now()}`,
-        timestamp: new Date().toISOString(),
-        amount: 25,
-        source: 'routine',
-        description: `Daily Hydration Target Met (${target}ml)`,
-        statTarget: 'recovery'
-      });
+      if (!alreadyAwardedToday) {
+        state.xpAwardedDate = state.date;
+        xpAwarded = 25;
+      }
     }
-
+    state.history = { ...(state.history || {}), [state.date]: state.currentMl };
     this.saveHydrationState(state);
     return { state, xpAwarded };
   }
 
+  public addHydrationLog(ml: number, note?: string, now: Date = new Date()): { state: HydrationState; xpAwarded?: number } {
+    const state = this.getHydrationState(now);
+    const safeMl = Math.max(1, Math.round(ml));
+    const entry: HydrationLogEntry = {
+      id: `hyd_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: now.toISOString(),
+      ml: safeMl,
+      note: note?.trim() || undefined
+    };
+    const logs = [entry, ...(state.logs || [])];
+    state.logs = logs;
+    state.currentMl = logs.reduce((sum, l) => sum + l.ml, 0);
+    return this.evaluateHydrationGoalXP(state);
+  }
+
+  public updateHydrationLog(entryId: string, ml: number, note?: string): HydrationState {
+    const state = this.getHydrationState();
+    const safeMl = Math.max(1, Math.round(ml));
+    const logs = (state.logs || []).map(l =>
+      l.id === entryId ? { ...l, ml: safeMl, note: note?.trim() || undefined } : l
+    );
+    state.logs = logs;
+    state.currentMl = logs.reduce((sum, l) => sum + l.ml, 0);
+    state.history = { ...(state.history || {}), [state.date]: state.currentMl };
+    this.saveHydrationState(state);
+    return state;
+  }
+
+  public deleteHydrationLog(entryId: string): HydrationState {
+    const state = this.getHydrationState();
+    const logs = (state.logs || []).filter(l => l.id !== entryId);
+    state.logs = logs;
+    state.currentMl = logs.reduce((sum, l) => sum + l.ml, 0);
+    state.history = { ...(state.history || {}), [state.date]: state.currentMl };
+    this.saveHydrationState(state);
+    return state;
+  }
+
+  public updateHydration(deltaMl: number, note?: string, now: Date = new Date()): { state: HydrationState; xpAwarded?: number } {
+    if (deltaMl > 0) {
+      return this.addHydrationLog(deltaMl, note, now);
+    }
+    const state = this.getHydrationState(now);
+    const logs = [...(state.logs || [])];
+    if (logs.length > 0 && deltaMl < 0) {
+      const removeTarget = Math.abs(deltaMl);
+      // Remove most recent matching entry, or trim the most recent entry
+      const exactIdx = logs.findIndex(l => l.ml === removeTarget);
+      if (exactIdx >= 0) {
+        logs.splice(exactIdx, 1);
+      } else {
+        const first = logs[0];
+        if (first.ml <= removeTarget) {
+          logs.shift();
+        } else {
+          logs[0] = { ...first, ml: first.ml - removeTarget };
+        }
+      }
+    }
+    state.logs = logs;
+    state.currentMl = logs.reduce((sum, l) => sum + l.ml, 0);
+    state.history = { ...(state.history || {}), [state.date]: state.currentMl };
+    this.saveHydrationState(state);
+    return { state };
+  }
+
   public setHydrationTarget(targetMl: number): HydrationState {
     const state = this.getHydrationState();
-    state.targetMl = Math.max(1000, Math.min(6000, targetMl));
+    state.targetMl = Math.max(1000, Math.min(5000, targetMl));
     this.saveHydrationState(state);
     return state;
   }
@@ -2572,7 +2722,7 @@ class StorageService {
       throw new Error(`Habit not found: ${habitId}`);
     }
 
-    const date = targetDate || new Date().toISOString().split('T')[0];
+    const date = targetDate || getLocalDateKey();
     const isNowDone = !habit.history[date];
     let xpAwarded: number | undefined;
 
@@ -2583,23 +2733,6 @@ class StorageService {
         habit.bestStreak = habit.currentStreak;
       }
       xpAwarded = habit.xpReward || 15;
-
-      const profile = this.getProfile();
-      profile.currentXP += xpAwarded;
-      profile.totalXP += xpAwarded;
-      profile.todayXP += xpAwarded;
-      const stat = habit.statTarget || 'discipline';
-      profile.stats[stat] = Math.min(100, (profile.stats[stat] || 10) + 1);
-      this.saveProfile(profile);
-
-      this.addXPTransaction({
-        id: `xp_habit_${Date.now()}`,
-        timestamp: new Date().toISOString(),
-        amount: xpAwarded,
-        source: 'routine',
-        description: `Habit Completed: ${habit.title}`,
-        statTarget: stat
-      });
     } else {
       delete habit.history[date];
       habit.currentStreak = Math.max(0, (habit.currentStreak || 1) - 1);
@@ -2634,7 +2767,7 @@ class StorageService {
   // CIRCADIAN DAILY PROTOCOLS
   // ==========================================
   public getDailyProtocols(targetDate?: string): DailyProtocolsState {
-    const today = targetDate || new Date().toISOString().split('T')[0];
+    const today = targetDate || getLocalDateKey();
     const saved = this.getItem<DailyProtocolsState>(STORAGE_KEYS.DAILY_PROTOCOLS, DEFAULT_DAILY_PROTOCOLS);
 
     if (saved.date !== today) {
@@ -2678,27 +2811,109 @@ class StorageService {
     if (allStepsCompleted && !section.xpClaimed) {
       section.xpClaimed = true;
       xpAwarded = 20;
-      const stat: StatType = type === 'morning' ? 'discipline' : 'recovery';
-
-      const profile = this.getProfile();
-      profile.currentXP += xpAwarded;
-      profile.totalXP += xpAwarded;
-      profile.todayXP += xpAwarded;
-      profile.stats[stat] = Math.min(100, (profile.stats[stat] || 10) + 1);
-      this.saveProfile(profile);
-
-      this.addXPTransaction({
-        id: `xp_proto_${type}_${Date.now()}`,
-        timestamp: new Date().toISOString(),
-        amount: xpAwarded,
-        source: 'routine',
-        description: `${type === 'morning' ? 'Morning Wake-Up' : 'Evening Shutdown'} Protocol Complete`,
-        statTarget: stat
-      });
     }
 
     this.saveDailyProtocols(state);
     return { state, xpAwarded };
+  }
+
+  // ==========================================
+  // NUTRITION, SLEEP & WAKE STORAGE (v3.0.0)
+  // ==========================================
+  public getFoodPreferences(): Record<string, FoodClass> {
+    return this.getItem<Record<string, FoodClass>>(STORAGE_KEYS.FOOD_PREFERENCES, {});
+  }
+  public saveFoodPreferences(prefs: Record<string, FoodClass>): void {
+    this.setItem(STORAGE_KEYS.FOOD_PREFERENCES, prefs);
+  }
+
+  public getCustomFoods(): FoodItem[] {
+    return this.getItem<FoodItem[]>(STORAGE_KEYS.CUSTOM_FOODS, []);
+  }
+  public saveCustomFoods(foods: FoodItem[]): void {
+    this.setItem(STORAGE_KEYS.CUSTOM_FOODS, foods);
+  }
+
+  public getNutritionLogs(): NutritionLogEntry[] {
+    return this.getItem<NutritionLogEntry[]>(STORAGE_KEYS.NUTRITION_LOGS, []);
+  }
+  public saveNutritionLogs(logs: NutritionLogEntry[]): void {
+    this.setItem(STORAGE_KEYS.NUTRITION_LOGS, logs);
+  }
+
+  public getNutritionSettings(): NutritionSettings {
+    return this.getItem<NutritionSettings>(STORAGE_KEYS.NUTRITION_SETTINGS, {
+      proteinTargetGrams: 70,
+      preferredAnchorMeals: 3
+    });
+  }
+  public saveNutritionSettings(settings: NutritionSettings): void {
+    this.setItem(STORAGE_KEYS.NUTRITION_SETTINGS, settings);
+  }
+
+  public getSleepLogs(): SleepLogEntry[] {
+    return this.getItem<SleepLogEntry[]>(STORAGE_KEYS.SLEEP_LOGS, []);
+  }
+  public saveSleepLogs(logs: SleepLogEntry[]): void {
+    this.setItem(STORAGE_KEYS.SLEEP_LOGS, logs);
+  }
+
+  public getRecoveryCheckIns(): RecoveryCheckIn[] {
+    return this.getItem<RecoveryCheckIn[]>(STORAGE_KEYS.RECOVERY_CHECKINS, []);
+  }
+  public saveRecoveryCheckIns(checkIns: RecoveryCheckIn[]): void {
+    this.setItem(STORAGE_KEYS.RECOVERY_CHECKINS, checkIns);
+  }
+
+  public getAlarms(): AlarmConfig[] {
+    return this.getItem<AlarmConfig[]>(STORAGE_KEYS.ALARMS, [
+      {
+        id: 'alarm_morning',
+        label: 'Hostel Morning Wake',
+        time: '06:30',
+        repeatDays: [1, 2, 3, 4, 5, 6],
+        enabled: false,
+        wakeWindowMinutes: 30,
+        sleepGoalMinutes: 420,
+        soundId: 'gentle_chime',
+        volumeRampSeconds: 60,
+        maxRingMinutes: 15,
+        vibrationEnabled: true,
+        snoozeLimit: 2,
+        snoozeMinutes: 5,
+        stepTarget: 30,
+        enabledChallenges: ['memory', 'stroop', 'math', 'pattern', 'unscramble'],
+        backupAlarmTime: '06:30',
+        backupAlarmConfirmed: false
+      }
+    ]);
+  }
+  public saveAlarms(alarms: AlarmConfig[]): void {
+    this.setItem(STORAGE_KEYS.ALARMS, alarms);
+  }
+
+  public getAlarmLogs(): AlarmLogEntry[] {
+    return this.getItem<AlarmLogEntry[]>(STORAGE_KEYS.ALARM_LOGS, []);
+  }
+  public saveAlarmLogs(logs: AlarmLogEntry[]): void {
+    this.setItem(STORAGE_KEYS.ALARM_LOGS, logs);
+  }
+
+  public getWakeGameStats(): WakeGameStats {
+    return this.getItem<WakeGameStats>(STORAGE_KEYS.WAKE_GAME_STATS, {
+      difficultyByGame: { memory: 2, stroop: 2, math: 2, pattern: 2, unscramble: 2 },
+      recentAttempts: []
+    });
+  }
+  public saveWakeGameStats(stats: WakeGameStats): void {
+    this.setItem(STORAGE_KEYS.WAKE_GAME_STATS, stats);
+  }
+
+  public getQRTokenState(): QRTokenState | null {
+    return this.getItem<QRTokenState | null>(STORAGE_KEYS.QR_TOKEN_STATE, null);
+  }
+  public saveQRTokenState(state: QRTokenState): void {
+    this.setItem(STORAGE_KEYS.QR_TOKEN_STATE, state);
   }
 
   public resetToDefaults(): void {

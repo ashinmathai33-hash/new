@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { FocusSession } from '../../../types';
 import { storage } from '../../../services/storageService';
+import { getLocalDateKey } from '../../../utils/dateUtils';
 import { sounds } from '../../../services/soundEffects';
 import { haptics } from '../../../services/hapticFeedback';
 import { GuidedBreathworkModal } from '../../common/GuidedBreathworkModal';
@@ -224,7 +225,7 @@ export const FocusModule: React.FC<FocusModuleProps> = ({ onAwardXP }) => {
       type: selectedDuration === 25 ? 'pomodoro' : 'deep_work',
       durationMinutes: selectedDuration,
       completedAt: new Date().toISOString(),
-      date: new Date().toISOString().split('T')[0],
+      date: getLocalDateKey(),
       distractionsCount: distractionCount,
       notes: sessionNotes.trim() || undefined,
       xpEarned: xp

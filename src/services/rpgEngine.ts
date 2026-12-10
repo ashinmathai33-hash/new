@@ -1,4 +1,5 @@
 import { UserProfile, StatType, Achievement, XPTransaction } from '../types';
+import { getLocalDateKey, getLocalYesterdayKey } from '../utils/dateUtils';
 
 export const LEVEL_TITLES = [
   'Awakened Initiate',
@@ -49,9 +50,10 @@ export function processXPGain(
   profile: UserProfile,
   rawAmount: number,
   statTarget: StatType | StatType[],
-  dailySoftCap: number = 350
+  dailySoftCap: number = 350,
+  now: Date = new Date()
 ): XPAddResult {
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalDateKey(now);
   let todayXP = profile.todayDate === today ? profile.todayXP : 0;
   let actualXp = rawAmount;
   let softCapped = false;
@@ -89,9 +91,7 @@ export function processXPGain(
   let shieldUsed = false;
 
   if (profile.lastActiveDate !== today) {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
+    const yesterdayStr = getLocalYesterdayKey(now);
 
     if (profile.lastActiveDate === yesterdayStr) {
       currentStreak += 1;
